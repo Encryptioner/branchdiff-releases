@@ -1,0 +1,66 @@
+name: Plan request
+description: Ask for a branchdiff plan (Pro, Automation, Team or Founder lifetime). We reply with payment details.
+title: "Plan request"
+labels: ["plan-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for wanting more from branchdiff. **This issue is public.** Never post a phone number, PIN or full
+        transaction id here. For anything private (or a refund), use the private form linked from the
+        [pricing page](https://encryptioner.github.io/branchdiff-releases/pricing.html) instead.
+
+        Your account id comes from `branchdiff account plans`. It is an opaque id, safe to share.
+  - type: input
+    id: account
+    attributes:
+      label: Account id
+      description: Printed by `branchdiff account plans` as "Your account id".
+      placeholder: e.g. 3fK9xQ2mWb7RtYpLnA8vZc1dE4h
+    validations:
+      required: true
+  - type: input
+    id: plan
+    attributes:
+      label: Plan
+      description: pro, automation, team or lifetime (see the pricing page).
+      placeholder: pro
+    validations:
+      required: true
+  - type: dropdown
+    id: period
+    attributes:
+      label: Billing
+      options:
+        - Monthly
+        - Quarterly (Team)
+        - Yearly
+        - One-time (Founder lifetime)
+        - Not sure
+    validations:
+      required: false
+  - type: dropdown
+    id: payment
+    attributes:
+      label: How would you like to pay?
+      options:
+        - SupportKori (bKash, Nagad, Rocket or card)
+        - Direct bKash (we'll talk first)
+        - From outside Bangladesh
+        - Not sure
+    validations:
+      required: false
+  - type: input
+    id: seats
+    attributes:
+      label: Seats (Team only)
+      placeholder: "3"
+    validations:
+      required: false
+  - type: textarea
+    id: note
+    attributes:
+      label: Anything else?
+      description: Questions are welcome. No payment details or phone numbers, please.
+    validations:
+      required: false

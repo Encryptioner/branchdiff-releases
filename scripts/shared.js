@@ -12,12 +12,14 @@ const NAV_ITEMS = [
   { label: 'Home', href: './', match: 'index' },
   { label: 'Guide', href: './guideline.html', match: 'guideline' },
   { label: 'Changelog', href: './changelog.html', match: 'changelog' },
+  { label: 'Pricing', href: './pricing.html', match: 'pricing' },
 ];
 
 function getCurrentPage() {
   const path = window.location.pathname;
   if (/\/guideline(\.html)?$/.test(path)) return 'guideline';
   if (/\/changelog(\.html)?$/.test(path)) return 'changelog';
+  if (/\/pricing(\.html)?$/.test(path)) return 'pricing';
   return 'index';
 }
 
@@ -113,6 +115,7 @@ function renderFooter(container) {
         <div class="flex flex-wrap gap-x-4 gap-y-2">
           <a href="./guideline.html" class="hover:text-slate-900 transition">Guide</a>
           <a href="./changelog.html" class="hover:text-slate-900 transition">Changelog</a>
+          <a href="./pricing.html" class="hover:text-slate-900 transition">Pricing</a>
           <a href="https://www.npmjs.com/package/@encryptioner/branchdiff" target="_blank" rel="noopener" class="hover:text-slate-900 transition">npm</a>
           <a href="https://pypi.org/project/branchdiff/" target="_blank" rel="noopener" class="hover:text-slate-900 transition">PyPI</a>
           <a href="https://snapcraft.io/branchdiff" target="_blank" rel="noopener" class="hover:text-slate-900 transition hidden">Snap</a>
