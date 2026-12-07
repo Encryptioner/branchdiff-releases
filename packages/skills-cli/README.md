@@ -9,6 +9,8 @@ CLI to install [branchdiff](https://www.npmjs.com/package/@encryptioner/branchdi
 ```bash
 npx @encryptioner/branchdiff-skills add branchdiff-review
 npx @encryptioner/branchdiff-skills add branchdiff-resolve
+npx @encryptioner/branchdiff-skills add branchdiff-context
+npx @encryptioner/branchdiff-skills add branchdiff-qa
 npx @encryptioner/branchdiff-skills add all
 
 # Target a different agent

@@ -1,6 +1,6 @@
 # Claude Code Skills — Release & Distribution Guide
 
-This repo ships two agent skills (`branchdiff-review`, `branchdiff-resolve`) via two live install paths — the Claude Code plugin and a `curl` shell installer — plus an unpublished `npx` CLI kept in the repo for a possible future release (see `packages/skills-cli/README.md` for why it isn't published). `SKILL.md` is a cross-agent open standard (Anthropic's Agent Skills spec) that Claude Code, opencode, Codex CLI, Gemini CLI, Cursor, OpenClaw and others all read unchanged — so while the Claude plugin path is Claude-only, `curl` installs into any of them. This doc covers the full layout, sync model, release steps, and gotchas.
+This repo ships four agent skills (`branchdiff-review`, `branchdiff-resolve`, `branchdiff-qa`, `branchdiff-context`) via two live install paths — the Claude Code plugin and a `curl` shell installer — plus an unpublished `npx` CLI kept in the repo for a possible future release (see `packages/skills-cli/README.md` for why it isn't published). `SKILL.md` is a cross-agent open standard (Anthropic's Agent Skills spec) that Claude Code, opencode, Codex CLI, Gemini CLI, Cursor, OpenClaw and others all read unchanged — so while the Claude plugin path is Claude-only, `curl` installs into any of them. This doc covers the full layout, sync model, release steps, and gotchas.
 
 ## Where things live
 
@@ -12,6 +12,8 @@ plugins/branchdiff-skills/
   skills/
     branchdiff-review/SKILL.md         # Skill 1 (rendered)
     branchdiff-resolve/SKILL.md        # Skill 2 (rendered)
+    branchdiff-qa/SKILL.md             # Skill 3 (rendered)
+    branchdiff-context/SKILL.md        # Skill 4 (rendered)
 install-skill.sh                       # curl|sh installer at repo root — the live no-Node path
 packages/skills-cli/                   # @encryptioner/branchdiff-skills — NOT published to npm
   package.json
@@ -21,9 +23,9 @@ packages/skills-cli/                   # @encryptioner/branchdiff-skills — NOT
 
 ## Source of truth — do not edit SKILL.md by hand
 
-The canonical skill content is **generated** from `../branchdiff/packages/cli/src/review-skill.ts` (functions `reviewSkillContent(name)` and `resolveSkillContent(name)` exported via `generateSkillFiles({ name })`).
+The canonical skill content is **generated** from `../branchdiff/packages/cli/src/review-skill.ts` via `generateSkillFiles({ name })`, rendered by `pnpm run render-release-skills` in that repo.
 
-Both `SKILL.md` files in this repo are the rendered output of those templates with `name = 'branchdiff'`. Editing them here drifts from the CLI-generated copy that `branchdiff skill add` writes into user repos. **Always edit the templates in the CLI source, then re-render and copy.**
+Every `SKILL.md` here is that rendered output with `name = 'branchdiff'`. `branchdiff-review`, `branchdiff-resolve` and `branchdiff-qa` are short stubs: they tell the agent to run `branchdiff skill show review|resolve|qa` and follow its output, so the steps come from the installed CLI and stay current after `branchdiff update`. They need a branchdiff CLI that has `skill show` — publish them only once that CLI version is released. `branchdiff-context` is a full, self-contained file and works without branchdiff installed. Editing them here drifts from the CLI-generated copy that `branchdiff skill add` writes into user repos. **Always edit the templates in the CLI source, then re-render and copy.**
 
 ## Install paths — single artifact
 

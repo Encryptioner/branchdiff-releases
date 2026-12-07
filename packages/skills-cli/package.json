@@ -1,7 +1,7 @@
 {
   "name": "@encryptioner/branchdiff-skills",
   "version": "1.0.0",
-  "description": "Install branchdiff agent skills (branchdiff-review, branchdiff-resolve) into Claude Code, opencode, or another SKILL.md-compatible agent.",
+  "description": "Install branchdiff agent skills (branchdiff-review, branchdiff-resolve, branchdiff-context, branchdiff-qa) into Claude Code, opencode, or another SKILL.md-compatible agent.",
   "type": "module",
   "bin": {
     "branchdiff-skills": "bin/skills.js"
@@ -22,7 +22,7 @@
   ],
   "author": {
     "name": "Mir Mursalin Ankur",
-    "email": "mir.ankur.ruet13@gmail.com",
+    "email": "16083359+Encryptioner@users.noreply.github.com",
     "url": "https://encryptioner.github.io/"
   },
   "license": "MIT",

@@ -1,15 +1,15 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.schema.json",
   "name": "branchdiff-skills",
-  "version": "2.3.1",
-  "description": "Claude Code skills for branchdiff: /branchdiff-review and /branchdiff-resolve.",
+  "version": "3.0.0",
+  "description": "Claude Code skills for branchdiff: /branchdiff-review, /branchdiff-resolve, /branchdiff-qa and /branchdiff-context.",
   "author": {
     "name": "Mir Mursalin Ankur",
-    "email": "mir.ankur.ruet13@gmail.com",
+    "email": "16083359+Encryptioner@users.noreply.github.com",
     "url": "https://encryptioner.github.io/"
   },
   "homepage": "https://encryptioner.github.io/branchdiff-releases/",
   "repository": "https://github.com/Encryptioner/branchdiff-releases",
   "license": "MIT",
-  "keywords": ["branchdiff", "code-review", "diff", "git", "agent"]
+  "keywords": ["branchdiff", "code-review", "diff", "git", "agent", "qa", "context"]
 }

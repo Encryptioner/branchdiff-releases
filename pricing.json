@@ -1,0 +1,302 @@
+{
+  "v": 1,
+  "updated": "2026-12-06",
+  "notice": "Launch prices. Founder lifetime: first 100 buyers.",
+  "hero": {
+    "title": "Simple plans. Start free.",
+    "subtitle": "You already pay your AI tool for tokens. branchdiff only counts its own runs, so plans stay small.",
+    "audience": "For solo builders shipping AI-first products, developers on a team, and companies with many seats."
+  },
+  "free": {
+    "title": "Start free",
+    "text": "10 runs with no account. Then free forever with an account: 5 reviews, 3 resolves and 2 QA runs a day (100 a month)."
+  },
+  "tabs": [
+    {
+      "id": "me",
+      "label": "Just me",
+      "groups": [
+        "subscription"
+      ],
+      "default": true
+    },
+    {
+      "id": "team",
+      "label": "My team",
+      "groups": [
+        "team"
+      ]
+    },
+    {
+      "id": "once",
+      "label": "Pay once",
+      "groups": [
+        "once"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "subscription",
+      "title": "Plans",
+      "periods": [
+        "month",
+        "year"
+      ]
+    },
+    {
+      "id": "once",
+      "title": "Pay once"
+    }
+  ],
+  "plans": [
+    {
+      "id": "pro",
+      "group": "subscription",
+      "name": "Pro",
+      "bestFor": "One developer reviewing and fixing every day",
+      "prices": {
+        "month": {
+          "bdt": "৳299",
+          "usd": "$5",
+          "anchor": "about ৳10 a day"
+        },
+        "year": {
+          "bdt": "৳2,990",
+          "usd": "$50",
+          "note": "2 months free"
+        }
+      },
+      "features": [
+        "30 runs a day, 600 a month",
+        "Up to 3 computers",
+        "Every version while it runs"
+      ],
+      "request": true
+    },
+    {
+      "id": "automation",
+      "group": "subscription",
+      "name": "Automation",
+      "badge": "For auto and daily QA",
+      "bestFor": "branchdiff auto on many repos, QA every day",
+      "prices": {
+        "month": {
+          "bdt": "৳899",
+          "usd": "$15"
+        },
+        "year": {
+          "bdt": "৳8,990",
+          "usd": "$150",
+          "note": "2 months free"
+        }
+      },
+      "features": [
+        "150 runs a day, 3,000 a month",
+        "Up to 5 computers",
+        "Every version while it runs"
+      ],
+      "request": true
+    },
+    {
+      "id": "lifetime",
+      "group": "once",
+      "name": "Founder lifetime",
+      "badge": "First 100 buyers",
+      "bestFor": "Pay once, keep Pro",
+      "prices": {
+        "once": {
+          "bdt": "৳5,990",
+          "usd": "$99"
+        }
+      },
+      "features": [
+        "Pro limits, forever on 3.x",
+        "Covers 3.x and at least 24 months: if 4.0 comes sooner, you get 4.x too",
+        "Up to 3 computers"
+      ],
+      "request": true
+    }
+  ],
+  "team": {
+    "minSeats": 3,
+    "periods": [
+      "quarter",
+      "year"
+    ],
+    "includes": "Each seat is Pro for one person, up to 3 computers each.",
+    "tiers": [
+      {
+        "seats": "3–9",
+        "min": 3,
+        "max": 9,
+        "quarter": {
+          "bdt": "৳747",
+          "usd": "$12",
+          "n": {
+            "bdt": 747,
+            "usd": 12
+          }
+        },
+        "year": {
+          "bdt": "৳2,490",
+          "usd": "$40",
+          "n": {
+            "bdt": 2490,
+            "usd": 40
+          }
+        }
+      },
+      {
+        "seats": "10–24",
+        "min": 10,
+        "max": 24,
+        "quarter": {
+          "bdt": "৳597",
+          "usd": "$9",
+          "n": {
+            "bdt": 597,
+            "usd": 9
+          }
+        },
+        "year": {
+          "bdt": "৳1,990",
+          "usd": "$30",
+          "n": {
+            "bdt": 1990,
+            "usd": 30
+          }
+        }
+      },
+      {
+        "seats": "25+",
+        "min": 25,
+        "contact": true
+      }
+    ],
+    "notes": [
+      "Add seats any time; you pay for the rest of the period.",
+      "Move a seat when someone leaves.",
+      "Need Automation for one member? Ask us.",
+      "One payment for the whole team."
+    ]
+  },
+  "notes": [
+    {
+      "title": "Your devices",
+      "text": "Use your plan on up to 3 computers (Automation 5, Free 2). Swap one any time: branchdiff account devices --revoke. CI runners that use your sign-in don't count."
+    },
+    {
+      "title": "One person per account",
+      "text": "Please don't share an account; a team gets one seat per person. Shared accounts may be paused."
+    },
+    {
+      "title": "AI tokens",
+      "text": "Your AI tool (Claude Code, Codex, OpenCode, Gemini…) bills its own tokens. branchdiff never sees or charges for them."
+    },
+    {
+      "title": "Versions",
+      "text": "Monthly and yearly plans cover every version. Founder lifetime covers 3.x and at least 24 months."
+    },
+    {
+      "title": "Renewals",
+      "text": "Auto-renew is coming soon. For now nothing renews on its own: we remind you before your plan ends."
+    },
+    {
+      "title": "Your code stays local",
+      "text": "Plans change only run limits. Diffs, comments and QA files never leave your machine."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "free",
+      "pro",
+      "automation",
+      "team"
+    ],
+    "rows": [
+      {
+        "label": "Runs a day",
+        "values": [
+          "5 review, 3 resolve, 2 QA",
+          "30",
+          "150",
+          "30 per seat"
+        ]
+      },
+      {
+        "label": "Runs a month",
+        "values": [
+          "100",
+          "600",
+          "3,000",
+          "600 per seat"
+        ]
+      },
+      {
+        "label": "Computers",
+        "values": [
+          "2",
+          "3",
+          "5",
+          "3 per seat"
+        ]
+      },
+      {
+        "label": "Billing",
+        "values": [
+          "—",
+          "monthly or yearly",
+          "monthly or yearly",
+          "quarterly or yearly"
+        ]
+      }
+    ],
+    "footnote": "Runs are shared across review, resolve and QA. Replays and browsing are free."
+  },
+  "howToBuy": [
+    "Pick a plan and press Request",
+    "We reply within 24 hours with payment details",
+    "Pay via SupportKori (or as agreed)",
+    "Access is on within 24 hours of payment"
+  ],
+  "request": {
+    "issueUrl": "https://github.com/encryptioner/branchdiff-releases/issues/new?template=plan-request.yml&account={account}&plan={plan}",
+    "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLScPMUil5nj_dhm6FmLnW3nBY0odrezrkpmkGT8Jrhe8KqzE1w/viewform?usp=pp_url&entry.1991193044=Buy+a+plan&entry.1598704166={account}&entry.781825795={handle}&entry.555574469={plan}"
+  },
+  "payment": [
+    {
+      "id": "supportkori",
+      "title": "SupportKori",
+      "detail": "bKash, Nagad, Rocket or card. The link is sent after you request."
+    },
+    {
+      "id": "direct",
+      "title": "Direct bKash",
+      "detail": "On request, after we talk."
+    },
+    {
+      "id": "intl",
+      "title": "Outside Bangladesh",
+      "detail": "Request and we'll send a payment option."
+    }
+  ],
+  "refund": {
+    "summary": "Full refund within 7 days of your first purchase (14 for lifetime).",
+    "url": "https://github.com/encryptioner/branchdiff-releases/blob/master/TERMS.md#refunds"
+  },
+  "faq": [
+    {
+      "q": "Do I pay for AI tokens here?",
+      "a": "No. Your own AI tool bills its tokens; a plan covers branchdiff runs."
+    },
+    {
+      "q": "Will it renew automatically?",
+      "a": "Not yet. Auto-renew is coming soon; until then we remind you before your plan ends."
+    },
+    {
+      "q": "What happens when I reach my limit?",
+      "a": "Runs pause until the next day or month; nothing else changes. Browsing, replays and your data keep working."
+    }
+  ]
+}
