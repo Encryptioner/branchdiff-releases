@@ -1,22 +1,22 @@
 class Branchdiff < Formula
   desc "Visual git & file diff in your browser, with AI review support"
   homepage "https://encryptioner.github.io/branchdiff-releases"
-  version "2.3.2"
+  version "3.0.0"
   license "MIT"
 
   on_macos do
     url "https://github.com/encryptioner/branchdiff-releases/releases/download/v#{version}/branchdiff-darwin-arm64"
-    sha256 "d66766158739f85375df155d77d0b1cf8fa4c0c07b56912070b611eaa05ab578"
+    sha256 "686b29b86e9559d32a679332ff2c5a69d3a8e54d94478cea00cb5cfbf208c4a0"
   end
 
   on_linux do
     on_arm do
       url "https://github.com/encryptioner/branchdiff-releases/releases/download/v#{version}/branchdiff-linux-arm64"
-      sha256 "6967050974c08b6144b3583847b2f4a6bf1ae7c5d8eba7efb7163edbd1fb660e"
+      sha256 "6f8edbc7275282ffcc5ab67e54493d2e1c87c13f76c7135712bdf1dc470253d3"
     end
     on_intel do
       url "https://github.com/encryptioner/branchdiff-releases/releases/download/v#{version}/branchdiff-linux-x64"
-      sha256 "4dddb5fe25c536ce4c78ba11dbd19026b648b15c98657ba5fe7e66bb28b01a56"
+      sha256 "99d49f8885d5cf00940df9c1f5b43cb6252e44b157b01d5df910b9b7259b0825"
     end
   end
 
