@@ -6,7 +6,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/encryptioner/branchdiff-releases/releases/download/v3.0.0/branchdiff-win-x64.exe",
-      "hash": "a0be5757edc208346770a35779b066ed8f7fb909927f57887015a8eb2717c078",
+      "hash": "464491e293d657593a86cb734d894b7b9693b18ec787c60d076b7af19c6567e0",
       "bin": [
         [
           "branchdiff-win-x64.exe",
