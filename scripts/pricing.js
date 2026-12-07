@@ -101,7 +101,7 @@
       else if (k === 'onclick') node.addEventListener('click', v);
       else node.setAttribute(k, v === true ? '' : String(v));
     }
-    for (const c of children.flat()) if (c !== undefined && c !== null && c !== false) node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    for (const c of children.flat(Infinity)) if (c !== undefined && c !== null && c !== false) node.append(c instanceof Node ? c : document.createTextNode(String(c)));
     return node;
   }
   const $ = (id) => document.getElementById(id);
