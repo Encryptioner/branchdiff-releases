@@ -1,16 +1,16 @@
 Package: branchdiff
 Priority: optional
 Section: devel
-Installed-Size: 98482
+Installed-Size: 116871
 Maintainer: Mir Mursalin Ankur <mir.ankur.ruet13@gmail.com>
 Architecture: amd64
-Version: 2.3.2
-Filename: pool/main/b/branchdiff/branchdiff_2.3.2_amd64.deb
-Size: 32678852
-MD5sum: 82b86063c209efc1aae85880a4cbdf69
-SHA1: 57cbd3cc17dd72c6a1228f397ba85202763a4446
-SHA256: 0e329dbd06676b67abb43e813938c265a84300196a0766d91111b77391ced76f
-SHA512: bcdba0b7c8f7c613560f84e63d13a3bd18332287942c4e9d868c80ea018734fd75c5e70922f0d2d7301843fa5028745bcf80be4ca4678a451ab3840eae24414c
+Version: 3.0.0
+Filename: pool/main/b/branchdiff/branchdiff_3.0.0_amd64.deb
+Size: 39112442
+MD5sum: a07c2c4dd093181ce44a37742fec0728
+SHA1: a6095c79b0c1e4b3fb139f1d460f678c031f3d1b
+SHA256: 3db08323aedda29fd42b6d5d7fa40a3b203fb3a89e2a63da9aa6bda89a8361e9
+SHA512: 012edd6e7197f3397ee1bf8f4c4ff8688265adca607e825155e5cdf72e20cb3ecf33130e28257ed7c24fad3cbc8587cf20a62255bc2c4be9dda865981c0a4183
 Description: Visual git & file diff in your browser, with AI-supported code review,
  GitHub & Bitbucket sync, and persistent sessions. 100% local, no cloud,
  no telemetry.
