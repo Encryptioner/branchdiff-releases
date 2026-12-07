@@ -1,6 +1,6 @@
 # branchdiff
 
-**Visual git & file diff in your browser — with AI-supported code review & resolve, GitHub & Bitbucket sync, and persistent sessions. 100% local, no cloud, no telemetry.**
+**Visual git & file diff in your browser — with AI-supported code review & resolve, GitHub & Bitbucket sync, and persistent sessions. Your code stays on your machine; AI features use a free account that only counts runs.**
 
 - [![website](https://img.shields.io/badge/website-branchdiff-blue.svg)](https://encryptioner.github.io/branchdiff-releases/)
 - [![license](https://img.shields.io/npm/l/@encryptioner%2Fbranchdiff.svg)](https://github.com/Encryptioner/branchdiff-releases/blob/master/LICENSE.md)
@@ -12,11 +12,13 @@
 
 > ⭐ **Enjoying branchdiff?** Star the repo — [github.com/Encryptioner/branchdiff-releases](https://github.com/Encryptioner/branchdiff-releases) — it helps others find it.
 
-Open any git diff in a browser UI with inline comments, split/unified views, and syntax highlighting. Use Claude Code slash commands (`/branchdiff-review`, `/branchdiff-resolve`) or any AI via prompts to review and fix code. Push and pull review comments to GitHub and Bitbucket PRs. Everything runs on your machine.
+Open any git diff in a browser UI with inline comments, split/unified views, and syntax highlighting. Run `branchdiff code review` and `branchdiff code resolve` to have the AI CLI already on your machine review and fix your code — nothing to install — or use Claude Code slash commands (`/branchdiff-review`, `/branchdiff-resolve`) or any AI via prompts. Push and pull review comments to GitHub and Bitbucket PRs. Everything runs on your machine.
 
 > 🖥️ **New: `branchdiff view`** — a full-screen terminal picker for everything above. One command surfaces every running session, lets you start or change a comparison, and jumps to Stats/Branches/History/Search/Config without leaving the terminal or remembering a single flag. Arrow keys or digits to navigate, `q` to quit. See [Common tasks](#common-tasks) and the [full guide](https://encryptioner.github.io/branchdiff-releases/guideline.html#interactive-terminal-picker-branchdiff-view).
 
-**Features:** inline diff comments · AI review & resolve (Claude Code or any AI) · GitHub & Bitbucket PR sync (browser + CLI) · persistent sessions across commits · three diff modes (git, file, delta) · interactive terminal picker (`view`) · code tours · keyboard navigation · multiple repos simultaneously
+> 🧪 **QA mode** — test a change against its manual test cases in the running app. An AI agent writes and runs the cases (`branchdiff qa plan` / `qa run`), you confirm what's broken on a review page (`branchdiff qa`) or test it yourself with a recorded browser or shell (`qa record`), and an agent fixes what you confirmed (`qa resolve`). Tests **web apps**, plus command-line and HTTP API cases; mobile, desktop, Electron and other app types are upcoming. See the [QA mode guide](https://encryptioner.github.io/branchdiff-releases/guideline.html#qa-mode).
+
+**Features:** inline diff comments · AI review & resolve in one command (`code review` / `code resolve`, Claude Code or any AI) · GitHub & Bitbucket PR sync (browser + CLI) · persistent sessions across commits · three diff modes (git, file, delta) · interactive terminal picker (`view`) · QA mode (AI-run manual tests with a findings review page) · code tours · keyboard navigation · multiple repos simultaneously
 
 ---
 
@@ -86,6 +88,17 @@ Requires `git` on your PATH (any version, including older distro-default builds 
 | Merge a PR | `branchdiff pr merge` |
 | Push comments to PR | `branchdiff sync push` |
 | AI agent reference | `branchdiff agent guide` |
+| Test a change against its manual cases (QA) | `branchdiff qa run <ticket> --tool claude` |
+| Review QA findings in the browser | `branchdiff qa` |
+| Let an AI tester walk the cases, no scripts (or mark single cases `Runner: tester`) | `branchdiff qa test <ticket> --tool claude` |
+| QA to fix in one command — fixes only what your `--auto-decide` level allows, then re-checks | `branchdiff qa run <ticket> --tool claude --auto-decide 4 --resolve` |
+| Run QA on a throwaway copy of your database, beside your own running app (Postgres, SQLite, MongoDB) | `branchdiff qa sandbox detect`, then `branchdiff qa sandbox up <ticket>` |
+| Share a QA round as one video with a contents list (needs ffmpeg) | `branchdiff qa video <ticket>` |
+| …with a short spoken narration that matches the captions (any text-to-speech program; free offline setup in the guide) | `branchdiff qa video <ticket> --voice` |
+| …with captions a viewer can switch off (subtitle track + `.vtt`; record with `caption_style: track`) | `branchdiff qa video <ticket> --subtitles` |
+| …narrated and labelled in your language — Bangla, Hindi, Arabic, Chinese… (a voice per language; translatable card words) | `branchdiff qa video <ticket> --voice --language bn` |
+| …made automatically when a round ends, demos first, API and CLI cases shown as pages (prints the path) | `branchdiff qa run <ticket> --tool claude --detach --video` |
+| Zip a QA round's findings, recordings and transcripts to send | `branchdiff qa bundle <ticket>` |
 | Dark mode / unified view | `branchdiff main --dark --unified` |
 | See effective config + its source | `branchdiff config` |
 
@@ -99,6 +112,17 @@ Review and fix diffs with any AI assistant — no plugin, no MCP server, no spec
 
 > **Comments persist across commits** when comparing named branches (`branchdiff main..feature`). Start a fresh review with the "New review" button in the toolbar, or `branchdiff main..feature --new`.
 
+**Fastest — one command, nothing to install:**
+```bash
+branchdiff code review                 # AI reviews your uncommitted changes and posts inline comments
+branchdiff code review main..feat      # or one branch against another, a ref, or a PR URL
+branchdiff code resolve                # AI fixes the open comments in your checkout (no commit, no push)
+branchdiff code context                # carry your AI tools' memories to another device — a file or a review skill, sized to your projects
+```
+The review and fix instructions ship inside branchdiff, and the AI CLI on your PATH (Claude Code, opencode, Codex, Gemini, Antigravity, Cursor) is picked up automatically — pass `--tool <name>` to choose, `--prompt "<text>"` to add your own instructions, `--json` for scripts. See the [guide](https://encryptioner.github.io/branchdiff-releases/guideline.html#from-the-terminal-branchdiff-code-review-code-resolve) for every target and flag.
+
+To review inside your own agent session instead, or with any other AI, follow the steps below.
+
 **Step 1 — start branchdiff** (leave it running):
 ```bash
 branchdiff main feat          # compare two branches
@@ -110,12 +134,12 @@ branchdiff HEAD~3             # review last 3 commits
 
 **Claude Code and opencode** — install skills once, then use slash commands:
 ```bash
-branchdiff skill add                 # creates .claude/skills/branchdiff-{review,resolve}/SKILL.md
+branchdiff skill add                 # creates .claude/skills/branchdiff-{review,resolve,context,qa}/SKILL.md
 branchdiff skill add --target user   # ~/.claude/skills — every repo on this machine
 ```
 opencode reads `.claude/skills` too, so one install covers both. Re-run after upgrading branchdiff to update the skills in place.
 
-**Want branchdiff's skills through a standard plugin system instead?** [`branchdiff-releases`](https://github.com/Encryptioner/branchdiff-releases) ships the same two skills standalone — its plugin version always tracks this CLI's version.
+**Want branchdiff's skills through a standard plugin system instead?** [`branchdiff-releases`](https://github.com/Encryptioner/branchdiff-releases) ships the same skills standalone — its plugin version always tracks this CLI's version.
 
 ```bash
 # Run in a terminal — --sparse skips that repo's unrelated apt/ package pool
@@ -134,6 +158,8 @@ curl -fsSL https://encryptioner.github.io/branchdiff-releases/install-skill.sh |
 | `/branchdiff-review` | AI reads the diff and posts inline comments |
 | `/branchdiff-review main feature` | Review a specific branch comparison |
 | `/branchdiff-resolve` | AI reads open comments and makes the code fixes |
+| `/branchdiff-qa` | AI runs the change's manual test cases against the running app and files findings |
+| `/branchdiff-context` | Gathers this machine's AI memories (every Claude account, Codex, Gemini, …) into one portable file — feed it to `--prompt-file` or any AI on another device |
 
 **Any other AI** — copy-paste one of these prompts:
 
@@ -264,7 +290,7 @@ With a single session open, no flag is needed.
 ##### Option A — Claude Code / opencode: install skills once
 
 ```bash
-branchdiff skill add                 # creates .claude/skills/branchdiff-{review,resolve}/SKILL.md
+branchdiff skill add                 # creates .claude/skills/branchdiff-{review,resolve,context,qa}/SKILL.md
 branchdiff skill add --target user   # ~/.claude/skills — available in every repo
 branchdiff skill add --dir <path>    # an exact directory, if you keep skills elsewhere
 ```
@@ -289,6 +315,7 @@ Then use slash commands — no prompt needed:
 - `/branchdiff-review` — AI reads the diff, posts inline comments with severity tags
 - `/branchdiff-review main feature` — review a specific branch comparison
 - `/branchdiff-resolve` — AI reads open comments, fixes the code, resolves each thread
+- `/branchdiff-context` — gather your AI memories and rules into one portable file for another device or AI tool
 
 > Say `/branchdiff-review` not "review the diff" — without the slash command, your AI may pick a different review tool by mistake.
 
@@ -562,7 +589,7 @@ Start: branchdiff agent diff
 - **Keep branchdiff running while the AI works.** The `branchdiff` CLI commands (not raw HTTP) talk to the local server for you by using `branchdiff agent ...` / `branchdiff review ...`
 - **Pass `--json`** when the agent needs structured output.
 - **Short thread IDs work.** First 8 chars of a UUID is enough: `branchdiff agent resolve abc123de`.
-- **Nothing leaves your machine.** No telemetry, no cloud, no API key.
+- **Your code never leaves your machine.** AI runs only report usage counts to your free branchdiff account; no API key.
 - **Multiple sessions open?** Run `branchdiff agent diff | head -3` to confirm which branches the AI is reviewing.
 
 </details>
@@ -658,6 +685,7 @@ NOTE: Push and pull work identically to GitHub — click the PR number button in
 | Self-update | `branchdiff update` |
 | Check version | `branchdiff version` |
 | Show repo info & state | `branchdiff info` |
+| Stop your AI tool (Claude Code, Gemini CLI, opencode, Codex) asking before every branchdiff command | `branchdiff allow` |
 | View user guide (no repo needed) | `branchdiff guide` |
 | View release changelog (no repo needed) | `branchdiff changelog` |
 
@@ -841,9 +869,11 @@ Rerunning `branchdiff` in a repo that already has a running instance **reuses** 
 
 #### Data & privacy
 
-Everything is local. No outbound calls except:
+Your code, diffs and comments stay local. No outbound calls except:
 - `localhost` (UI ↔ CLI server)
 - GitHub API via your local `gh` CLI (only for PR viewing and comment sync — only when you click a sync button)
+- branchdiff's account service, only for the AI features (`auto`, `review run`, `--review`, skill-driven reviews): a free account counts runs. What is sent is small counts, durations and token/cost totals plus your account id; never code, diffs, prompts, file paths or repo names. The first 10 AI runs need no account (only a one-way machine hash and a count are sent). See exactly what was sent with `branchdiff account usage --raw`. Sign in with `branchdiff login`; the privacy policy is in the `branchdiff-releases` repository.
+- **Pricing:** start free; paid plans for heavier use, teams and a one-time Founder lifetime are on the [pricing page](https://encryptioner.github.io/branchdiff-releases/pricing.html) (or run `branchdiff account plans`).
 
 Stored in `~/.branchdiff/`:
 - `registry.json` — running instance metadata
@@ -938,6 +968,7 @@ Switch between modes in the browser toolbar, or use `--mode file` / `--mode git`
 - **CLI commands for PR, sync & session** — manage PRs, sync comments, and control sessions from the terminal (`branchdiff pr`, `branchdiff sync`, `branchdiff session`)
 - **Automatic PR review** (`branchdiff auto`) — watches open PRs, reviews the ones with new commits, asks first, notifies on your desktop, publishes only with `--push`; `--skill` drives an actual review skill instead of the JSON pipe, no install needed
 - **Multi-repo review** — `auto --repo-paths ~/work` (or just running it from a parent directory) scans every repo at once, lists their PRs together, and reports what each pass reviewed and where the sessions are
+- **QA mode** (`branchdiff qa`) — AI plans and runs a change's manual test cases with video evidence, you confirm or dismiss findings on the `/qa` page (or record your own pass in a browser or shell at zero token cost), and confirmed findings export into review where the existing fix loop resolves them; web apps plus CLI and API cases today, mobile/desktop/Electron upcoming
 - **Worktree reviews** (`--worktree`) — review a PR in `.worktrees/` without switching your branch; each AI review is pinned to its own session; `branchdiff list` and the UI show the worktree path when one is active
 - **Commit history browser** — `branchdiff history` (log up to any ref or range), `branchdiff show <ref>` (repo at a commit), per-file history that follows renames
 - **Local-only resolve** — resolving a thread never touches the PR unless you pass `--sync`
@@ -945,7 +976,7 @@ Switch between modes in the browser toolbar, or use `--mode file` / `--mode git`
 - **Skills where you want them** — `branchdiff skill add --target` installs into this repo, your home directory, or opencode's own directories; re-running updates them in place
 - **Remote branches without the ceremony** — comparing a branch that only exists on the remote fetches and tracks it for you
 - Multiple repos open simultaneously on different ports
-- 100% local — no telemetry, no cloud, no API key
+- Local by design — your code, diffs and prompts never leave your machine; AI features use a free account that only counts runs
 
 </details>
 

@@ -210,7 +210,7 @@ Detection resolves symlinks to find the actual package manager store, checks `pn
 | Browse commit history                    | `branchdiff history`                                                |
 | Browse the repo at an old commit         | `branchdiff show HEAD~5`                                            |
 | Browse branches & tags                   | `branchdiff branches`                                               |
-| Search code across the repo              | `branchdiff search "TODO"`                                          |
+| Search code across the repo              | `branchdiff search "TODO"` (`--fixed` literal text, `--ignore-case`)  |
 | Export session data                      | `branchdiff export --all`                                           |
 | Import session data                      | `branchdiff import backup.json`                                     |
 | View last commit                         | `branchdiff HEAD~1`                                                 |
@@ -218,7 +218,7 @@ Detection resolves symlinks to find the actual package manager store, checks `pn
 | Compare branch vs 3rd commit back        | `branchdiff -p 3`                                                   |
 | Inspect a single commit                  | Click any commit in the sidebar while viewing a branch diff         |
 | Show repo info & installation            | `branchdiff info`                                                   |
-| Clear UI state                           | `branchdiff state reset`                                            |
+| Clear UI state                           | `branchdiff state reset` (`--scope <key>` wipes one scope only)      |
 | Show PR status                           | `branchdiff pr info [--json]`                                       |
 | Create a PR                              | `branchdiff pr create --title "Fix" --source feat --dest main`      |
 | Merge a PR                               | `branchdiff pr merge`                                               |
@@ -231,6 +231,9 @@ Detection resolves symlinks to find the actual package manager store, checks `pn
 | Resolve a thread on the PR too           | `branchdiff agent resolve <id> --sync`                              |
 | Target one of several sessions           | `branchdiff agent list --port 5391`                                 |
 | AI agent reference                       | `branchdiff agent guide`                                            |
+| Test a change against its manual cases   | `branchdiff qa run <ticket> --tool claude`                          |
+| Review QA findings in the browser        | `branchdiff qa`                                                     |
+| QA mode reference for AI agents          | `branchdiff qa guide`                                               |
 | Dark mode / unified view                 | `branchdiff main --dark --unified`                                  |
 | Clean up stale PR worktrees across repos | `branchdiff prune-worktrees --repo-paths ~/work`                    |
 
@@ -248,7 +251,7 @@ Look at a diff and move around a repository: themes, the diff view itself, the c
 
 ### Light and dark mode
 
-branchdiff respects your system preference automatically — no configuration needed.
+branchdiff follows your system preference automatically — no configuration needed. Once you pick a theme with the toggle, that choice applies to every branchdiff session on your machine, whatever the repo or port, until you change it.
 
 **Override from the CLI:**
 
@@ -261,6 +264,13 @@ branchdiff --dark           # force dark theme
 - Use the **Right side toolbar in top of each page -> 3-dot menu → Dark mode / Light mode**
 
 The theme applies to the entire UI: toolbar, diff view, comments, file browser, and this guideline page.
+
+<details>
+<summary>Technical breakdown</summary>
+
+The toggle saves your choice to `~/.branchdiff/theme` (`light` or `dark`). Every server hands that value to the page before it first paints, so a session on a new port opens in the right theme with no flash. Browser storage is not used: it is separate for each port, so a copy kept there would differ between sessions. Until you use the toggle nothing is saved and the page follows your system setting. `--dark` and the VS Code extension's `?theme=` link apply to that one session only and never overwrite the saved choice; toggling inside VS Code does not save either, since the editor owns the theme there.
+
+</details>
 
 Both themes keep all text at readable contrast, and use one color per meaning on every screen: red for errors and destructive actions, amber for warnings and things needing attention, green for success, and purple for merged. Press **Tab** to move through the page; the focused button, link, or toggle shows a ring. If your system is set to reduce motion, branchdiff turns off its animations.
 
@@ -719,15 +729,116 @@ General comments from **one review pass** — an AI summary, any general remarks
 
 Review and fix diffs with any AI assistant — no plugin, no MCP server, no special setup.
 
-### Claude Code, opencode — Skills
+| Way to run it | What you need first | Reviews | Fixes |
+| --- | --- | --- | --- |
+| [`branchdiff code review` / `code resolve`](#from-the-terminal-branchdiff-code-review-code-resolve) — one command in a terminal | An AI CLI on your PATH (Claude Code, opencode, Codex, Gemini, Antigravity, Cursor) | One session | One session |
+| [`/branchdiff-review` / `/branchdiff-resolve`](#claude-code-opencode-skills) — slash commands inside your own agent session | `branchdiff skill add` (or the plugin) | One session | One session |
+| [`branchdiff <refs> --review --skill --tool <name>`](#inline-start-the-session-and-review-it-in-one-command) — open the diff and review it together | An AI CLI | One session | — |
+| [`branchdiff auto`](#automatic-pr-review-branchdiff-auto) — every open PR, on a schedule | An AI CLI | Many PRs | Many PRs (`--resolve`) |
 
-Install skills once, then use slash commands in any session:
+In skill mode, all four use the same review and resolve instructions and post through the same `branchdiff agent` commands, so comments, verdicts and usage tracking look the same whichever you pick.
+
+### From the terminal — `branchdiff code review` / `code resolve`
+
+Commands that run a whole AI pass and exit. The instructions ship inside branchdiff, so there is no skill to install or keep up to date, and the AI CLI already on your machine is found for you.
 
 ```bash
-branchdiff skill add   # creates .claude/skills/branchdiff-{review,resolve}/SKILL.md
+branchdiff code review              # review your uncommitted changes
+branchdiff code resolve             # let the AI fix the comments that review left
+branchdiff code context             # gather your AI tools' memories into a portable file or review skill
 ```
 
-**Want branchdiff's skills through a standard plugin system instead?** [`branchdiff-releases`](https://github.com/Encryptioner/branchdiff-releases) distributes the same two skills standalone — plugin version always matches this CLI's version.
+`code context` is covered under [Carry your AI context to another device](#carry-your-ai-context-to-another-device).
+
+`code review` posts inline comments and a verdict to the session and prints its URL. `code resolve` fixes the open comments in your checkout and marks each one resolved — **nothing is committed, pushed, or resolved on the remote PR**; you read the fixes with `git diff` and commit them yourself.
+
+**What to review or fix** — the same forms the slash commands take:
+
+| Target | Example | Means |
+| --- | --- | --- |
+| _(nothing)_ | `branchdiff code review` | Your working tree — what bare `branchdiff` opens |
+| A ref | `branchdiff code review HEAD~3` | Everything since that ref |
+| A range, or two refs | `branchdiff code review main..feature` | One branch against another |
+| A PR URL | `branchdiff code review https://github.com/o/r/pull/12` | A GitHub or Bitbucket pull request |
+| A branchdiff URL | `branchdiff code resolve 'http://localhost:5391/diff?b1=main&b2=feature'` | The session open in your browser |
+| A thread id (`code resolve` only) | `branchdiff code resolve 3f9a1c2e` | One comment thread — full id or its first 8 characters |
+| `--port <n>` / `--session <id>` / `-y` | `branchdiff code resolve --port 5391` | A session that is already running |
+
+A session that is already running for the target is reused; otherwise one is started in the background, without opening a browser.
+
+**Which AI runs it** — the first of these that is set:
+
+1. `--exec "<command>"` — any command that reads instructions on stdin
+2. `--tool <name>` — `claude`, `opencode`, `codex`, `gemini`, `cursor`, `antigravity`
+3. `"review": { "tool": "claude" }` in `.branchdiff.json` or `~/.branchdiff/config.json`
+4. `"auto": { "tool": … }` in `~/.branchdiff/config.json`
+5. the first AI CLI found on your PATH — branchdiff says which one it picked and how to pin it
+
+A known tool gets its unattended-approval flag and its token-tracking flag added for you, with the same [deny-list reminder](#classic-vs-skill-mode-why-both-need-auto-approve) `auto` prints.
+
+**Flags on both commands:**
+
+| Flag | What it does |
+| --- | --- |
+| `--prompt <text>` / `--prompt-file <path>` | Extra instructions for this pass, on top of the built-in ones (file text first) |
+| `--additional-skill <name>` | Merge an installed `<name>-review` / `<name>-resolve` skill's guidance into the same pass (repeatable) |
+| `--worktree` / `--worktree-remove` | Work inside `.worktrees/` so your branch and working tree are untouched; remove it afterwards when it holds no changes |
+| `--notify` | Desktop notification on start, finish and failure |
+| `--timeout <seconds>` | How long to wait for the AI (default 600) |
+| [`--lean` / `--no-lean`](#lean-agents-lean) | Start the agent with only what the pass needs |
+| [`--model <name>`](#choosing-the-model-model) | Run the agent on this model (the tool's own model flag) |
+| [`--subagent-model <name>`](#choosing-the-model-model) | Tell the agent's own subagents to run on this model |
+| `--print-prompt` | Print the exact instructions the AI would get, and exit — nothing is started |
+| `--json` | One JSON object with the result on stdout; everything else on stderr |
+
+**`code review` only:**
+
+| Flag | What it does |
+| --- | --- |
+| `--focus <area>` | `security`, `performance`, `errors`, `types` or `logic` |
+| `--fresh` | Archive the session's current comments and review independently |
+| `--allow-stale` | Review even when your local branch is behind the PR head |
+| `--push` | Push the comments and apply the verdict to the PR |
+| `--approve [level]` / `--request-changes [level]` | With `--push`, set the PR's review state from the [verdict gate](#setting-a-pr-verdict-approve-level-request-changes-level) |
+| `--no-verdict` | Skip the verdict comment |
+
+```bash
+branchdiff code review main..feature --focus security
+branchdiff code review https://github.com/o/r/pull/12 --worktree --push --approve
+branchdiff code resolve main..feature --prompt "must-fix threads only"
+branchdiff code resolve main..feature --worktree     # fixes land in .worktrees/, not your checkout
+```
+
+**Before you run `code resolve`:** the AI edits files unattended. Without `--worktree` the fixes land in your current checkout next to any uncommitted work — branchdiff warns when there is some, and lists the files it changed afterwards. Commit or stash first, or use `--worktree`, to keep the two apart. Only one resolve runs per repository at a time, shared with [`qa resolve`](#fixing-findings-with-an-agent-qa-resolve).
+
+To replace the built-in instructions with your own skill entirely, use [`auto --skill-name`](#driving-an-actual-skill-instead-of-the-json-pipe) or the [slash commands](#claude-code-opencode-skills). The same two passes are also rows in [`branchdiff view`](#interactive-terminal-picker-branchdiff-view).
+
+<details>
+<summary>Technical breakdown</summary>
+
+`code review` runs the same review pass as `review run` and root `--review --skill`: one pass id, so the AI's summary and the verdict land in a single general comment; the verdict comes from the open threads, never from the AI's own opinion. `code resolve` runs the same resolve pass as `auto --resolve`. The agent is pinned to one session through its environment, so it cannot post to another session running at the same time.
+
+A lone word after `code resolve` could be a thread id or a ref. Threads are looked up across every session of the repository first: exactly one match selects that thread and its session, several matches are listed and nothing runs, and no match makes the word a ref. A ref that looks like a thread id can always be written as a range (`a..b`).
+
+Comments on a working-tree or single-commit review belong to the commit they were made on. After a new commit, bare `code resolve` reports no open threads on the working tree and lists any other running session that still has some, with the command for each.
+
+With `--worktree`, a pull request uses `.worktrees/pr-<n>` (the checkout a review of the same PR made is reused) and a branch comparison uses a worktree named after the reviewed branch. The fixes stay there uncommitted; the summary prints the path. `--worktree-remove` deletes the worktree only when it holds no untracked or modified files, so after a resolve pass that made edits it is kept.
+
+Interrupting either command (Ctrl-C, or a `kill` from a script) stops the AI process and everything it started, prints what was posted or resolved so far, and exits 130. With `--json`, a failure inside the command prints `{ "error", "hint" }` and exits 1; an argument the parser rejects keeps its plain message. Neither command ever prompts or opens a browser, so both run from cron, CI, or another AI agent.
+
+</details>
+
+### Claude Code, opencode — Skills
+
+Slash commands for when you are already inside an agent session and want the review or the fix to happen there. Install skills once, then use them in any session:
+
+```bash
+branchdiff skill add   # creates .claude/skills/branchdiff-{review,resolve,context,qa}/SKILL.md
+```
+
+The review, resolve and qa skills are short stubs: they run `branchdiff skill show <review|resolve|qa>` and follow its output, so a `branchdiff update` refreshes their instructions without re-running `skill add`. Run that command yourself to read the steps. (`context` is installed in full, so it works on a machine without branchdiff.)
+
+**Want branchdiff's skills through a standard plugin system instead?** [`branchdiff-releases`](https://github.com/Encryptioner/branchdiff-releases) distributes the same skills standalone — plugin version always matches this CLI's version.
 
 ```bash
 # Run in a terminal — --sparse skips that repo's unrelated apt/ package pool
@@ -749,15 +860,102 @@ curl -fsSL https://encryptioner.github.io/branchdiff-releases/install-skill.sh |
 | `/branchdiff-resolve`                                                        | AI reads open threads, fixes the code, resolves each comment                          |
 | `/branchdiff-resolve abc123`                                                 | Resolve a single thread by ID                                                         |
 | `/branchdiff-resolve http://localhost:5391/diff?b1=main&b2=feature&mode=git` | Paste the URL to target a specific running session                                    |
+| `/branchdiff-qa`                                                             | Run QA on a ticket's cases and fix what is allowed ([details](#qa-mode)) |
+| `/branchdiff-context`                                                        | Gather this machine's AI memories into one portable file ([details](#carry-your-ai-context-to-another-device)) |
 
 **Skill options:**
 
 ```bash
 branchdiff skill add --type review           # review skill only
-branchdiff skill add --type resolve          # resolve skill only
+branchdiff skill add --type resolve          # resolve skill only (also: context, qa)
 branchdiff skill add --name myproject        # custom slash command prefix
 branchdiff skill add --force                 # replace files branchdiff didn't write
 ```
+
+#### Carry your AI context to another device
+
+AI tools learn about you and your projects as you work — Claude Code's auto-memory, `CLAUDE.md` and rule files, Codex and Gemini memories, uncommitted `CLAUDE.local.md` files. None of it follows you to another machine, so a review there misses what the AI knew here. `/branchdiff-context` gathers it into a portable file, an additional skill that reviews merge in, or both:
+
+```text
+/branchdiff-context                          # global + the repo you're in
+/branchdiff-context api,web                  # global + these projects (name, path, or remote URL)
+/branchdiff-context all --split              # one output for global + one per project
+/branchdiff-context --global-only            # just your personal rules and preferences
+/branchdiff-context --as skill --size detailed  # write the ai-context-review / -resolve skills, a longer budget
+/branchdiff-context all --as skill --budget 8k   # a token budget for each skill file
+/branchdiff-context --remove web             # drop a project from an earlier output
+```
+
+It exports only what isn't committed to your repos — AI memories and local, uncommitted rule files; each repo's own `CLAUDE.md`/`AGENTS.md`/rules already reach any agent working there. It reads every account of each tool (`~/.claude`, `~/.claude-work`, …), Codex, Gemini CLI, Antigravity, opencode, Copilot, Windsurf, Cline, Kiro and claude-mem, then **shows you what it found and asks**: which projects (every one is listed, with an *All projects* choice), which sources, which kinds of rules, file or skill, which of any conflicting rules wins, and anything you want to add or correct. Your answers shape the output; your own additions go first. It distills the rest into short rules with their reasons, redacts secrets, never changes a source file, and works on Linux, macOS and Windows. `--yes` skips the questions and takes the defaults.
+
+**As an additional skill**, the output is a pair — `ai-context-review` and `ai-context-resolve` (`--label` renames them) — written from the reviewer's side: what keeps the code maintainable, what a reviewer must check, conventions and known pitfalls. It is merged into every pass, so its length is a token budget that fits what you have: by default (`--budget auto`) it grows with the material and is shared out between your projects by how much each one has to say — a project with two notes gets two lines, a large one gets a real section, and no project can crowd out the rest. `--size compact|standard|detailed` scales that budget (×0.6, ×1, ×1.5); `--budget 6k` sets it outright. Each project sits in its own block, so one can be removed by deleting that block or with `--remove`. Use it anywhere branchdiff reviews:
+
+```bash
+branchdiff code review --additional-skill ai-context
+branchdiff code resolve --additional-skill ai-context
+branchdiff main feature --review --tool claude --additional-skill ai-context
+branchdiff review run --exec "claude -p" --additional-skill ai-context
+branchdiff auto --tool claude --additional-skill ai-context --resolve --additional-resolve-skill ai-context
+/branchdiff-review additional-skill: ai-context      # in a chat
+```
+
+Or for every `auto` run of a repo, in its `.branchdiff.json`: `"auto": { "additionalSkill": ["ai-context"], "additionalResolveSkill": ["ai-context"] }`.
+
+**From the terminal — `branchdiff code context`.** The same skill, run unattended with the AI CLI you already have; every question it would ask is a flag, and what you leave out takes the default (every source found, every kind of content, a portable file, update an earlier output):
+
+```bash
+branchdiff code context                               # the repo you're in (outside a repo: every project), as a portable file
+branchdiff code context all --as both --split         # every project: a file plus a review skill per project
+branchdiff code context api web --as skill --size compact
+branchdiff code context all --budget 8k --since 2026-01-01 --sources claude,codex --include pitfalls,review-focus
+branchdiff code context --mode replace --history 3 --add "I own the billing module"
+branchdiff code context --remove old-project          # take a project out of an existing output
+branchdiff code context --print-prompt                # show exactly what the AI would receive
+```
+
+| Flag | What it sets |
+| --- | --- |
+| `[projects...]`, `--global-only`, `--no-global` | which projects, and whether your user-level rules come along |
+| `--as file\|skill\|both`, `--label`, `--split`, `--out` | what is written, the skill name, one output per project, where |
+| `--budget`, `--size` | skill length: a token count or `auto`, and the compact/standard/detailed scale |
+| `--sources`, `--include`, `--since` | which tools or accounts, which kinds of content, how recent |
+| `--mode update\|replace`, `--conflicts newest\|keep-both`, `--history <n>`, `--add "<text>"` | re-runs, disagreeing sources, snapshots kept, your own notes |
+| `--tool`, `--exec`, `--usage-tool`, `--prompt`, `--prompt-file`, `--notify`, `--timeout`, `--json` | the AI CLI and the run, as on `code review` |
+
+<details><summary>Technical breakdown</summary>
+
+The pass sends the skill body that ships in this package plus a "This run" block listing the flags as skill arguments and `--yes`, so the skill never asks. `--print-prompt` prints that text; nothing is spawned. The skill reads your tools' files read-only and writes only the output, under `--out` (default `~/ai-context/`). The per-project share of the budget is computed from the items kept for each project, with the global part capped at a quarter and no project above 40% of the rest.
+
+</details>
+
+
+
+**As a file**, hand it to whatever runs on the other device:
+
+| Consumer           | How                                                                               |
+| ------------------ | --------------------------------------------------------------------------------- |
+| branchdiff review  | `branchdiff code review --prompt-file ai-context.md` (also `code resolve`, `review run`, `auto`) — or copy the skill folders and use `--additional-skill` |
+| Claude Code / Gemini CLI | an `@<file>` import line in `~/.claude/CLAUDE.md` / `~/.gemini/GEMINI.md`    |
+| opencode           | the file's path in `instructions` in `opencode.json`                              |
+| Codex CLI          | a pointer line in `~/.codex/AGENTS.md`: `Also follow the rules in <file>.`        |
+| Anything else      | attach it, or tell it to read the file                                            |
+
+**Run it again whenever your memories grow.** The outputs keep the same paths, so every `--additional-skill ai-context`, `--prompt-file` and `@` import keeps working. A re-run **updates** them by default — selected projects are rebuilt, the rest stay as they are, your own edits are kept — and shows what it will add, change or remove before writing. Each run saves what it wrote to `~/ai-context/history/<date-time>/` (newest 10 kept); copy one back to undo.
+
+**It never edits your other tools' files on its own.** At the end it offers to add those lines — default none — and adds only the ones you pick, each a reference to the file rather than a copy of it, so the context lives in one place and is unhooked by deleting that line.
+
+The skill drives no branchdiff command, so it works on a machine without branchdiff too — install it there with the curl installer above, or copy its `SKILL.md`. The file is personal: read it before sharing it, and keep it out of shared repos.
+
+<details><summary>Technical breakdown</summary>
+
+- **Projects are matched across devices by folder name and git remote URL**, never by absolute path — the other machine clones elsewhere. Claude Code's per-project memory folder name is the path with every non-alphanumeric character turned into `-`, which can't be decoded reliably, so the skill reads the real path from a session log's `cwd` field (the only thing it reads from a transcript).
+- **Only what isn't committed is exported** — a tracked `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` or rules folder comes with every clone, and any agent working in that repo (branchdiff's review and resolve included) already reads it, so the export neither copies nor lists them; it only drops memory items that repeat them, and adds one line telling the reader to follow each repo's own files first. Untracked and ignored ones (`CLAUDE.local.md`, rule files an AI tool created and kept locally) plus the tools' memories are what the other device is missing, so those are included.
+- **Distilled, not dumped** — duplicates across tools and accounts collapse to one line, the newest entry wins a conflict, finished task notes are dropped, and machine-specific details (paths, mounts, local versions) move to an "Origin-device notes" section. Transcripts, caches and credential files are never read.
+- **Small skill, full file** — the additional skill rides along on every review and fix pass, so it keeps only review focus, maintainability rules, pitfalls, coding standards and project conventions, within the chosen size; working style, workflow, references and device notes stay in the file. A project's block is fenced by `<!-- project:<name> start -->` / `end -->` comments and nothing outside it mentions that project, which is what makes `--remove` (or a manual delete) clean.
+- **Re-runs** — live paths never change and history lives beside the output file, never in a skills folder (a copy there would load as a second skill). The newest snapshot doubles as the edit detector: a live file that no longer matches it (line endings and trailing spaces ignored) was edited by you, so *update* keeps your lines and *replace* asks first. Snapshot folders are UTC `YYYY-MM-DD-HHMMSS` — digits and hyphens only, so they sort by date — and every name the skill creates (history folders, `--split` files, skill folders) is lowercase `a-z0-9-.` with Windows-reserved names (`con`, `nul`, `com1`…) suffixed and case-only clashes numbered, so the outputs copy between Linux, macOS and Windows unchanged; outputs are written to a temp file and renamed into place, and a snapshot is taken only once every output is written.
+- **Single file by design** — it ships as one `SKILL.md` with no helper script, so `skill add`, the plugin and the curl installer all deliver it whole, and it needs no Python or Node on the machine it runs on.
+
+</details>
 
 #### Where skills get installed
 
@@ -769,7 +967,7 @@ comma-separated list to install in several places at once.
 | `claude-project` _(default)_ | `.claude/skills`                   | This repo                  |
 | `claude-user`                | `~/.claude/skills`                 | Every repo on this machine |
 | `opencode-project`           | `.opencode/skills`                 | This repo                  |
-| `opencode-user`              | `$XDG_CONFIG_HOME/opencode/skills` | Every repo on this machine |
+| `opencode-user`              | `$XDG_CONFIG_HOME` (default `~/.config`)`/opencode/skills` | Every repo on this machine |
 | `agents-project`             | `.agents/skills`                   | This repo, tool-neutral    |
 | `agents-user`                | `~/.agents/skills`                 | Every repo, tool-neutral   |
 
@@ -791,8 +989,10 @@ Claude Code, opencode, and the tool-neutral `.agents` convention all read.
 
 #### Updating installed skills
 
-Re-run `branchdiff skill add` after upgrading branchdiff; each release can change
-the skills. It rewrites what it wrote before and leaves your own work alone:
+The review, resolve and qa skills read their steps from `branchdiff skill show`, so
+`branchdiff update` refreshes the steps by itself. Re-run `branchdiff skill add` only
+when `branchdiff update` says the skills changed (their trigger text or arguments).
+It rewrites what it wrote before and leaves your own work alone:
 
 | Existing file                         | What happens                                                     |
 | ------------------------------------- | ---------------------------------------------------------------- |
@@ -801,10 +1001,7 @@ the skills. It rewrites what it wrote before and leaves your own work alone:
 | An older generated skill              | **Updated** — pre-2.0.0 files are copied to `SKILL.md.bak` first |
 | Something you wrote yourself          | Kept, with a warning. `--force` replaces it                      |
 
-**Don't edit a generated skill in place** — the next `skill add` replaces it, which
-is the point of the command. To customise, generate under your own prefix and edit
-that: `branchdiff skill add --name myproject` writes `myproject-review` and
-`myproject-resolve`, which `skill add` will never touch.
+**Generated skills are not meant to be edited** — the next `skill add` replaces them, and the steps come from `skill show` anyway. To add your own guidance, write a separate skill and merge it into a pass with `--additional-skill`; for a full replacement, use `auto --skill-name`.
 
 `branchdiff update` tells you when a release changed the skills, so you know when a
 re-run is worth doing.
@@ -838,6 +1035,8 @@ For PR URLs, the skill runs `branchdiff <pr-url> --no-open` under the hood — t
 **Multiple sessions per repo can run in parallel** — one per ref pair. `branchdiff <pr-url>` reuses an existing session only when the repo _and_ the derived ref pair both match. If your workspace already has sessions running for unrelated refs, the PR URL starts a new one alongside them.
 
 **Extra guidance for one pass — `instructions`.** Both `/branchdiff-review` and `/branchdiff-resolve` accept an optional free-form `instructions` argument after the URL/ref, e.g. `/branchdiff-review <url> skip files under ai/`. Applied alongside the normal workflow, not instead of it — the same knob `branchdiff auto --prompt` uses for unattended runs.
+
+**Another skill in the same pass — `additional-skill`.** Both also accept `additional-skill: <name>[,<name>…]`, e.g. `/branchdiff-review additional-skill: ai-context`. The agent reads the installed `<name>-review` (or `<name>-resolve`) skill and applies it in the same pass — the in-chat form of `--additional-skill`, searching the same skill directories in the same order. A name that isn't installed is reported and skipped.
 
 **Desktop notifications — `--notify`.** Add `--notify` to `/branchdiff-review` or `/branchdiff-resolve` (e.g. `/branchdiff-review <url> --notify`) to get a desktop toast when the pass starts and when it completes — useful if you step away from the chat during a long review. It fires via `branchdiff agent notify` and is off by default. It only applies when you run the skill yourself; when `branchdiff auto` drives a skill, `auto` fires its own toasts and the skill stays silent.
 
@@ -1130,6 +1329,13 @@ branchdiff review context --refs "main feature" | your-ai-tool  # no session nee
 branchdiff review run --exec "claude" --mode review
 branchdiff review run --exec "llm -m gpt-4o" --mode resolve
 
+# Keep a long or shared prompt in a file: its text comes first, then any --prompt
+branchdiff review run --exec "claude" --prompt-file review-prompt.md --prompt "also check auth"
+
+# Merge an installed skill's guidance into the context (repeatable or comma-separated;
+# <name>-review, or <name>-resolve with --mode resolve). Missing names are skipped with a warning.
+branchdiff review run --exec "claude" --additional-skill ai-context,security
+
 # --url bootstraps and then binds to that exact session, so the run can't drift
 # onto another PR even with several sessions open. PR URLs auto-create a session
 # if no matching one exists; branchdiff URLs target the instance on that port.
@@ -1148,7 +1354,7 @@ After every `review run` or `review import`, branchdiff prints the active sessio
 
 ### Inline — start the session and review it in one command
 
-`--review` on the root command runs one review pass as soon as the session is ready — same as `review run`, one command earlier. It works whether the session is freshly started or you're reusing one already running for that ref, and needs `--tool <name>` or `--exec "<cmd>"` to say what to review with:
+`--review` on the root command runs one review pass as soon as the session is ready — same as `review run`, one command earlier. (To review without opening the diff in a browser, or to have the AI fix the comments afterwards, see [`branchdiff code review` / `code resolve`](#from-the-terminal-branchdiff-code-review-code-resolve).) It works whether the session is freshly started or you're reusing one already running for that ref, and needs `--tool <name>` or `--exec "<cmd>"` to say what to review with:
 
 ```bash
 branchdiff main feature --review --tool claude
@@ -1162,7 +1368,7 @@ branchdiff https://github.com/owner/repo/pull/123 --review --exec "claude -p" --
 
 The AI is instructed to run `branchdiff agent ...` commands itself here in **both** classic and skill mode (see [Classic vs skill mode](#classic-vs-skill-mode-why-both-need-auto-approve) below), so whichever tool gets detected — via `--tool <name>` or sniffed from `--exec`'s own first word (env-prefixes skipped, same rule [usage-tracking detection](#tokencost-tracking-when-it-turns-on-and-with-exec-specifically) uses) — has its unattended/auto-approve flag appended automatically, with a line logging what was added and a reminder to set up a deny-list for that tool. An unrecognized `--exec` (a wrapper script, an unsupported CLI) is left exactly as written — branchdiff warns instead of guessing.
 
-**`--skill`** drives the built-in branchdiff-review skill instead of the classic diff+JSON pipe — the AI runs `branchdiff agent ...` itself and posts as it goes, same mechanism `auto --skill` uses. Only the default skill is supported here today — no `--skill-name`/`--additional-skill` for a custom one — and `--stack` has no effect yet in this mode (both `auto --skill`-only for now).
+**`--skill`** drives the built-in branchdiff-review skill instead of the classic diff+JSON pipe — the AI runs `branchdiff agent ...` itself and posts as it goes, same mechanism `auto --skill` uses. Only the default skill drives the pass here — no `--skill-name` (that's `auto --skill`-only) — and `--stack` has no effect yet in this mode. `--additional-skill <name>` merges an installed `<name>-review` skill into the pass in both modes: into the skill prompt with `--skill`, into the composed context without it.
 
 ```bash
 branchdiff main feature --review --skill --tool claude
@@ -1185,7 +1391,7 @@ branchdiff main feature --review \
 # claude is detected from --exec's first word — --dangerously-skip-permissions is appended for you
 ```
 
-`--prompt`, `--usage-tool`, `--push`, `--notify`, `--approve`/`--request-changes`, `--no-verdict`, `--stack`, `--allow-stale`, `--fresh`, `--files`, `--full-files`, `--timeout` all mean exactly what they mean on `review run` — see that section above for what each one does.
+`--prompt`, `--prompt-file`, `--additional-skill`, `--usage-tool`, `--push`, `--notify`, `--approve`/`--request-changes`, `--no-verdict`, `--stack`, `--allow-stale`, `--fresh`, `--files`, `--full-files`, `--timeout` all mean exactly what they mean on `review run` — see that section above for what each one does.
 
 **Not available here** — root already uses these flags for something else, or they don't apply to a command that's starting its own session: `--mode`/`--worktree` keep their existing root meanings (diff mode / PR-checkout location, not `review run`'s worktree-isolation or session-targeting); `--url`/`--session`/`--port`/`-y` don't apply since the session is whatever this invocation just started or attached to.
 
@@ -1304,7 +1510,8 @@ Start: branchdiff agent diff
 
 ## Agent command reference
 
-> **Full AI agent reference:** `branchdiff agent guide` outputs the complete CLI reference for AI agents — all commands grouped by workflow (comments, PR, sync, sessions, review pipeline).
+> **Full AI agent reference:** `branchdiff agent guide` outputs the complete CLI reference for AI agents — all commands grouped by workflow (comments, PR, sync, sessions, review pipeline). QA mode has its own, `branchdiff qa guide` (see [QA mode](#qa-mode)).
+
 
 Every command below also takes `--session <id>` / `--port <n>`. With one session open you can leave them off; with several, add one or branchdiff will ask which you meant (see [One AI, one session](#one-ai-one-session)).
 
@@ -1335,6 +1542,1116 @@ branchdiff agent delete-comment <id>                          # delete a single 
 > The comment, thread, diff, file, and `review context`/`threads`/`run`/`import` commands write the local database directly — they need **no running server**, only an active session, and must run from the same repo directory as the session. Only `branchdiff pr`, `sync`, and `session` go through the HTTP server, so those are the ones that need branchdiff running.
 
 > The delete and edit commands (`delete-thread`, `clear-threads`, `edit-comment`, `delete-comment`) write to the database directly — they only work from the same repo directory where branchdiff is running.
+
+## Lean agents — `--lean`
+
+Every turn of a spawned AI agent re-reads its start-up context: your global instructions, every installed skill and agent, hooks, MCP servers. Lean start-up gives the agent only what its job needs, so each turn costs fewer tokens — **without removing anything branchdiff relies on**.
+
+- **QA agents** (`qa run`, `qa plan`, `qa resolve`) start lean by default. Opt out: `"qa": { "leanAgents": false }`.
+- **Review agents** (`review run`, `code review`, `code resolve`, `auto` in classic, `--skill` and `--resolve` mode, and root `--review`) start lean only when asked: `--lean`, or `"review": { "leanAgents": true }` (for `review run` / `--review` / `code review` / `code resolve`) / `"auto": { "leanAgents": true }` (per repo, for `auto`). Without it, the command runs exactly as before. `--no-lean` turns it off for one run when config turns it on. `auto --lean` passes `--lean` on to the `review run` it spawns, so all three review paths get the same profile.
+
+The flags added are printed once (`Lean agent context: …`). Anything your `--exec` already sets is left alone, and a shell pipeline is never changed. If the tool rejects a lean option (an older version), the pass re-runs once with the full start-up and prints `lean-fallback` — a lean start-up can cost a retry, never a result.
+
+| Tool | What lean does | Start-up tokens per turn (measured) |
+| --- | --- | --- |
+| Claude Code | Only the built-in tools the job needs (subagents kept, with every installed agent except Claude's own general ones left out of the agent list), no saved session; hooks off except when fixing code; no MCP servers where none are needed; a turn cap for `qa run` | full personal setup ~40.6k → classic review ~15.0k, `qa plan` ~17.8k, `qa run` ~18.5k, review `--skill` ~23.3k, `qa resolve` / `--resolve` ~24.6k |
+| opencode | Skill tool off, except for `--skill` | ~20.0k → ~9.9k |
+| Codex CLI | `--ephemeral` (no saved session) | unmeasured (not installed here) — no token effect expected |
+| Gemini CLI | `--extensions none` for `qa plan` and classic review | unmeasured (the installed 0.2.2 reports no usage) |
+| Cursor, Antigravity | nothing — no documented option trims start-up without cutting a capability | — |
+| llm | nothing to trim (runs no tools) | — |
+
+Real passes on a small branch, haiku, same findings each way: classic `review run` 169,509 → 33,170 tokens; root `--review --skill` 464,603 → 419,513 (the skill body dominates); a lean `qa run` CLI case passed with `qa try` as before.
+
+<details>
+<summary>Technical breakdown</summary>
+
+Each job has a declared set of capabilities it must keep, and each tool's profile is derived from it — never the other way round. Every job keeps the shell (so `branchdiff agent …`, `review …`, `qa try`, `qa agent …`, git and gh all work), file reading, the autonomy and usage-output flags, every prompt layer, and the child's environment (`PATH` with branchdiff's own bin directories, every `BRANCHDIFF_*` variable). On top of that: `qa run` keeps file writing, subagents and branchdiff's own browser MCP; `qa plan` keeps subagents; `qa resolve` and `auto --resolve` keep file editing, subagents, your hooks and your MCP servers; review `--skill` keeps the skill mechanism (default, `--skill-name` and `--additional-skill` skills), file editing, subagents and your MCP servers; classic review keeps only the shell and file reading. Sandbox flags are never used — they cut network, binaries or environment.
+
+Claude Code: `--tools` lists exactly the built-in tools the job's capabilities map to (`Bash`, `Read`/`Glob`/`Grep`, `Write`, `Edit`, `Agent`, `Skill`, `ToolSearch` for MCP tools), plus `--no-session-persistence`. Where subagents are kept, a `--settings` permission deny-list names every agent found in your Claude config's `agents/`, the project's `.claude/agents/` and your installed plugins, leaving `general-purpose` and `Explore` — the agent list was the single biggest start-up item (~13.5k of a lean ~29k). The same `--settings` turns hooks off except for fixing jobs (a SessionStart hook's text can pull an agent off its task). `--strict-mcp-config` loads no MCP servers for `qa plan` and classic review; `qa run` gets branchdiff's own isolated MCP config instead. `qa run` adds `--max-turns` of 20 plus 20 per case in the group, so a lost agent stops early and its cases come back _blocked_. Your project's CLAUDE.md and your user settings always load (`--bare`, `--safe-mode`, `--setting-sources` and `--disable-slash-commands` are never used). opencode: `OPENCODE_CONFIG_CONTENT='{"permission":{"skill":"deny"}}'` in front of the command (skipped when you set that variable yourself); `--pure` was measured and saves nothing. Codex: only `--ephemeral`, because `--ignore-user-config` would also drop your model/provider settings and a read-only sandbox blocks the shell. Gemini: `--extensions none` only where no extension-provided MCP server or command could be needed. Measured on this machine's full personal setup (~18 plugins, 46 agents, 127 skills, several hooks) with a one-turn "reply OK" call.
+
+</details>
+
+---
+
+## Choosing the model — `--model`
+
+By default every AI agent branchdiff starts runs on its tool's own default model. `--model <name>` (or a `model` in config) adds that tool's model flag to the command it starts, so you can run Sonnet most places and Opus where a repo is riskier — per command, per repo, or per cron schedule. Nothing set means nothing changes: the command is byte-for-byte what it was.
+
+```bash
+branchdiff auto --tool claude --skill --model claude-opus-5-5   # this run: every agent on Opus
+branchdiff review run --exec "claude -p" --model sonnet         # one review pass
+branchdiff qa run ABC-123 --tool claude --model opus            # QA agents (plan, run, resolve, test take it too)
+```
+
+```json
+// ~/.branchdiff/config.json — the default for every repo
+{ "auto": { "model": "claude-sonnet-5-5" }, "review": { "model": "claude-sonnet-5-5" }, "qa": { "model": "claude-sonnet-5-5" } }
+// <risky-repo>/.branchdiff.json — only this repo's passes use Opus
+{ "auto": { "model": "claude-opus-5-5" } }
+```
+
+**Which one wins** (first match): a model already in your `--exec` text → `--model` → the repo's `.branchdiff.json` → the launch directory's → `~/.branchdiff/config.json` → the tool's own default. `auto` reads `auto.model` **per repo**, so one cron schedule gives each repo its own model. `qa` also reads `qa.<plan|run|resolve>.model`, which beats `qa.model` (`qa test` reads `qa.run.model`, like its tool).
+
+**In a cron schedule, leave `--model` out** if repos should choose for themselves: a `--model` typed on `auto cron add` is part of every fire's command and beats every repo's own `model`. `auto cron add` prints a note when you combine them across several repos.
+
+| Tool | Flag branchdiff adds | Status |
+| --- | --- | --- |
+| Claude Code | `--model <name>` | verified |
+| opencode | `-m <name>` | verified |
+| Codex CLI, Gemini CLI, Cursor | `--model <name>` | from each tool's documentation, unmeasured (not installed here) |
+| llm | `-m <name>` | from its documentation, unmeasured |
+| Antigravity, any other command | none — a warning names the tool and the run uses its own default; put the flag in `--exec` yourself | — |
+
+**Where you see it.** The run's start lines show `model <name> (flag|config)`; `auto` prints `#412 model <name> (config)` before each PR's agent starts, so `auto --log` records it; each QA `agent-call` event in `log.jsonl` carries `model`. The Stats page's Sessions table shows a **Model** for each session — the model of its most recent pass, `—` when that pass ran on the tool's default.
+
+**Subagent model — `--subagent-model`.** Agents that delegate (Claude Code's subagents, for one) pick a model per delegated task. `--subagent-model <name>` (or `subagentModel` in config) tells the agent which model to use for that work, without touching the model the agent itself runs on — `--model opus --subagent-model haiku` plans on Opus and fans out on Haiku. It takes the same commands as `--model` except `code context` (that pass collects context and never delegates, so it has no `--subagent-model`), the same config places (`auto.subagentModel` per repo, `review.subagentModel`, `qa.subagentModel`, `qa.<plan|run|resolve>.subagentModel`) and precedence as `--model`, minus the `--exec` step: no tool has a subagent flag, so the name travels as one line in the pass prompt. A runtime that cannot choose a model per delegated task uses it wherever it can, and one that never delegates ignores it. The run's start lines show `subagents on <name> (flag|config)`; `auto` prints it per PR beside the model line.
+
+```bash
+branchdiff review run --tool claude --skill --model opus --subagent-model haiku
+branchdiff auto --tool claude --skill --subagent-model haiku   # config "auto": { "subagentModel": "…" } is read per repo
+```
+
+The tokens and cost branchdiff reports for a pass come from the agent process's own closing totals, so they include what its subagents spent.
+
+<details>
+<summary>Technical breakdown</summary>
+
+One helper (`model-flag.ts`) decides and adds the flag; every spawn site calls it, so the commands cannot drift. The flag is added at the end of the command, after the usage and autonomy flags and before the lean start-up, so a lean fallback re-run (`lean-fallback`) keeps the model. The name may use letters, digits and `. _ : / @ [ ] -` (so `opus[1m]` and `anthropic/claude-sonnet-5-5` work) and is always single-quoted, because the command runs under `sh -c` where `[1m]` is a glob. An `--exec` that already names a model (`--model x`, `--model=x`, `-m x`, `-m=x`) is left alone with a note, and a compound command (`&&`, `||`, `;`, `|`) gets no flag and a warning, since an appended flag would land on its last segment.
+
+`auto` applies the model per PR from that repo's merged options, never into the command resolved once at start-up (which is global-only), so two repos with two models in one run each get their own. It hands the already-modelled command to the `review run` it spawns in classic mode; that child never reads `review.model` itself while `auto` drives it, so parent and child cannot disagree. A model the tool rejects shows the tool's own message; it is not treated as a lean-option failure, so there is no pointless full-start-up re-run.
+
+Unlike `exec` and `tool`, `model` may come from a repo's `.branchdiff.json`: it is a name, not a command, and per-repo `prompt`, `skill` and `resolve` already shape cost the same way. A model name that is not valid is reported once and ignored.
+
+</details>
+
+
+---
+
+## QA mode
+
+QA mode checks a change against its manual test cases in the running app, files what fails as findings for you to confirm, and hands the confirmed ones to an AI agent to fix. Everything is kept as plain files (`findings.md`, `run.json`, videos, transcripts) in a **QA root** — a ticket's `ai/<ticket>/qa/`, a `qa/` folder next to a cases file, or branchdiff's data folder for a free-form name.
+
+**What it tests:** web apps (in a real Chromium browser), plus command-line and HTTP API cases (recorded as a transcript instead of a video). QA is built and tested on macOS and Linux first; Windows is untested, and the recorded shell doesn't run there yet.
+
+**The loop:**
+
+```bash
+branchdiff qa plan ABC-123 --tool claude      # 1. write the test cases from the ticket's docs and the diff
+branchdiff qa run ABC-123 --tool claude       # 2. run them — each failure becomes a suspected finding
+branchdiff qa                                 # 3. confirm or dismiss each finding on the /qa page
+branchdiff qa resolve ABC-123 --tool claude   # 4. an agent fixes the confirmed findings and commits
+branchdiff qa run ABC-123 --tool claude       # 5. verify — unchanged cases replay at 0 AI tokens
+```
+
+Or steps 2–5 in one go, deciding up front which findings may be fixed without you: `branchdiff qa run ABC-123 --tool claude --auto-decide 4 --resolve` — see [Hands-off: from QA to fix in one command](#hands-off-from-qa-to-fix-in-one-command).
+
+**Account:** steps 1, 2 and 4 start AI agents, so each counts as one QA run on your free branchdiff account, however many agents it starts; a round that only replays saved scripts counts nothing. See [Account and usage](#account-and-usage) for the free trial, limits and what to do when one is reached.
+
+**Already have cases and saved scripts from an earlier round?** Start at step 2 — `qa run` re-enters the loop there, spends nothing on unchanged cases (every one replays its saved script), and only a failure moves things forward as a new _suspected_ finding. [`qa replay`](#replaying-a-round-qa-replay) makes the same 0-token re-run without filing findings.
+
+`ABC-123` is the **target** every `qa` command takes: a ticket folder name under `ai/`, or any name you choose (`checkout-smoke`) — rounds for a free name are kept in branchdiff's data folder. Leave it out and branchdiff uses the ticket named in your branch, else the last target you used; `--file <cases.md>` points at a cases file directly. Rather test it yourself? [`qa record`](#recording-by-hand-qa-record) opens a browser (or, with `--platform cli`, a recorded shell) — every mark you make is a finding step 4 picks up, no AI involved. New words (round, finding, severity, label…) are defined in the [QA glossary](#qa-glossary).
+
+**Step 3 is a person's call.** Confirming or dismissing happens on the `/qa` page, in any browser that can reach the machine (on a remote box, forward the port over SSH). An agent may confirm the lower severities within an [`--auto-decide`](#agent-decisions-qa-agent-and-auto-decide) level, but a `must-fix` finding — the default for a failing case — always waits for a person.
+
+**Before you start:**
+
+- **A test account only.** Credentials come only from a file (`--creds-file`) and are masked everywhere they could appear, but always use a dedicated test/sandbox account — never a real one. See [test credentials](#replaying-a-round-qa-replay) for the file format.
+- **Scripts are code.** The replay scripts in `scripts/` are written by your AI agent and run with your permissions. Review them before any unattended or CI replay.
+- **The app must be running** at its address — `--base-url`, or a `base_url:` line in the QA root's `guideline.md`.
+- **Browser cases** need `playwright-core` in the project (`npm install -D playwright-core`) and a Chromium-family browser; `branchdiff doctor` shows what QA will use. Command-line and API cases need neither.
+
+**Nothing asks.** No QA command stops for a yes/no — each choice below has a best-practice default that is printed when it applies, with a flag to change it — so an AI agent, a script or CI can run every command. Exit codes match `auto`: 0 clean, 1 nothing to do, 2 something failed or needs a person.
+
+| Situation | What QA does (and says) | Change it with |
+| --- | --- | --- |
+| First recording or log inside the repo, or a creds file inside it | Adds the media, log and creds paths to `.gitignore` (append-only: only the patterns still missing) | `--no-gitignore`, or `"qa": { "gitignore": false }` |
+| A QA root inside the repo with more than one planned round | Ignores every round before the latest planned one in a branchdiff block of `<QA root>/.gitignore`, kept current after each round: a few range lines (`/round-[1-9]/`, `/round-1[0-9]/`, …) however many rounds there are, and a commented `!/round-<n>/` for each older round that still has a finding to decide, naming it. That round holds every case's script, so commits carry only the newest rounds; older ones stay on disk. The run prints one line per round kept in git, with the finding it waits on. Your own lines in that file are untouched; rounds already committed get the `git rm -r --cached` fix | `--no-gitignore`, `"qa": { "gitignore": false }`, or delete the block (never re-added) |
+| `qa resolve` with uncommitted changes | Proceeds; commits only files that were clean before, lists any of yours the agent touched | — |
+| App not answering at its address | Browser cases are _blocked_ and no browser agent is started (no tokens spent) | `--base-url` |
+| `qa plan` | Writes the merged cases file and lists what's new or changed | `--dry-run` previews only |
+| `qa demos` output folder holds files branchdiff didn't write | Leaves them untouched, with a warning | `--force` replaces them |
+| `qa record` with nobody at the keyboard | Stops with an error — recording needs a person | use `qa replay` |
+| `qa agent decide` beyond its [`--auto-decide`](#agent-decisions-qa-agent-and-auto-decide) level | Refused with the reason (exit 2) | raise the level, or decide on the `/qa` page |
+
+**Open the QA page from anywhere** — the same `/qa` page, served by one shared per-repo instance:
+
+| Where | How |
+| --- | --- |
+| Terminal | `branchdiff qa` (`--no-open` just prints the URL). When no branchdiff page for this repo is running yet, it starts one and keeps serving it until Ctrl+C; otherwise it reuses the running one and returns at once |
+| [`branchdiff view`](#interactive-terminal-picker-branchdiff-view) | The **QA** row (inside a repo) |
+| [VS Code](#vs-code-extension) | The **QA** row in the activity bar or the status-bar menu, or `branchdiff: Open QA` from the Command Palette |
+| Browser | The **QA** button in the top bar of the History, Branches, Search and file-tree pages; the QA page's book icon leads back to this section |
+
+**For AI agents:** `branchdiff qa guide` prints the QA playbook an agent needs to run the loop unattended — every `qa` command, its JSON output and what each exit code means. It is separate from `branchdiff agent guide` (review and comments), so an agent only reads what its task needs. `branchdiff skill add` installs a short `branchdiff-qa` skill beside the review and resolve ones; it tells a chat agent to run `branchdiff skill show qa` and follow it (so a `branchdiff update` refreshes the steps with no `skill add` re-run) — everything it describes works without it.
+
+**Lean agents.** The agents `qa run`, `qa plan` and `qa resolve` start lean by default — only what QA needs, so each turn costs far fewer tokens, with every capability QA relies on kept (subagents, the browser, your project instructions, and for `qa resolve` your hooks and MCP servers). To give them your full setup instead, set `"qa": { "leanAgents": false }` in `.branchdiff.json` or `~/.branchdiff/config.json`. What lean means per tool, and what it saved: [Lean agents](#lean-agents-lean).
+
+### Which way should I run QA?
+
+| I want… | Run this | What it costs | Read |
+| --- | --- | --- | --- |
+| Repeatable checks that get cheaper every round | `qa run ABC-123 --tool claude` | Tokens the first round, then 0 for every unchanged case | [Running a round](#running-a-round-qa-run) |
+| An AI to just look at a few cases, no scripts | `- **Runner:** tester` on those cases, then `qa run` — or `qa test` to walk every case now | Tokens every round | [Cases an AI tester walks](#cases-an-ai-tester-walks-runner-tester) · [AI tester](#ai-tester-qa-test) |
+| To test it myself, recorded — or walk it with my own AI chat | `qa record ABC-123` · `qa test ABC-123 --attach` | 0 tokens · your chat's own tokens | [Recording by hand](#recording-by-hand-qa-record) · [AI tester](#ai-tester-qa-test) |
+| Everything, then fix what is safe to fix without me | `qa run ABC-123 --tool claude --auto-decide 4 --resolve` | Tokens for the round, the fixes and the re-checks | [Hands-off](#hands-off-from-qa-to-fix-in-one-command) |
+
+Every way lands in the same place: rounds, findings and evidence on the `/qa` page (`branchdiff qa`), and `qa findings ABC-123` for the same list in a terminal.
+
+### QA glossary
+
+| Word | Meaning |
+| --- | --- |
+| **Target** | The `[target]` every `qa` command takes: a ticket folder name under `ai/`, or any free-form name. Picks the QA root. |
+| **QA root** | The folder a target's rounds live in, with its `guideline.md` (app address, tester rules), `instructions.md`, `learnings.md` and `log.jsonl`. |
+| **Round** | One run, replay or recording: a `round-<n>/` folder with `run.json`, `findings.md` and the evidence. |
+| **Case** | One manual test case in the cases file (`A01`, …), with steps, expected result, priority, `Platform:` and optional `Demo: yes`. |
+| **Finding** | One thing wrong, found on a case (`F3`); kept in the round's `findings.md`. |
+| **Severity** vs **label** | Severity is _how bad_ (`must-fix`, `suggestion`, `nit`, `question`, `comment`); a label is _what kind_ (`bug`, `ui`, `copy`, …). `--auto-decide` levels look only at severity. |
+| **Status** | _suspected_ (the AI thinks so — waits for you) → _open_ (you confirmed or marked it — `qa resolve` takes it) → _resolved_ (fixed, with the commit) or _dismissed_ (not a problem). A re-check that still fails puts a resolved finding back to _open_. |
+| **Decided by** | Who set the status: _by you_, or _by agent L3_ for an agent working within level 3. Your decision always wins. |
+| **Platform** vs **runner** | `Platform:` is _what kind of app_ a case tests (`web`, `api`, `cli`); `Runner:` is _who_ runs it: `ai` (the default — an agent writes a script once, replays cost nothing), `tester` (an AI tester walks it every round, no script) or `human`. |
+| **AI tester** · `Runner: tester` | An AI agent that walks a case the way a person would, with branchdiff recording it — no script is written, so it walks again (and costs tokens) every round. |
+| **AI checked** (`ai-checked` in `--json` and `qa findings`) | An AI tester walked the case and saw nothing wrong. It is not a pass: it waits under "Test it yourself" on the QA page until you watch it and mark it **Works** (or **Broken**). |
+| **Reproduce walk** | A second, fresh AI tester walk that must see a tester's note again before an agent may confirm it under `--auto-decide`. |
+| **Re-check** | Running a fixed finding's case again after `qa resolve` (`--recheck`, or `qa run --resolve`): _verified_, _not verified_ (AI tester only), _reopened_ (still fails) or _not re-checked_. |
+| **Evidence** | What proves a verdict: a video (with trace and event log) for web cases, a transcript of commands or requests for CLI and API cases. |
+| **Tester rule** · **learnings** | A rule in `guideline.md` that every case explored from then on must follow (`rule: …` when marking; saved scripts keep running as they are); `learnings.md` is rebuilt from your decisions only, never an agent's. |
+| `--auto-decide` vs `--approve` | Opposite directions: a higher `--auto-decide` level lets an agent confirm _more_ findings; a higher `--approve` / `--request-changes` level blocks on _more_ review threads. [Side by side](#agent-decisions-qa-agent-and-auto-decide). |
+| `qa resolve` vs `agent resolve` | `qa resolve` fixes QA findings with an agent; `agent resolve` marks a review comment thread resolved. |
+| `qa` vs `review` | `branchdiff qa` is the QA review page for findings; `branchdiff review` is AI code review of a diff. |
+| `--yes` | QA commands have none — they never ask. Elsewhere: `auto --yes` skips the discovery/fresh confirmations, `update -y` skips the update confirmation, `agent clear-threads --yes` skips its confirmation, and `-y` on other `review` / `agent` commands means "use the last-active session when several are running". |
+
+### Platforms and runners — `--platform`
+
+Every case runs on one platform: **`web`** (a browser — video evidence), **`api`** (HTTP requests) or **`cli`** (shell commands) — the last two recorded as a transcript. A case names it with a `- **Platform:** web|api|cli` line (`qa plan` writes one on every case); a case without one takes the first listed platform.
+
+- `--platform <list>` on `qa plan`, `run`, `replay`, `record` and `demos` limits a command to some platforms, comma-separated: `--platform api,cli` runs just the command-line and API cases, with no browser or `playwright-core` needed. Default: all of them — or a `platform: api,cli` line in the QA root's `guideline.md`, then `"qa": { "platform": "api,cli" }` in `.branchdiff.json` (the flag wins).
+- Cases for other platforms are **skipped** — counted and listed as skipped, never failed or blocked, and a skip never changes the exit code.
+- Aliases are read, never written: `browser` → `web`, `terminal` / `shell` → `cli`, `http` / `rest` → `api`. Older files' `Runner: browser|terminal|api` lines still work and mean that platform with an AI runner.
+- An unknown value stops with the list of known platforms. `branchdiff doctor` checks each platform on its own `qa web` / `qa api` / `qa cli` row. Its `qa video` row checks for the ffmpeg that [`qa video`](#one-shareable-video-qa-video) needs. Its `qa mcp` row names the browser tools an AI agent drives a browser with and where each comes from (your project's copy, or fetched on first use); nothing is downloaded or started to show it.
+
+### Deciding and marking on the QA page
+
+Each case shows its recording, what the app did, and its findings:
+
+- **Confirm** a finding that is a real problem (it goes to the fixer), **Dismiss** one that isn't. Add a note either way. Press the same button again to re-open it.
+- **Works / Broken** on a case the AI couldn't run, **Agree / Disagree** on a pass, with a comment.
+- **Mark on video** (or `P`): pause, click a point or drag a box, then choose _Something's wrong_ (a new finding, with the time range, what the app did then and the likely code lines), _Always check_ (a tester rule every future run checks) or _New test_ (a draft case in the cases file). **Mark moment** (`M`) marks the whole frame.
+- **Labels** say what kind of problem it is — `bug`, `ui`, `ux`, `a11y`, `performance`, `copy`, `data`, `security` — separate from severity (how bad). Add your own with a `labels: [payments, auth]` line in the QA root's `guideline.md`. The queue filters by label.
+- Every decision shows **who made it**: _by you_, or _by agent L3_ (dashed outline) for an agent working within its level. Your decision always replaces an agent's.
+- **Next that needs you** (`N`) jumps to the next undecided case.
+- **Jump to the code**: each _Likely code_ location opens the diff view for the round's branch, scrolled to that line and outlined — the repo's diff session for that comparison starts if it isn't running. A file the branch didn't change opens in the file browser at that line, labelled _Not changed in the QA round's diff_. _Fixed by_ opens the fixing commit. The copy buttons beside them copy the plain text.
+- **Branch badge**: the Branches page and the diff view's sidebar header show **QA 2** next to a branch whose latest QA round has two confirmed findings still waiting for a fix. Fixed, dismissed and not-yet-confirmed findings don't count; no open findings means no badge.
+
+| Key | Action | Key | Action |
+| --- | --- | --- | --- |
+| `n` | Next case that needs you | `p` | Mark on the video |
+| `j` / `k` | Next / previous case | `m` | Mark this moment |
+| `c` / `d` | Confirm / dismiss the first open finding | `Space` | Play / pause |
+| `a` / `x` | Works (agree) / broken (disagree) | `←` / `→` | Back / forward one second |
+| `/` | Filter cases | `[` / `]` | Slower / faster |
+| `?` | Show shortcuts | `Esc` | Cancel the mark |
+
+Shortcuts are off while you type in a note. A save that fails shows an error and keeps what you typed; leaving a case or closing the tab with an unsaved mark asks first.
+
+<details>
+<summary>Technical breakdown</summary>
+
+Every write — from the page, `qa agent`, or a run filing findings — is one read-modify-write of the round's files under a per-root lock file (`.qa.lock`, taken over after 30 s if its owner crashed) and lands by write-then-rename, so two writers never lose each other's edits and a reader never sees a half-written file. The decision is recorded on the finding's `- human:` line as `by: human` or `by: agent L<n>`; labels are a `- labels:` line. A finding's `###` heading keeps the status it was filed with (`suspected`, or `open` for a person's mark); its current status comes from the `- human:` and `- resolved-by:` lines — which is what `qa findings`, the page and `qa resolve` read. Each decision, case comment, mark and label change also appends one line to the root's `log.jsonl` (ISO timestamps; no note text, prompts or credentials), which later runs learn from. The log moves to `log.1.jsonl` once it reaches 10 MB. The page's write routes answer only this server's own page (Host and Origin checked, JSON bodies only).
+
+Code links are resolved by `POST /api/qa/link` with a JSON body `{ root, round, finding, to: "code"|"fix", hint }` — a POST behind the same Host/Origin and JSON-only checks as the QA write routes, because it can start a server. It compares the round's `run.json` `branch` against the repo's default branch (`origin/HEAD`, else `main`/`master`/`develop`) the way the diff view does (`git diff <base>..<branch>`). When the file changed there, it finds the diff session registered for that pair, or starts one exactly as `branchdiff <base> <branch> --detach --no-open` would, and returns `/diff?…&file=<path>&line=<n>` on that session's port — never on the QA page's own common instance, which has no comparison. Otherwise (no branch recorded, no default branch, the round ran on the base branch, the branch is gone, or the file is unchanged) it returns `/tree?path=…&ref=<round commit>&line=<n>&note=not-in-diff`, falling back to the branch and then the working tree; a file missing everywhere, or a `resolved-by` commit this clone lacks, is a readable error instead of a link. Only locations parsed from the finding's own `- code:` line can be opened (repo-relative paths; absolute, `..` and URLs are dropped). When starting the diff session takes longer than a browser allows a click to open a tab, the page offers the link from a notification instead.
+
+The branch badge comes from one `GET /api/qa/branch-counts` call per page (`{ counts: { <branch>: <n> } }`), never one per branch or file. A round belongs to the branch its `run.json` recorded when it ran; each QA root counts once per branch, from its newest round on that branch, and counts from different roots on the same branch add up. Rounds that recorded no branch (older rounds) are skipped, so they never show a badge. Parsed `run.json` and `findings.md` files are cached by modification time, so a refresh re-reads only rounds that changed. The badge matches local branch names only, refetches when the tab regains focus, and shows in the diff sidebar for the compared branch (`b2`) or, on the working-tree view, the checked-out branch.
+
+</details>
+
+### Agent decisions — `qa agent` and `--auto-decide`
+
+An AI agent can do the same headlessly:
+
+```bash
+branchdiff qa agent findings ABC-123 --json                        # what's waiting, with labels and who decided
+branchdiff qa agent decide 2 F3 --verdict confirm --auto-decide 3  # confirm within level 3
+branchdiff qa agent mark latest A01 --kind fix --at 1200-3400 --text "total is wrong" --label ui
+branchdiff qa agent step "Open Subscription and choose 3 months"   # inside a tester run: a subtitle + spoken line
+```
+
+`--auto-decide [level]` sets how much the agent may decide on its own. **Higher = more autonomy — the opposite of `--approve [level]`, where higher = stricter:**
+
+| Level | `--auto-decide` — the agent may confirm | `--approve` / `--request-changes` — blocks on open |
+| --- | --- | --- |
+| absent / 1 | nothing | `must-fix` |
+| 2 | `comment` | + `suggestion` |
+| 3 | + `question` | + `nit` |
+| 4 | + `nit` | + `question` |
+| 5 | + `suggestion` | any open thread |
+
+- `must-fix` always needs a person, at every level.
+- The agent only ever **confirms** — it never dismisses. It never decides a finding a person marked or already decided, and a refused decision exits non-zero with the reason; nothing is written.
+- Labels never change what a level allows — only severity does.
+- An agent's own mark is filed as _suspected_ and waits for a person, like any AI finding.
+
+**Findings from an AI tester.** A [tester case](#cases-an-ai-tester-walks-runner-tester)'s notes come from one agent's walk, so an agent may not confirm them on that word alone. With `qa run --auto-decide <level>`, a failing tester case whose notes include one the level reaches is walked once more by a fresh agent, told only which notes to look for. A note it sees again is confirmed (decided by `agent L<level>`, ready for `qa resolve`); one it doesn't stays suspected, and the round says `not reproduced — waits for you`. When no note is in reach (only `must-fix`, or no `--auto-decide`), no second walk starts. The second walk's recording sits beside the first (`A01.repro.webm`, or `transcripts/A01.repro.txt`) and never replaces it.
+
+<details>
+<summary>Technical breakdown</summary>
+
+`<round>` is a round number or `latest` of the resolved QA root (`--file`, else the ticket named in the branch, else the last root used), or the path of a round folder (`<root>/round-<n>`, as printed by `qa agent findings --json`). `--verdict works|broken|agree|disagree` gives case feedback on a case key instead of a finding and needs level 2 or higher. `--label` (repeatable or comma-separated) replaces the finding's labels; an unknown label is rejected with the allowed list. `--kind test` needs `--steps` and `--expected`. The JSON shapes are in `branchdiff qa guide`.
+
+</details>
+
+### Project defaults — `qa config`
+
+Flags you pass on every call can live in the `qa` section of `.branchdiff.json` (this repo) or `~/.branchdiff/config.json` (every repo). A flag you type always wins; the repo file wins over the global one.
+
+| Key | Same as | Note |
+| --- | --- | --- |
+| `baseUrl` | `--base-url` | A `base_url:` line in the QA root's `guideline.md` or the cases file wins over it |
+| `casesFile` | `--file` | Used last, when no `--file`, earlier round or default cases file exists; `{ticket}` stands for the target; must be inside the repo |
+| `role` | `--role` | |
+| `credsFile` | `--creds-file` | `~/.branchdiff/config.json` only — a committed path could point at someone else's file |
+| `provides` | `--provides` | Capabilities the app has, for cases with a [`Requires:`](#running-part-of-a-file) line |
+| `privilegedRoles` | — | Role names that earn the warning below (default `root*`, `admin*`, `super*`, `owner*`) |
+| `run.caseConcurrency` · `run.maxCaseSeconds` | the `qa run` flags of the same name | |
+| `run.groupBy` | — | `"section"` packs explore agents by `##` section rather than by `Module/Section` |
+| `run.autoDecide` | `qa run --auto-decide` | A level 1–5 for every round of this repo; the flag wins |
+| `sandbox` | `--no-sandbox` | Run rounds on a copy of the database: [QA on a copy of your database](#qa-on-a-copy-of-your-database-qa-sandbox). `false` in `~/.branchdiff/config.json` turns every repo's block off |
+
+`branchdiff qa config` lists every value that applies and the file each comes from (`--json` for scripts); `branchdiff config` and the Stats page's Configs panel show the same keys. The credentials file is shown as a path only.
+
+**A privileged role can hide bugs.** With no `--role` and no `role` setting, QA uses the first role in the credentials file. When that role looks like an administrator, QA prints a one-line warning and still runs as that role — choose another with `--role` or `"qa": { "role": "student" }`.
+
+<details>
+<summary>Technical breakdown</summary>
+
+A flag counts as typed even when it equals its default, so `--max-case-seconds 300` beats a configured `600`. `--base-url` takes the flag, then the guideline or cases file, then `qa.baseUrl`. A `casesFile` that still holds `{ticket}` with no ticket to fill in, or that points outside the repo, is ignored. Invalid values (a `groupBy` other than `module`/`section`, a non-integer `maxCaseSeconds`, an empty role) are dropped with a warning naming the key.
+
+</details>
+
+### QA on a copy of your database — `qa sandbox`
+
+A QA round writes data: it signs up users, submits forms, runs scripts. Run against your own database, that data lands in your real one. With a `qa.sandbox` block in `.branchdiff.json`, every QA command tests a **per-ticket copy** of the database through its **own copy of your app**, on a free port, while your own server keeps running untouched. branchdiff only ever *reads* your database: it copies it, tests the copy, and then tells you how to keep or delete it. Nothing is ever applied to the original.
+
+```json
+{ "qa": { "sandbox": {
+  "db": "postgres",
+  "source": "my_app_dev",
+  "env": { "DB_NAME": "{copy}" },
+  "migrate": "npm run db:migrate",
+  "apps": [ { "name": "web", "run": "npm run dev -- --port {port:web}" } ],
+  "baseUrl": "http://localhost:{port:web}"
+} } }
+```
+
+Not sure what to write? `branchdiff qa sandbox detect` reads your `.env` files, `docker-compose`, Prisma / Rails / Django / Knex settings and `package.json` scripts, and prints a draft with a note for every guess (and what is left to fill in). It writes nothing and never copies a password. An AI agent should run it, show you the block and its check, and write the block only after you agree.
+
+| Key | Meaning |
+| --- | --- |
+| `db` | `postgres`, `sqlite`, `mongo`, or `custom` (your own `clone` and `drop` commands, as lists such as `["./scripts/clone-db.sh", "{copy}"]`) |
+| `source` | The database to copy: a name (Postgres reads `PGHOST` / `PGUSER` / `~/.pgpass`), a `postgres://` or `mongodb://` URL (a MongoDB URL must name the database: `mongodb://localhost:27017/mydb`), or a SQLite file. It must be on this machine unless `"remote": "allow"` |
+| `copy` | Name of the copy (default `{ticket}_qa`); it is never the source. A SQLite copy is a file in branchdiff's data folder, never inside your repo |
+| `env` | What the app, `migrate` and every script of a round read to find the database. **For SQLite `{copy}` is the file path** |
+| `migrate` | Optional shell line that brings the copy up to this branch's schema; it runs on the copy only |
+| `apps` · `baseUrl` | The app(s) branchdiff starts on free ports, and the address a round tests. Leave both out for a project tested through its CLI or API only |
+| `verifyUrl` | A path (or URL) through `baseUrl` that reads the database, so a request to it proves the copy is in use (default `baseUrl`) |
+| `startSeconds` · `maxSizeMb` | How long to wait for the app (default 120) · largest source to copy (default 1536; `check` prints the copy's rough time and checks free disk before anything starts) |
+| `excludeData` | Postgres tables or MongoDB collections copied **without their rows** (`["audit_log", "events_*"]`; Postgres keeps the table's structure, MongoDB leaves the collection out) — for log or audit tables that dwarf the rest |
+| `includeData` | The reverse of `excludeData`: only the named Postgres tables or MongoDB collections keep their rows (`["users", "orders", "event*"]`), every other one is copied empty — the smallest copy, best when a round touches a few tables. Names match bare or `schema.table`, with `*` wildcards. Set `includeData` or `excludeData`, never both |
+| `cleanupDays` | Copies of this repo nobody used for this many days are dropped the next time a copy is made (same ownership check as `drop`; a copy whose apps still run is never touched) |
+
+Placeholders: `{ticket}`, `{copy}`, `{source}`, `{port:<app>}`. `{source}` is your real database, so it is accepted only in a `custom` engine's `clone` / `drop` — never in `migrate`, an app's `run` or `env`, `baseUrl` or `verifyUrl`. Give each app its port (`--port {port:web}` or `"PORT": "{port:web}"`) so it can never take the port your own server uses.
+
+**How to use it**
+
+```bash
+branchdiff qa sandbox check ABC-123    # what a round would do, and everything that would stop it — writes nothing
+branchdiff qa sandbox up ABC-123       # make the copy, migrate it, start the apps, prove they use it
+branchdiff qa run ABC-123 --tool claude   # rounds use the sandbox by default (replay, test, demos and re-checks too)
+branchdiff qa sandbox status           # the copies, and how to keep or delete each
+branchdiff qa sandbox down ABC-123     # stop the apps up started
+branchdiff qa sandbox drop ABC-123     # delete the copy (only one this repo made)
+```
+
+`qa run`, `qa replay`, `qa test`, `qa demos` and `qa resolve --recheck` start the sandbox themselves and stop it when they end; `qa try` and `qa record` use a sandbox that is already up and never start one. Two rounds on one ticket share it, and the first to end never stops the other's. The copy is reused between rounds with the work already in it; `qa sandbox up --fresh-copy` starts over from the current database, and is refused while that ticket's apps are running (run `qa sandbox down` first). `--no-sandbox` skips it for one command, and `"qa": { "sandbox": false }` in `~/.branchdiff/config.json` turns every repo's block off on this machine. Passing a `--base-url` that is not the sandbox's is refused.
+
+A round that ends clean prints two things, and never runs them: the commands that would make the tested copy your real database (first run your own `migrate` on it, then swap the copy into place, keeping the old one), and the command that deletes the copy. `qa sandbox status` and `qa prune` (copies unused for 14 days) list them again. With `cleanupDays`, that list takes care of itself: old copies are dropped when the next one is made, and the line says which.
+
+**What a round is told.** Hooks, scripts, `qa agent exec` and spawned agents get the copy's settings in their environment (`PGDATABASE` for Postgres, plus your `env`), and every agent is told the database is a disposable copy. The browser a round drives may reach only the sandbox's own ports: a page that calls your own server (a proxy, a hard-coded `localhost:3000`, `localhost.` or an IPv6 form of the same address) is stopped, and the case ends **blocked**, not failed. Pages cannot use service workers while the guard is on, since those would reach your server unseen. If you stop a round with Ctrl-C or `kill`, the apps it started are stopped too. `run.json` records the copy and the proof level.
+
+**Proof levels.** "The app was told to use the copy" proves nothing, so `up` watches what happens: a request through the testing address must make the copy work, the app must not hold a connection to your real database, and it must not call your own server. Anything less is refused and everything started is stopped. What could not be proved is printed:
+
+| Level | Meaning |
+| --- | --- |
+| `verified` | The copy worked after a request, and the connection to it belongs to the sandbox's own app (Postgres over TCP, SQLite with `lsof`) |
+| `verified (copy only)` | The copy worked, but which process holds the connection could not be told (a Unix socket — set `PGHOST=localhost` in `env` — a pooler, no `ss` / `lsof` / `netstat`; MongoDB is always here) |
+| `env-checked` | Only the settings branchdiff passes were checked (`custom`, MongoDB without `top`, SQLite without `lsof`) |
+
+**What it cannot make safe** — `check` reports each as a warning or an error before anything starts:
+
+| Risk | What `check` / `up` does |
+| --- | --- |
+| A fixed port, or a proxy to your own server, in `vite.config`, `next.config`, `package.json` `proxy` or a `.env` URL | Warns by file; `up` refuses when the sandbox app calls your server |
+| `env` that names your real database where `{copy}` belongs | Fails |
+| Other services your `.env` points at (cache, queue, search, mail, storage) | Warns by variable name; only the database is copied |
+| Build-time API URLs baked into a front-end bundle | Caught by the browser guard and the proof, not by `check` |
+| A connection pooler (PgBouncer) that does not list the copy | The app cannot start or the level drops; `check` says which |
+| `qa test --attach` and explore agents' own browsers | Not guarded (they are not branchdiff's browsers); explore agents drive pages through `qa try`, which is |
+| Recordings of the copy | A copy holds real personal data: videos and screenshots can show it |
+
+**Trust.** A repo's block runs the commands it names (`migrate`, `apps[].run`, `clone`, `drop`), like `setup:` and `reset:` lines do, and QA already runs the repo's code. `check` prints every command first. Review a block you did not write, and use the global `"sandbox": false` on a machine that should never run one.
+
+<details>
+<summary>Technical breakdown</summary>
+
+- **Ownership.** A copy carries a mark inside it (Postgres `COMMENT ON DATABASE`, a `_branchdiff_sandbox` document in MongoDB or table in SQLite) holding the repo fingerprint. Reuse and drop require a matching mark, checked inside each engine, so a database that merely has the copy's name is never touched, and deleting branchdiff's data folder never makes a copy look foreign. `<data folder>/qa/sandbox.json` only lists copies for `status` and `prune`.
+- **Cloning.** Postgres: `CREATE DATABASE`, then `pg_dump -Fc | pg_restore --no-owner` (the dump runs at low priority; a URL's password goes to the tools in `PGPASSWORD`, never on a command line; `excludeData` and `includeData` patterns are matched against the source's real tables, so each table not kept is passed quoted to `--exclude-table-data` and its structure is restored empty), then the mark; the administrative steps go through the `postgres` maintenance database so the source never gets a write connection. A restore that only ignored owner or extension errors is accepted and says so. MongoDB: the copy's database must be confirmed absent first (one that exists, or whose existence cannot be told, stops the clone and names the "copy" setting to change), then `mongodump --archive | mongorestore --nsFrom/--nsTo`, each collection `excludeData` matches (wildcards included) passed as `--excludeCollection`; the source URL must name its database. SQLite: the online backup, built beside its final name and renamed last. Any failed step removes what the call created. The two halves of a pipe are separate processes joined by branchdiff, and names reach SQL only as `psql` variables and `mongosh` only as string literals — never through a shell.
+- **Apps.** Ports come from the operating system. Each app is its own process group logging to `<QA root>/.run/sandbox-<app>.log`, ready at the first answer below 500 (a dev server whose API is still starting answers 502). A port taken in the meantime is retried once. Only processes recorded in `.run/sandbox.json` are ever signalled, and only while their start time still matches, so a recycled process id is never touched.
+- **Who uses it.** `.run/sandbox.json` lists the commands using the sandbox. Apps a round started stop when the last of them ends; apps `up` started stop only with `down`. A round stopped by SIGINT or SIGTERM stops its apps first; one that was killed outright (SIGKILL) leaves apps behind, and the next `qa` command on that root stops them. `cleanupDays` drops a repo's other copies of the same engine whose last use is older than that, each through `drop`'s ownership check; a copy with running apps, with no recorded QA root or with no readable last-use date is kept, and the copy being made is never a candidate. A dev server's worker that outlives its wrapper is stopped with the app's process group.
+- **Proof.** Postgres: the copy's transaction counters must rise after the request, or a session on the copy must have done anything since the server's clock was read just before it (the counters lag a few seconds; the session signal does not), then the app's process tree is matched against `ss`, `lsof` or `netstat` and the client ports of the copy's and the source's connections. MongoDB: the `top` counters of the copy's collections. SQLite: the files the app holds open. A connection from the app to a local port owned by a process outside the sandbox, that answers HTTP, is "calling your own server"; a local cache or queue only warns.
+- **Browser guard.** Every browser context branchdiff creates under a sandbox (`qa record` included) routes requests and refuses local ports other than the sandbox's. A trailing-dot host (`localhost.`) and an IPv4-mapped IPv6 loopback (`[::ffff:127.0.0.1]`) count as local; service workers are blocked because their own requests bypass the routing. `qa record` ends with a warning naming how many requests were refused and the first one. WebSocket upgrades are not covered by the routing; the proof checks them.
+
+</details>
+
+### Writing cases — `qa plan`
+
+```bash
+branchdiff qa plan ABC-123 --tool claude
+```
+
+`qa plan` writes the ticket's manual test cases — or updates them after the code changed — with a headless AI agent (the same `--tool` / `--exec` presets as [`qa run`](#running-a-round-qa-run)). The agent follows the `/test-manual` method: cases in sections, coverage of happy paths, validation, errors, roles and loading/empty states, a priority each, about 30–60 cases in all, a `Where to Find It:` line (the login role and menu path with the exact on-screen labels, or the endpoint or command) so a newcomer can reach the screen, and a `Platform:` line on every case (`web`, `api` or `cli`) so `qa run` knows how to test it. The one or two golden paths per section that tell the feature's story end to end get `Demo: yes` — never a refusal, an API case or a terminal case.
+
+**Your unchanged cases stay exactly as they are.** The agent returns only the cases it adds or rewrites; branchdiff merges them into the file, so every other case keeps its text — and keeps replaying at 0 tokens in the next `qa run`. Nothing asks: the file is written and the new and changed cases are listed. Then run `qa run`. A `Reset:` line runs as a shell command before the case, so only a person writes one: a case keeps the `Reset:` you added, and one an agent returns is left out and reported (`resetDropped` with `--json`).
+
+| Flag | What it does |
+| --- | --- |
+| `--base <ref>` · `--head <ref>` | What the change is compared with: `--base` is a branch, tag or commit to measure from (default: your repo's default branch), `--head` where it ends (default: `HEAD` plus uncommitted changes) |
+| `--platform <list>` | Only write cases for these platforms (default: all — the agent picks what fits each requirement) |
+| `--dry-run` | Run the agent and print the new and changed cases, but write nothing |
+| `--print-prompt` | Show exactly what the agent would be told, and stop |
+| `--tool` · `--exec` · `--usage-tool` · `--max-case-seconds` | Which AI CLI writes the cases, and how long it may take (default 300 s) |
+| `--prompt` · `--prompt-file` · `--skill-name` · `--no-learnings` | Tell the agent more — same layers as `qa run` (config key `"qa": { "plan": { … } }`) |
+| `--file` · `--json` | Which cases file (default below), machine-readable output |
+
+- **Where it reads from:** the ticket's newest `spec-v<N>.md` and `original-requirement.md` in `ai/<ticket>/requirements/`, its plans in `ai/<ticket>/plans/`, and the commits and changed files of the comparison (uncommitted changes included). For a project without `ai/` folders, pass the requirements with `--prompt-file`. Plans are optional: tell the agent `--prompt "don't use ai/**/plans"` and they — and any other path the sentence names — are left out of what it reads.
+- **What it compares:** every run prints the comparison it used first, e.g. `Comparing main → HEAD + working tree`. With no `--base` that is your repo's default branch, and the line says so. QA is often done against something earlier — the previous release, or the commit you last tested: `qa plan ABC-123 --base release/1.2` plans for what changed since it, and `--base main --head feature/x` plans for another branch's committed work without checking it out. The agent writes cases for what the change adds or alters, not for behavior it leaves untouched. A ref that doesn't exist stops the command before any agent starts.
+- **Where it writes:** `--file`, else the cases file the last round used, else `ai/<ticket>/tests/<ticket>-manual-test-cases.md`, else `cases.md` in the QA root.
+- Exit code: 0 planned (also when nothing needed to change), 2 an agent failed or returned no cases.
+
+<details>
+<summary>Technical breakdown</summary>
+
+Code trims the agent's input before it starts: `spec-v<N>.md` (the highest N, else `spec.md`) and `original-requirement.md` from `requirements/`, every `plans/*.md` except grill reviews (unless a prompt sentence excludes them — the same detection `review` uses for "don't check …", read from `--prompt`, `--prompt-file` and config `qa.plan`, and applied to the changed-file list too), the merge base of `--base` (default: `origin/HEAD`, else `main`, else `master`) and `--head` (default `HEAD`), `git log` subjects since it, `git diff --name-status` and one `--shortstat` line from it to the head (the working tree when no `--head` is given; committed content only when one is), and the existing cases as ID, title, platform and hash only — no case bodies (an agent that rewrites a case reads it from the file itself). Requirement text over 48 KB is split at `##`/`###` headings into parts, one agent per part, and the answers are merged by code. The agent ends with the cases between a `BEGIN CASES` and an `END CASES` line. Merging: a returned case identical to the existing one changes nothing; a known ID replaces that case in place; a new ID goes to the end of the section with the same heading (else the same `SECTION <letter>`, else a new section at the end of the file), and an ID already taken gets the next free number of its letter. A case without a `Platform:` line gets the first listed platform, aliases are written as the canonical id, and a case for a platform outside `--platform` is skipped and listed. Each agent call is an `agent-call` line in the QA root's `log.jsonl` (`command: "plan"`), counted in the latest round's usage when there is one.
+
+</details>
+
+### Running a round — `qa run`
+
+```bash
+branchdiff qa run ABC-123 --tool claude
+```
+
+Not sure this is the command you want? See [Which way should I run QA?](#which-way-should-i-run-qa).
+
+A round writes data. If your app uses a database, run it on a copy: see [QA on a copy of your database](#qa-on-a-copy-of-your-database-qa-sandbox).
+
+`qa run` is the one command for a QA round. Cases that haven't changed since the last round replay their saved script — **0 AI tokens**. New and changed cases go to a headless AI agent (the same `--tool` / `--exec` presets as [`qa resolve`](#fixing-findings-with-an-agent-qa-resolve) and `auto`), which walks each case and writes a replay script; branchdiff then replays that script to record the video or transcript and decide pass or fail. Every failing case becomes a _suspected_ finding for you to confirm or dismiss on the QA page (`branchdiff qa`). Run it again with nothing changed and it spends nothing.
+
+| Flag | What it does |
+| --- | --- |
+| `--tool <name>` · `--exec "<cmd>"` · `--usage-tool <tool>` | Which AI CLI explores — only needed when something is new or changed |
+| `--case-concurrency <n>` | Explore agents at once (default 1, at most 4 — each agent with its browser is heavy; a round where any case has a `Reset:` runs them one at a time and says so) |
+| `--max-case-seconds <n>` | Time for one case (default 300 s); each more case the same agent explores adds half (1 case 300 s, 3 cases 600 s, 5 cases 900 s), plus each case's `Timeout:`. Cases in one group share the agent's start-up and sign-in, so each extra case needs far less. Past it the agent is stopped and its cases are _blocked_, their scripts kept as drafts |
+| `--auto-decide [level]` | Let branchdiff confirm the findings within a level — same table as [`qa agent`](#agent-decisions-qa-agent-and-auto-decide) |
+| `--prompt` · `--prompt-file` · `--skill-name` · `--no-learnings` | Tell the agent more — same layers as `qa resolve` (config key `"qa": { "run": { … } }`) |
+| `--print-prompt` | Show exactly what each agent would be told, and stop |
+| `--estimate` | Show the plan and an expected token range from earlier rounds, and stop — nothing is run |
+| `--no-preflight` | Skip the check that the agents' browser tool starts (see below) |
+| `--browser-tool playwright\|devtools` | The browser tool a [`Runner: tester`](#cases-an-ai-tester-walks-runner-tester) case's tester drives with (default `playwright`) — see [Which browser tool](#ai-tester-qa-test) |
+| `--only <keys>` · `--skip-section <names>` · `--provides <list>` | Run part of the file — see [Running part of a file](#running-part-of-a-file) |
+| `--reexplore <keys>` | Explore these cases again with an agent even though their saved script is current (`*` matches any characters). A replay already makes fresh videos and transcripts at 0 tokens, so use this only to rewrite a script |
+| `--platform` · `--base-url` · `--no-sandbox` · `--creds-file` · `--role` · `--headed` · `--no-gitignore` · `--json` | As for `qa replay` |
+
+**Tokens before you run.** `qa run ABC-123 --estimate` prints how many cases replay (0 tokens), how many go to explore agents and in how many groups, and a rough token range taken from what earlier explore agents of the same tool used in this QA root. With no such history it says so and shows the counts only. It starts nothing and writes nothing.
+
+**A browser tool that can't start stops the run early.** Before any explore agent is spawned, `qa run` starts the headless browser tool the agents would use, once, and waits for its answer (about a second when it is installed; the first fetch can take longer). If it can't start, the run stops with exit 2 and the reason, before any agent is paid to work without a browser. `--no-preflight` skips the check.
+
+<details>
+<summary>Technical breakdown</summary>
+
+The estimate is the 25th–75th percentile of what earlier explore agents of the same tool used (a case's share times its group size), multiplied by the number of groups this round needs. Explore agents group by `Module/Section` unless `"qa": { "run": { "groupBy": "section" } }` is set; either way a group holds at most 5 cases of one platform. The browser check sends the tool an MCP `initialize` request and stops its whole process group afterwards; it opens no browser, runs only when web cases are going to explore agents that take a per-run browser tool, and is skipped by replay-only rounds, `--platform api,cli` and `--print-prompt`.
+
+</details>
+
+#### Running part of a file
+
+`--only A01,C*` runs the cases whose keys match (`*` matches any characters) and `--skip-section B` leaves out every case under a `##` section, by its letter or name (both comma-separated, case-insensitive). The cases left out are _skipped_ in the new round — nothing is replayed or explored for them and the exit code ignores them — and their earlier results, scripts and evidence stay in the earlier rounds, so the next full run replays them at 0 tokens. A selection that matches nothing stops with the keys and sections that exist. The same two flags work on `qa replay` and `qa demos`. To explore an unchanged case again, name it with `qa run --reexplore A01,C*`: it goes to an explore agent instead of replaying. You don't need `--reexplore` for fresh evidence — an unchanged case replays at 0 tokens and still gets a new video and transcript.
+
+A case can say what the app must have with a line such as `- **Requires:** email, oauth`. Unless `--provides email,oauth` (or `"qa": { "provides": … }`) lists them all, the case is _blocked_ with `needs: email, oauth` and is never explored. The line isn't part of what a case checks, so adding it never makes a saved script stale.
+
+**Cases that need the app in a state.** Cases often need data the app doesn't have yet (an active plan) or leave some behind (a payment still in progress that blocks the next one). Declare shell commands in `guideline.md`: `setup: ./scripts/seed.sh` runs once before a round's first case, and `reset: ./scripts/clear-pending.sh` runs before every case's replay (again before a retry) and before each explore group. A case can carry its own `- **Reset:** ./scripts/clear-pending.sh --payments`, which replaces the default for that case; like `Serial:` it never changes the case's saved script. The commands run in the repository with credential values removed from their environment and stop after 120 seconds. Use `psql`, `mongosh` or your own script when the state lives in a database. When one fails, the case is _blocked_ — `precondition not met: reset … failed (exit 1): <last line>` — never failed, explored or filed, and the summary counts these cases apart from other blocks, because nothing about the app was tested. The commands come from files in the repository, so read them before an unattended run, as you would the scripts.
+
+**Slow cases.** A case that goes through a slow third-party page (a payment sandbox) can carry `- **Timeout:** 90`: a replay lets that case wait up to 90 seconds for a page or an element (otherwise Playwright's 30), and its explore agent's `--max-case-seconds` cap grows by the same 90. Like `Serial:` it is a label: adding or changing it keeps the saved script.
+
+**Cases that spend something real.** A case that makes a real payment or sends a message can carry `- **Serial:** yes`. A replay waits before each such case (and before its retry) until `serial_gap:` seconds have passed since the last one ended, so the app's own guard against a second payment has cleared. Put `serial_gap: 90` in the QA guideline to change the 30-second default. The line is not part of the case's hash.
+
+- **Small agents, not one big one:** one agent per group of at most 5 cases from the same section and platform, each told only about its own cases.
+- **No script, no pass:** a case the agent couldn't script is _blocked_ with the reason — never passed.
+- **Agents test their own scripts:** each agent runs [`qa try`](#trying-one-script-qa-try) on every script it writes until it passes or fails only on an assertion about the app. A script that still breaks on its own (a typo, a wrong API, a selector that never existed) is _blocked_ as a `script error` — never filed as a bug.
+- **App not running?** No browser agent is started (it would only spend tokens); those cases are _blocked_ and the summary says so.
+- **`Runner: human` cases** (or a `- **Requires:** person` line, for a case that needs a config change and a restart) are never replayed or explored — they're counted on their own in the summary and land in the Human group on the `/qa` page, waiting for your works/broken/agree/disagree.
+- **Progress and tokens:** a line per case and per agent, a heartbeat every 15 s (with tokens so far for Claude Code), and a summary with tokens and how many cases ran at 0 tokens. The QA page shows each explored case's tokens on its row; the dollar figure, where the tool reported one, is in the row's hover text and in `--json`.
+- Exit code: 0 everything passed, 1 nothing ran, 2 something failed, was blocked or filed a finding.
+- **A big round takes a while.** Each agent group runs for minutes, so a round of many new cases can take an hour. Add `--detach` (to `qa run` or `qa resolve`) and it starts in the background and tells you how to follow it: `branchdiff qa logs --follow` shows the output live and exits with the run's exit code when it ends, `branchdiff qa logs` shows the last lines (`--last <n>`, default 40) and whether it is still running, `branchdiff qa stop` ends it and its agents (it waits until the run is gone, and kills it and its agents when it hasn't ended 10 seconds after being asked; an `--attach` session is given time to write its recording instead), `branchdiff qa runs` lists every detached run of the repo (running or finished, with its exit code), and `qa stop --all` ends all of them. Add `--notify` (or set `qa.notify` in config) to get a desktop notification when the round needs you or ends — it works with `--detach`. Output is kept in `<qa-root>/.run/` (QA git-ignores that folder). While a run is going, the [Stats](#stats-dashboard) page shows it live in a **QA runs** section — elapsed time, the latest output lines, and a Stop button. Always use `--detach` from a tool or script that limits how long a command may run: a timed foreground run that gets cut off stops mid-round and can leave agent processes behind (`pgrep -fl <tool>` — `claude`, `codex`, `opencode`, `gemini`, `agy` — shows any). It works for every `--tool` and for `--exec`.
+- **Your own browser stays closed.** Replayed scripts and agents run with `BRANCHDIFF_NO_OPEN=1`, so a case that starts `branchdiff qa` or the `view` menu opens no tab in your browser. Set the variable yourself (any value except `0`, `false` or empty) to keep any branchdiff command from opening one.
+- **Just run it again.** After an interruption the same command replays every scripted case in seconds at 0 tokens and explores only what has no working script.
+- **_Blocked_ with "ran out of time"?** The agent ran out of time, not the case. Before blocking, branchdiff replays any script the agent had already written and keeps the result when it passes. Otherwise the script so far is kept as a draft, and the round summary prints the exact re-run: `qa run <ticket> --only <keys> --max-case-seconds <double> --update-round`. That agent starts from the draft and no new round is made. A case that is always slow (seed data, a payment sandbox) gets a `- **Timeout:** <seconds>` line instead, so every run gives it the extra time.
+- **Don't rebuild or re-link `branchdiff` while a round runs** — every agent calls `qa try` through the installed command.
+
+**Your own browser is never touched.** Explore agents only ever drive a headless, isolated Playwright browser — never a Chrome you have open, never your tabs or profile.
+
+**The agent's browser.** Browser cases go best with a Playwright MCP browser; without one the agent writes scripts from the page's source and checks them with `qa try`, and the summary flags those cases.
+
+| Agent | Setup |
+| --- | --- |
+| Claude Code (`--tool claude`) | Nothing — branchdiff starts its own headless, isolated Playwright MCP for each run and loads **no other MCP server** into explore agents (fewer tokens). Needs Node 20+. |
+| opencode (`--tool opencode`) | an `mcp` entry in `opencode.json`: `"playwright": { "type": "local", "command": ["npx", "@playwright/mcp@latest", "--headless", "--isolated"] }` |
+| Codex (`--tool codex`) | in `~/.codex/config.toml`: `[mcp_servers.playwright]` with `command = "npx"` and `args = ["@playwright/mcp@latest", "--headless", "--isolated"]` |
+
+For other agents the prompt allows only a headless, isolated Playwright MCP and forbids any tool attached to an open browser (such as a chrome-devtools MCP).
+
+Command-line and API cases need no MCP — the agent tries the steps with its own shell first. Replay scripts are code your agent wrote and run with your permissions: **review `scripts/` before any unattended or CI replay.**
+
+**Is the app up?** Before the first explore agent, and again before each later group, `qa run` checks that something answers at the base URL. The first check waits up to 30 seconds for an app that is still starting, so a dev server launched together with the run is not reported down. A web dev server keeps answering after the API behind it dies, so add `health_url: /api/health` (a path on the base URL, or a full URL) to `guideline.md` when the app has one: it must return 2xx. When either check fails, no agent is spawned for the cases left — they're _blocked_ with "app not reachable … went down during the run", and the round ends telling you to start the app and run again, instead of paying for agents that can only report 502s. A plain `qa replay` (and the replays inside `qa run`) runs the same check before every case whose script opens a page or makes a request: a case that finds it down is _blocked_ with "app went down", and the next case checks again, so a restart mid-round recovers. A failed or blocked case also prints the page's first console error under its line (`page error: …`) — often the real cause, such as a missing config value, long before a selector error names it.
+
+**No browser tool for the agent?** A case explored from the source files only (no Playwright MCP server) is listed by key in a `WARNING:` line after the round, and a blocked one says "explored without a browser tool — script written from source" in its reason: such scripts are guesses, so treat their blocks with care. **Tokens.** Each explore group's line shows its tokens in all and per case, with a "heavy" warning past 1,000,000; the same per-case figure is kept in `run.json`'s `explore` entry.
+
+**Too many rounds?** Every `qa replay` or `qa run` makes a new round holding a copy of every script, so a one-line script fix could pile up rounds. `qa replay <ticket> --only D02 --update-round` (also accepted by `qa run`) reruns the chosen cases inside the latest planned round, so a one-line script fix needs no new round: only their results are replaced, the other cases and their videos stay, and the script you edited in that round is the one that runs. It needs an earlier round to exist. `qa prune <ticket> --keep 1` removes older rounds (`--dry-run` lists them first); it always keeps the round the next replay takes scripts from and any round that still has a suspected or open finding. A round kept only for its findings is slimmed: its findings, scripts and those cases' media stay, the other cases' videos, traces, shots and transcripts go (`--dry-run` shows the MB it would free). Learnings are rebuilt from the log, so they are unaffected.
+
+**Findings that settle themselves.** When a case passes in a later `qa run` or `qa replay`, its older _suspected_ findings that no one decided are closed with `resolved-by: passes in round N`, and the run lists them. Only agent-filed findings close this way: one you filed, confirmed or dismissed is never touched, and the close teaches learnings nothing. If the case fails again, the new round files a fresh finding with fresh evidence.
+
+**Many cases blocked the same way?** When three or more blocked cases share one reason (for example a changed sign-in page that no script can find the email field on), the summary says so once — "12 cases blocked the same way: … (A01, A02, …)" — because it is usually one cause, not twelve problems. Fix the shared step (a sign-in helper in `fixtures/lib.mjs`, or `fixtures/login.mjs`) and run again.
+
+**Why did a case block?** `branchdiff qa findings <ticket> --blocked` lists the round's blocked cases with one reason each (the case's own error, else the explore agent's last try); `--json` gives the same as data. A case the app deliberately can't do (the screen it expects is hidden or gated in the code) is reported by the explore agent as `feature missing: <why> (file:line)`; `--blocked` lists those first, in their own colour, so a person decides whether the case or the app is wrong.
+
+<details>
+<summary>Technical breakdown</summary>
+
+Planning is code: a case replays when its text hashes the same as in the last planned round and that round kept its `scripts/<KEY>.mjs`. Lines that only label a case — `Requires:`, `Demo:`, `Priority:`, `Test Type:`, `Serial:`, `Timeout:`, `Reset:` — are left out of that hash, so marking a passing case `Demo: yes` or changing its priority keeps its script. The tester rules are left out too: adding or editing a rule never sends saved scripts back to an agent, and a rule applies to the cases that are explored from then on. Saved scripts that fail on a selector are re-explored instead of filed. A case that ends _blocked_ keeps whatever script its agent wrote as `scripts/<KEY>.draft.mjs`; the draft moves into each new round until the case is scripted, and the next explore agent is told to start from it — or finish it yourself, `qa try` it, and save it as `<KEY>.mjs`. Explore groups are keyed by platform, then the case's `Module/Section:` field (else the `## ` heading above it), at most 5 cases each. Each agent's prompt is the built-in instructions plus the platform's own "how to explore" part, your layers, the task (its cases, tester rules, script paths, app address, scratch folder) and the output contract. The agent must end with one JSON line, `{"cases": [{"key": "A01", "status": "scripted", "via": "mcp", "tried": true, "lastTry": {"verdict": "pass", "error": null}}, {"key": "A02", "status": "blocked", "reason": "…"}]}`; a case missing from it, a missing script, one that doesn't parse (`node --check`), or one whose replay throws something other than a node:assert failure (or waits for a selector that never matches) is _blocked_, and that script is deleted so the next run explores the case again. With Claude Code, each agent is started with `--strict-mcp-config --mcp-config <scratch>/mcp-<platform>.json`: web agents get one Playwright MCP (`--headless --isolated --output-dir <scratch> --image-responses omit`, on the same browser replay uses — the project's own `@playwright/mcp`, else `npx @playwright/mcp@0.0.82`), command-line and API agents none. branchdiff itself never attaches to an existing browser. Scripts are replayed one at a time in the round's one browser while agents run in parallel. A failing case is filed with the agent's own `expected` / `observed` / root-cause hint when it saw the bug too, at least one label (`bug` when none was given) and severity `must-fix` unless the agent said otherwise. `--auto-decide` then confirms findings within the level; a finding from this run's own exploration only when the replay reproduced it (a `fail`, not a `flaky`). Agents run in their own process group, so a timed-out or interrupted agent is stopped with everything it started. Each run gives its agents their own scratch folder, `.playwright-mcp/<root>-r<round>-<id>/`, deleted at the end (and `.playwright-mcp/` too once empty), so several QA sessions in one repository never delete each other's files. Every agent call is an `agent-call` line in `log.jsonl`; `run.json` records `usage.zeroTokenCases`, `byPlatform` and each explored case's share of its agent's cost. A few tips are shown once per repository: a round that ran entirely at 0 tokens, many cases blocked (is the app running?), must-fix findings waiting.
+
+</details>
+
+#### Cases an AI tester walks — `Runner: tester`
+
+Use it for a case where a script isn't worth writing: a judgment call ("the layout reads well on a phone"), a one-off check, or a flow that changes too often for a saved script to last. Mark the case:
+
+```markdown
+### B04 — Checkout summary reads clearly
+- **Platform:** web
+- **Runner:** tester
+```
+
+`qa run` then walks it with an AI tester instead of writing a script — like an explore agent, the tester needs `--tool` or `--exec`, and `--only B04` runs just that case: after the replays and explore agents, each tester case gets its own recorded browser and one agent, one case at a time. You get the same evidence as [`qa test`](#ai-tester-qa-test) — a video with the agent's steps as subtitles, its screenshots, and its notes pinned to the moment it saw a problem (suspected findings for you to decide). The case ends **AI checked**, **fail** or **blocked**; AI checked waits under "Test it yourself" on the QA page until you confirm it.
+
+**Command-line and API cases.** A `Platform: cli` or `Platform: api` case can be a tester case too. There is no browser: the tester runs every check through branchdiff, which records it.
+
+```markdown
+### C02 — init refuses an existing project
+- **Platform:** cli
+- **Runner:** tester
+- **Test Steps:**
+  1. In an empty folder, run `mytool init --name demo` twice.
+- **New/Expected Behaviour:** The second run exits 1 with "demo already exists".
+```
+
+The proof is the case's transcript (`transcripts/C02.txt` in the round folder, shown on the QA page). The tester runs `branchdiff qa agent exec -- mytool init --name demo` (an API case: `branchdiff qa agent exec -- curl -sS -i http://localhost:3000/api/items/1`). It sees the real output and exit code; branchdiff keeps a copy of each command — folder, exit code, time and output — as a step of the case's transcript, the same view the QA page shows for a replayed terminal case. Values from the creds file and password-like variables are masked in the copy and never passed to the command. A note the tester files lands on the last command it ran (`transcript step 2`), and a walk that ran no command at all is **blocked** "no recorded check". `qa agent exec` works only inside such a walk; anywhere else it refuses. The tester is never handed credentials, so an API case whose requests need a sign-in token ends **blocked** — keep that one scripted (`Runner: ai`), where the script reads the token from the creds file.
+
+The trade: a scripted case costs tokens once and replays free; a tester case costs tokens every round. See the cost first with `qa run ABC-123 --estimate` — tester cases get their own line, priced from earlier tester walks in this QA root.
+
+| `Runner:` | Who runs the case | Cost per round |
+| --- | --- | --- |
+| `ai` (default) | An agent writes a script once; replays decide pass or fail | 0 tokens once scripted |
+| `tester` | An AI tester walks it with no script | Tokens every round |
+| `human` | Only a person — shown on the QA page | 0 tokens |
+
+<details>
+<summary>Technical breakdown</summary>
+
+Tester cases run last in a round and never in parallel, so a dead app is caught by the cheap replays first and no two recorded browsers compete. Before each walk the round runs that case's `Reset:` (or the guideline `reset:`) and checks the app answers, exactly as before a replay: a failing command blocks the case as `precondition not met: …`, an app that stopped answering as `app went down — …`, and no agent is started for it. `setup:` runs once before the round's first case, tester cases included. `Serial:` needs nothing extra: walks are already one at a time and after every replay. `Timeout:` adds to the tester's time, as it does for an explore agent. The tester files its own notes, so a failing tester case gets no second finding from the round. `qa replay` never starts an agent, so it lists tester cases as skipped and counts them in its `--json` (`testerSkipped`). `Runner:` is part of the case's text: switching a case between `ai` and `tester` makes it a changed case, so switching back to `ai` explores it afresh instead of reusing an old script. Each walk is one agent call of `command: "test"` in the round's usage, counted in the same `qa run` as the explore agents.
+
+</details>
+
+### Letting an agent run QA with no one to approve
+
+A developer should only have to review the result. One command runs the round, records the demos and ends with the video:
+
+```bash
+branchdiff qa run ABC-123 --tool claude --detach --video
+branchdiff qa logs ABC-123 --follow
+```
+
+The agents `qa run`, `qa plan` and `qa resolve` start get their tool's own unattended flag (claude `--dangerously-skip-permissions`, gemini `--yolo`, codex and opencode have theirs), so nothing inside the round waits for an approval. The one thing left is the AI that drives branchdiff from your editor or terminal: it asks to run each shell command. One command lifts that for every branchdiff command, not only `qa`:
+
+```bash
+branchdiff allow                            # the AI tools found on PATH, for this repo
+branchdiff allow --tool claude,opencode --global
+```
+
+It writes each tool's own permission setting: Claude Code `.claude/settings.local.json` (kept out of git), Gemini CLI `.gemini/settings.json`, opencode `opencode.json`, Codex `~/.codex/rules/branchdiff.rules`. Existing settings stay, a second run changes nothing, and `--dry-run` shows the change first. `clear`, `prune`, `prune-worktrees`, `state reset`, `kill`, `killall`, `qa prune`, `qa agent exec`, `auto cron add`, `update`, `import`, `review import`, `review run`, `skill add` and `config` keep asking (they delete data, stop servers, overwrite files, install a scheduled job or run a command you supply — `qa agent exec` runs whatever command it is given). The testers `qa run` and `qa test` start never ask: they run unattended, and `qa agent exec` refuses outside their walks anyway. A prefix rule cannot see a flag, so `--exec` on `auto`, `code` and `qa run` is covered by the allow rule. Gemini CLI documents only an allow list, so it has no ask list and allows these too. `--global` for Claude Code honors `CLAUDE_CONFIG_DIR`. Restart the AI tool once, since they read these files at start-up. For another tool, allow shell commands that start with `branchdiff` in its settings.
+
+A joined command still asks: `cd dir && branchdiff qa run`, `a; b`, a pipe, `$(…)`, a redirect or a leading `VAR=1` is checked piece by piece, and one unknown piece brings the prompt back. Have the AI run `branchdiff …` alone, one command per call, with the target or `--file` instead of `cd` and `--json` instead of `| jq`. `qa guide` tells agents this.
+
+`--detach` returns at once, so the driving agent needs no long-running command; it reads `qa logs` and hands you the video path and the contents file beside it. What only a person can do (a payment, a config change plus a restart, a `Runner: human` case) stays listed in the round summary.
+
+### Trying one script — `qa try`
+
+```bash
+branchdiff qa try ABC-123 --case A01                 # the latest round's scripts/A01.mjs
+branchdiff qa try ABC-123 --case A01 --script ./A01.mjs --json
+```
+
+`qa try` runs one case script once, exactly the way a replay will — same script API, platform, sign-in and test credentials — at 0 AI tokens, and saves nothing: no round, finding or log changes. Explore agents use it to test their scripts before handing them in; it's just as handy when you edit a script by hand.
+
+- **Verdicts:** _pass_; _fail_ — an assertion about the app failed (a real bug); _script-error_ — the script broke on its own (fix the script); _blocked_ — the app didn't answer or a selector never matched.
+- A failure prints the error, the last step the script reached and, for browser cases, a text snapshot of the page at that moment.
+- `--round <n>` picks the round whose script to run (default latest); `--file`, `--base-url`, `--creds-file`, `--role`, `--headed`, `--json` as for `qa replay`. Exit code: 0 pass, 2 anything else.
+
+<details>
+<summary>Technical breakdown</summary>
+
+The video, trace or transcript goes to a scratch folder that is deleted when the try ends — inside `qa run`, under that run's own scratch folder. The platform comes from the case's `Platform:` field in the cases file, else from what the script drives. `--json` prints `{ key, script, platform, verdict, error, failedStep, snapshot, consoleErrors, badResponses, durationMs, exitCode }`; the snapshot is the page's accessibility tree (at most 4,000 characters), never a screenshot.
+
+</details>
+
+### Replaying a round — `qa replay`
+
+`qa replay` re-runs the saved scripts of the last round as a new round, with no AI and no tokens, and records fresh evidence: a video, trace and event log (network, console, page errors and each `step()` label the script reached) for each browser case, a **transcript** for each command-line or API case. Watch the result on the QA page (`branchdiff qa`). [`Runner: tester`](#cases-an-ai-tester-walks-runner-tester) cases are skipped — `qa replay` never starts an agent — and the summary says how many to walk with `qa run`.
+
+```bash
+branchdiff qa replay ABC-123                                   # headless; --headed to watch it
+branchdiff qa replay --file docs/cases.md --base-url http://localhost:5173
+branchdiff qa replay ABC-123 --creds-file ~/sandbox-creds.json --role viewer
+```
+
+- **Only some cases:** `--only A01,C*` and `--skip-section B` replay part of the file — the rest are _skipped_ ([details](#running-part-of-a-file)).
+- **Only some platforms:** `--platform api,cli` replays just the command-line and API cases, `--platform web` just the browser ones; the rest are shown as _skipped_, never failed — see [Platforms and runners](#platforms-and-runners-platform).
+- Each case prints a line as it finishes (`[3/12] A03 replay … pass 4.2s`), a slow case prints a heartbeat every 15 s, and a summary closes the run. Exit code: 0 all passed, 1 nothing replayed, 2 something failed or was blocked.
+- **Replay files no findings** — it records evidence and verdicts. To file a failure as a finding for review, run `qa run` (it replays unchanged cases at 0 tokens too).
+- **New or changed cases** have no script yet, so they stay _blocked_ until `qa run` explores them. A script whose button or label no longer matches the page is _blocked_ for re-exploring too — a changed UI, not a bug. Cases that can't reach the app are _blocked_ with a tip to check that it's running.
+- **App address:** `--base-url`, else a `base_url:` line in the QA root's `guideline.md` (or the cases file). With a declared [sandbox](#qa-on-a-copy-of-your-database-qa-sandbox) the sandbox's address is used and a different `--base-url` is refused; `--no-sandbox` tests the address as before.
+- **Test credentials** come only from a file (`--creds-file`, default `~/.branchdiff/<repo-hash>/qa/creds.json`; `branchdiff qa creds` and `branchdiff qa config` print the exact path) — **a dedicated test/sandbox account only, never a real one.** One file serves every platform; each role is whatever that platform needs:
+
+  ```json
+  {
+    "admin":      { "username": "qa-admin@example.test", "password": "…" },
+    "api-client": { "token": "…", "baseUrl": "http://localhost:8080" },
+    "cli-user":   { "env": { "APP_KEY": "…" } }
+  }
+  ```
+
+  - web: `fixtures/login.mjs` in the QA root signs in before anything is recorded — `export default async ({ page, creds }) => { await page.goto('/login'); await page.getByLabel('Password').fill(creds.password); … }` — so the password never appears in a video. `--role admin` picks the role (default: the first). The signed-in state is reused for an hour, but not past a change to the creds file (re-seeding your test app rewrites it, and the old sign-in is gone); `--fresh-login` on `qa run`, `replay`, `demos` and `try` signs in again regardless.
+  - api: `const { token } = fixture('creds', 'api-client'); await http('GET', '/api/me', { headers: { authorization: 'Bearer ' + token } });`
+  - cli: `await sh('mytool whoami', { env: fixture('creds', 'cli-user').env });`
+
+  Every value in the file is masked out of transcripts, event logs, `run.json`, the QA log and terminal output. A creds file inside the repo gets a warning and is added to `.gitignore`.
+
+  **Where is it?** `branchdiff qa creds` prints the default path (it contains your repo's data-folder id, so it can't be guessed) and, when the file is missing, writes a template there (mode 0600) with `change-me` values to replace; an existing file is never changed and only its role names are shown. `--creds-file <path>` checks or creates another file; `--json` prints `{ file, created, roles, placeholder }`. Until the values are real, every QA command that signs in warns. With no creds file at all, `qa run` tells each explore agent to report sign-in cases blocked ("needs credentials") straight away instead of spending tokens on them, and `qa run` / `qa replay` end with the `qa creds` hint.
+- **Git-ignoring media:** before the first recording lands inside the repo, QA adds its video/trace/transcript/log and `bundle/` paths to `.gitignore` (append-only: each path is checked on its own, so a repo that already ignores some gets only the ones still missing) and says so. Opt out with `--no-gitignore` or `"qa": { "gitignore": false }` in `.branchdiff.json`. A creds file git already tracks gets a warning with the `git rm --cached` fix.
+- **Only the newest rounds in commits:** every unchanged case's script is copied into each new round, and the next round replays from the latest planned round only — so rounds before it are history. QA lists them in a managed block of `<QA root>/.gitignore` and moves the block forward after every round; record-only rounds after it stay tracked. Same opt-outs as above; deleting the block keeps it deleted.
+- **App not running?** The browser cases end up _blocked_ (no tokens spent) with a tip to start the app.
+- **Scripts and CI:** `qa replay` never asks a question. `--json` prints just a round summary on stdout; progress stays on stderr.
+- **Transcripts** show each command or request with its exit code or status and output, where the video would be. Copy a command, its output or the whole transcript with one click; **Mark step** files a finding that points at that step.
+- **Which browser:** `branchdiff doctor` shows it on its `qa web` row (the `qa api` and `qa cli` rows check the other platforms) — Playwright's browser cache first, then an installed Chrome or Edge, then a `qa.browserPath` set in `.branchdiff.json` or `~/.branchdiff/config.json`. Browser cases need `playwright-core` in the project (`npm install -D playwright-core`); command-line and API cases need neither. QA is tested on macOS and Linux; Windows is untested.
+- Replay scripts are code written by your agent and run with your permissions. **Review `scripts/` before any unattended or CI replay.**
+
+<details>
+<summary>Technical breakdown</summary>
+
+A replay plans from the cases file against the last planned round: a case whose text hashes the same and that has a saved `scripts/<KEY>.mjs` is copied in and replayed; a `fail` is retried once and a pass on retry is `flaky`. Every verdict is written to the round's `run.json` and appended to `log.jsonl`. One browser serves the whole command and one context each case; both are closed however the run ends — a thrown error, Ctrl+C or SIGTERM — and a script's commands are killed with their process group on timeout, at case end and on Ctrl+C, so nothing is left running. The browser runs at full speed: no per-action delay and no end pause while a case runs, only a wait after each action until the page settles (no request in flight, at most 500 ms, then two frames), so a round finishes about as fast as the app responds. The pauses a viewer needs are written beside the recording as `hold` events and added when it is shown: `qa video` freezes the frame there in the encode it already does (still frames only, so every live frame plays once at its real speed), and the QA page's player pauses there. `viewport: 1280x720`, `slowMo: 250` (pause before each action), `hold: 1000` (pause on the end state) and `step_hold: 1500` (pause after each `step()`) lines in `guideline.md` set those pauses. `QA_SLOWMO=250` slows the live browser instead, for one run, to watch it with `--headed`; such a run writes no action pauses. The hold events are pacing, not page activity, so they are left out of the event list, "Copy the event log" and what an agent reads about a finding. Traces keep DOM snapshots but no screenshots — the video already shows the screen.
+
+A script exports `async ({ page, assert, expect, fixture, step, sh, http, workdir, check }) => {}`. `check` replaces the guesses that break as data grows: `check.firstMatching(rows, /renew/)` returns the first row of text matching (it never means "the newest row"), `check.atLeast(rows, 10, 'ledger rows')` asserts a count as a minimum, and `check.words(text)` / `check.inLanguage(text, 'bn')` judge a text's language with numbers, ids, dates, month names and all-capital acronyms (`PAY-1042`, `Nov`, `CSV`) left out. A mismatch is a script error, not a finding. `sh(cmd, { cwd, env, timeoutMs })` runs a command in a fresh temporary folder (`workdir()`, removed afterwards unless the case failed) with an environment that has no credential values, and a 60 s timeout; `http(method, url, { headers, body })` makes a request (relative URLs use the app address); `fixture('name')` is a path under the root's `fixtures/`, and `fixture('creds', role)` returns a role's credentials. A script that never mentions `page` starts no browser. The signed-in browser state from `login.mjs` is cached per root and role in branchdiff's data folder for an hour.
+
+Each platform is one module in QA's platform registry, which owns its ids and aliases, the evidence it writes, the driver it starts (web: one browser per round) and its `doctor` check. `sh`, `http` and `workdir` are shared by every case, so a browser case can still seed data with a command or a request. The QA page picks its viewer from the case's evidence kind (video player or transcript) and, for a kind it has no viewer for, lists the case's files to open or copy.
+
+</details>
+
+### Recording by hand — `qa record`
+
+Test the app yourself: `qa record` opens a browser window on your app with a small **Mark / Finish** bar in the corner (for a command-line tool or an API, record a shell session instead — see [In a terminal](#in-a-terminal-qa-record-platform-cli) below). Everything you do is recorded like a replayed case — video, trace and event log — and every mark becomes an _open_ finding, ready for the fixer, with no AI involved.
+
+```bash
+branchdiff qa record ABC-123 --base-url http://localhost:5173
+branchdiff qa record ABC-123 --round latest --case A04     # add your marks to the latest round
+```
+
+| In the bar | What it does |
+| --- | --- |
+| **⚑ Mark** or `Ctrl+Shift+M` | Start a mark: the next click on the page picks the broken element (outlined — the click doesn't reach the app) |
+| Type a note, then `Enter` | Save the mark. **Mark** and **Finish** save typed text too |
+| Label chips · Severity | What kind of problem (`ui`, `copy`, …) and how bad (default `must-fix`) |
+| `rule: …` | Save a tester rule into the QA root's `guideline.md` — cases explored from then on follow it |
+| `test: …` | Draft a new case in the cases file's _SECTION Z_ — needs a cases file (`--file`, or the root's own); without one the mark is reported as not saved and kept in the round's marks file |
+| `Esc` | Cancel the mark |
+| **■ Finish** | Save the round and close the browser |
+
+- Each finding records when and where: the video time, the page, the element, what the app did around that moment (errors, failed requests) and the likely code lines. `branchdiff qa findings ABC-123 --status open` lists them; on the QA page (`branchdiff qa`) you can watch the recording and add more marks on the video.
+- **A new round** by default; `--round latest` (or a round number) adds the recording to an existing one — a second recording in the same round gets its own key (`REC-2`), never overwriting the first.
+- **Closing the window** instead of Finish keeps every mark; if the browser itself quits, the trace is lost and it says so.
+- **App address:** `--base-url`, else a `base_url:` line in `guideline.md` or the cases file. `--creds-file` / `--role` sign in first, exactly as for replay, and `--no-gitignore` works the same.
+- It needs **a person at the browser window** it opens — not at the terminal, so an agent can start it for you. Where no window can be shown (CI, Linux without a display) it stops with an error; unattended runs use `qa replay`, and agents mark recordings with `qa agent mark`.
+- **Typing secrets:** anything typed into a password field, or a field named or labelled like one (`pwd`, `pass…`, "Password" in its label, placeholder or aria-label), is stored masked, and values from the creds file are masked in the event log. The trace, though, keeps the network traffic as sent — a password typed into a login form travels in that request. Sign in through `--creds-file` + `fixtures/login.mjs` (never recorded) rather than typing a real password during a recording, and don't share a trace you typed a secret into.
+
+<details>
+<summary>Technical breakdown</summary>
+
+The bar lives in a shadow root on every page of the session, so the app's styles can't change it and keys typed into it never reach the app's own shortcuts. Each mark is also written to `<KEY>-marks.json` in the round as it is made, so a crash mid-session still leaves the marks on disk. On Finish (or when the window closes) each mark becomes a finding with `source: human`: `- at:` carries the video time, page and element, `- context:` the events within half a second of the mark, `- evidence:` the video time, the trace and a screenshot taken at the moment of the mark, and `- code:` up to four `file:line` hits for the element's visible name, searched under the guideline's `code:` folder (or the whole repository when it names none). Typed values land in the event log as `input` events, one per committed change; password-like fields (`type=password`, or a name, id, autocomplete, label, placeholder or aria-label like `token`, `otp`, `pwd`, `pass…`) are masked in the page before the value ever reaches branchdiff. Every mark, rule and draft case is appended to `log.jsonl`, and the round's `run.json` lists the recording with `source: record`. Recording is one of the optional parts of QA's platform registry: `--platform` picks the first listed platform that can record (`web`, then `cli`); one without a recorder stops with a clear message.
+
+</details>
+
+### Hands-off: from QA to fix in one command
+
+Use it when nobody should sit between the test run and the fix — CI, a nightly job, or an agent driving branchdiff for you. One command runs the round, fixes what you allowed, and checks the fixes:
+
+```bash
+branchdiff qa run ABC-123 --tool claude --auto-decide 4 --resolve --detach
+branchdiff qa logs ABC-123 --follow
+```
+
+The one decision is yours, and you make it up front: the `--auto-decide` level says which findings may be fixed without you (level 4 = comments, questions and nits; see [the level table](#agent-decisions-qa-agent-and-auto-decide)). `must-fix` findings always wait for you. Set the level once per project with `"qa": { "run": { "autoDecide": 4 } }`.
+
+What happens, in order:
+
+1. The round runs as usual; failures become findings.
+2. Findings within your level are confirmed — a [tester case](#cases-an-ai-tester-walks-runner-tester)'s notes only after a second walk sees them again.
+3. Every open finding goes to the fixing agents, exactly like [`qa resolve`](#fixing-findings-with-an-agent-qa-resolve) — including ones you confirmed in earlier rounds.
+4. Each fixed finding's case runs again, like `qa resolve --recheck`. Add `--no-recheck` to skip this.
+
+It ends with one summary:
+
+```
+Fixed 2 findings: 1 verified, 1 not verified (AI tester only), 0 still failing (reopened), 0 not re-checked
+1 finding waits for you (must-fix, not reproduced, or beyond --auto-decide) — confirm on the /qa page, then qa resolve
+```
+
+`--resolve` takes the findings that are open when the round ends — the ones your level confirmed just now and any you confirmed earlier. A finding you confirm on the QA page after that is fixed by the next `qa resolve`. Without `--auto-decide`, only findings you already confirmed are fixed, and everything new waits for you.
+
+<details>
+<summary>Technical breakdown</summary>
+
+The whole command counts as one QA run on your account, however many agents it starts (explore, tester, reproduce, fixers, re-check walks). The fixing agent takes `--tool`/`--exec`/`--usage-tool`, `--max-case-seconds` and `--no-learnings` from the command line; `--prompt` and `--prompt-file` stay with the explore agents, and the fixer reads its own `"qa": { "resolve": { … } }` config layer. The exit code is the worse of the round's and the fix's: 2 when a finding was filed, a fix was blocked or left files uncommitted, or a re-check reopened a finding or couldn't run. A refused account check keeps its own code. With `--json` the round's object gains `resolve` (`groups`, `usage`, `leftUncommitted`, `skipped`, `recheck`, `waiting`).
+
+</details>
+
+### AI tester — `qa test`
+
+An AI tester works like a person with a screen recorder: branchdiff starts the browser and records it, and the agent drives that same browser. `qa test` walks every selected case now; to have only some cases walked inside each `qa run`, mark them [`Runner: tester`](#cases-an-ai-tester-walks-runner-tester) — [which one fits](#which-way-should-i-run-qa).
+
+```bash
+branchdiff qa test ABC-123 --setup-only          # check the setup: browser, sign-in, recording — no agent
+branchdiff qa test ABC-123 --tool claude --detach # walk every web case; watch: qa logs --follow
+```
+
+`qa test` walks web cases. Add `--platform cli,api` (or `--platform web,cli`) to walk command-line and API cases too — the same way a [tester case](#cases-an-ai-tester-walks-runner-tester) is walked in `qa run`, each check recorded in the case's transcript.
+
+Each web case gets its own recorded browser and one agent. Before it starts, branchdiff prints what will run, which cases are blocked and why, and what the video won't show. While walking, the agent says what it does next (`qa agent step` — the video's subtitles) and files a note the moment something is wrong (`qa agent mark` — a suspected finding pinned to that moment of the video). Each case ends as:
+
+| Result | Meaning |
+| --- | --- |
+| **AI checked** | Walked, nothing wrong. Waits in the QA page under "Test it yourself" until you mark it **Works** — it never counts as a pass before that, never closes a finding and never makes a demo |
+| **fail** | The agent filed notes — decide them in the QA page |
+| **blocked** | It couldn't walk the case (a person's case, a missing capability, a screen it couldn't reach), with the reason |
+
+**Before each walk, at no token cost.** The guideline's `setup:` runs once and `reset:` (or the case's own `Reset:`) before each case, and the app must answer — the same preparation a [tester case](#cases-an-ai-tester-walks-runner-tester) gets in `qa run`. A failure blocks that case with the reason instead of spending an agent on it. The browser starts signed in from the saved sign-in; when its start page shows a login form again (the app's tokens rotated or expired since), branchdiff signs in once more from the creds file, says so in the log, and only then hands the browser to the agent — the agent never types a password. `--setup-only` exits 2 when the start page still shows a login form after signing in, so a broken `fixtures/login.mjs` shows up before a round, not after one.
+
+**It stops early.** After 3 cases in a row come back blocked, the rest are left unwalked (shown as _not walked_, with the exact `--only` re-run) instead of spending an agent each on the same missing sign-in or data. A walk's turn budget follows its time: raise `--max-case-seconds` (or give the case a `Timeout:` line) when a long flow runs out of time or turns, or split the case. With `--video`, the tester's steps become the video's subtitle track by themselves — no `--subtitles` needed.
+
+**Walking it with your own agent — `--attach`.** When the agent you already work with (in your own session) should be the tester, `qa test <ticket> --attach` keeps a recorded, signed-in browser open in the background and prints its endpoint and the browser-tool command to attach with. Your agent then walks case by case:
+
+```bash
+branchdiff qa agent case A03                          # start it — its clip starts here
+branchdiff qa agent step "Open Subscription"          # subtitles and voice
+branchdiff qa agent mark <round folder> A03 --kind fix --severity must-fix --text "total is wrong"
+branchdiff qa agent result A03 checked                # or issues, or blocked --reason "…"
+branchdiff qa stop ABC-123                            # one clip per case, the round is written
+```
+
+Cases it never started are marked "not walked". Nothing is spawned, so it isn't counted as a run. Use `--attach-port 9333` to keep the same endpoint every time, so a browser-tool entry you wrote once keeps working. A session nobody uses for 30 minutes ends by itself. `qa record` stays the way you test by hand: your marks there are open findings, while an agent's notes are always suspected until you decide them.
+
+**Which browser tool the tester drives with — `--browser-tool`.** branchdiff records the browser either way, so the video, the notes and the report are the same; the choice is only how the agent sees and drives the page. The default suits most cases; pick DevTools when the case is about what happens under the page.
+
+| | `playwright` (default) | `devtools` |
+| --- | --- | --- |
+| What it is | Playwright MCP | Chrome DevTools MCP, from the Chrome team |
+| Good at | Driving forms and flows: each action hands back the page's accessibility snapshot, so the agent needs fewer calls | Checking what's under the page: console messages, network requests and performance traces, besides snapshots and clicks |
+| Watch out for | No console or network tools | A longer tool list the agent reads at start-up; fetched with `npx` on first use (needs network once) |
+
+```bash
+branchdiff qa test ABC-123 --tool claude --browser-tool devtools
+```
+
+Set it once for a project with `"qa": { "browserTool": "devtools" }` in `.branchdiff.json`; the flag wins over the config.
+
+Beside each video, `videos/<case>.report.md` says what was walked, the notes, the records the agent created (all named `QA …`, so cleanup is one search) and checks it made off video. The exit code is 0 when every case is AI checked, 2 otherwise. Claude Code and opencode get their browser tool wired automatically (`--tool claude` / `--tool opencode`); with `--exec`, your command attaches its own browser tool to `$BRANCHDIFF_QA_CDP_URL`. `--setup-only` starts no agent and writes nothing to the QA root or the repo (the evidence goes to a temp folder).
+
+**Where it may run.** `localhost`, `127.0.0.1`, `::1`, `*.local`, `*.localhost` and private addresses always. Any other host — a dev or preview server — only when the QA `guideline.md` lists it:
+
+```
+allowed_hosts: dev.myapp.com, *.preview.myapp.com
+- /^pr-\d+\.staging\.myapp\.com$/
+```
+
+An entry is an exact host, a glob (`*` stands for one part of the name), or a regex on its own line (the `g` and `y` flags are ignored, so a host is allowed the same way on every check). A host that is not listed is refused before anything starts (before a sandbox copy is made or an app is started, and before `--detach` leaves the terminal), and the message names the line to add. `--print-prompt` only prints: it never starts a sandbox. A regex entry must match the whole host (`/pr-\d+\.staging\.myapp\.com/` and `/^pr-…$/` behave the same). Every page the tester opens is checked the same way: a link to another host is blocked, not followed. It also refuses to start with under 2 GB of memory free, and runs at lower priority. Use a dev server you are allowed to test, with test accounts.
+
+#### In a terminal — `qa record --platform cli`
+
+Testing a command-line tool, or an API with `curl`/`httpie`? `--platform cli` records a shell session instead of a browser: your own shell (zsh or bash) opens in the same terminal, and every command you run becomes a step of the recording — the command, its output, its exit code and how long it took — in the same transcript view the QA page shows for replayed terminal cases.
+
+```bash
+branchdiff qa record ABC-123 --platform cli
+# …inside the recorded shell:
+curl -s localhost:3000/api/items/999
+branchdiff qa mark "returns 200 for a missing item" --label data
+exit
+```
+
+| Inside the recorded shell | What it does |
+| --- | --- |
+| `branchdiff qa mark "<what is wrong>"` | Flag the last command — it becomes an _open_ finding on that step |
+| `--label <label>` · `--severity <level>` | Same labels and severities as the browser bar (default `must-fix`) |
+| `--step <n>` | Flag an earlier command instead (`qa mark` confirms which step it marked) |
+| `qa mark "rule: …"` · `qa mark "test: …"` | Save a tester rule, or draft a new case — just like the bar |
+| `exit` or `Ctrl+D` | Save the round and return to your normal shell |
+
+- **Secrets stay out:** values from the creds file and from password-like variables (`API_TOKEN`, `DB_PASSWORD`, anything named like `*TOKEN*`, `*SECRET*`, `*PASSWORD*`, `*KEY*`) are masked in every command and output — including a value you `export` during the session.
+- **Nothing left running:** exiting, closing the terminal or stopping branchdiff ends the shell's background jobs too, and the round is still written with every mark made so far.
+- It needs **you at this terminal** — without an interactive terminal it stops with an error. macOS and Linux only for now (Windows isn't supported yet); a shell other than zsh or bash records in bash.
+
+<details>
+<summary>Technical breakdown</summary>
+
+The recorded shell loads your usual startup files (`.zshrc` / `.bashrc`) and then adds two hooks — zsh's `preexec`/`precmd`, or a `DEBUG` trap plus `PROMPT_COMMAND` in bash — that log each command line with its folder, start and end times and exit code, and print an invisible terminal marker before and after its output. The terminal's output is captured with the system `script` command (BSD and util-linux flavours both work) and cut at those markers, so each step's output is exactly what that command printed, with colours and progress redraws removed; the terminal merges stdout and stderr, so a step's output holds both. Without `script`, steps keep the command and exit code only. `qa mark` writes the mark next to the session (never into the round while the shell is open); when the session ends, the steps land in `transcripts/<KEY>.json` + `.txt`, each mark becomes a finding with `- evidence: transcripts/<KEY>.txt step N`, and the command is kept as the flagged element, so quoted words in it or in the note feed the code hint. The raw session files are deleted once the transcript is written. Masked values are the creds file's, those of password-like environment variables when the session starts and ends, and values assigned to such names in any command.
+
+</details>
+
+### Fixing findings with an agent — `qa resolve`
+
+```bash
+branchdiff qa resolve ABC-123 --tool claude
+```
+
+To fix right after the round in the same command, see [Hands-off](#hands-off-from-qa-to-fix-in-one-command).
+
+`qa resolve` hands every _open_ finding — ones you confirmed on the QA page, and ones you marked yourself — to a headless AI agent, the same way `auto` and [`review run`](#ai-review) run one. Findings are grouped by the file their code hint points at, and each group gets its own agent with only those findings (never the whole round). What an agent changes is committed, and each fixed finding shows **Fixed by <commit>** on the QA page. _Suspected_ findings are never touched — they wait for you — and findings whose [review thread](#findings-as-review-threads-qa-export-threads) is still open are skipped, since review fixes those. When it's done, `qa replay` checks the fixes at 0 tokens.
+
+| Flag | What it does |
+| --- | --- |
+| `--tool <name>` · `--exec "<cmd>"` · `--usage-tool <tool>` | Which AI CLI runs — same presets and token tracking as `auto` and root `--review` |
+| `--prompt "<text>"` · `--prompt-file <path>` | Extra instructions for this run (file first, then the text) |
+| `--skill-name <name>` | Use your own installed skill instead of the built-in instructions |
+| `--no-learnings` | Leave the QA root's `learnings.md` out of the prompt |
+| `--max-case-seconds <n>` | Time for one finding (default 300 s); each more finding in the same file adds half |
+| `--recheck` | After the fixes, run each fixed finding's case again and say whether the fix held |
+| `--print-prompt` | Show exactly what each agent would be told, and stop |
+| `--json` | Machine-readable result (progress stays on stderr) |
+
+**Checking the fixes in the same command — `--recheck`.**
+
+```bash
+branchdiff qa resolve ABC-123 --tool claude --recheck
+```
+
+After the agents commit, the case behind each fixed finding runs again — a scripted case replays at 0 tokens, a [tester case](#cases-an-ai-tester-walks-runner-tester) is walked again. Each finding then says what the re-check showed:
+
+| The summary says | What happened | The finding |
+| --- | --- | --- |
+| `verified` | The case passed | Stays resolved |
+| `not verified` | An AI tester walked it and saw no issue — that is never a pass | Stays resolved; confirm it yourself on the QA page |
+| `reopened` | The case still fails | Back to open — the next `qa resolve` takes it again |
+| `not re-checked` | The case couldn't run (app down, reset failed), with the reason | Unchanged |
+
+A re-check that walks a tester case uses the same `--browser-tool`, prompt, learnings and sign-in (`--creds-file`, `--role`) as the round it re-checks; only notes the walk filed itself count, so notes from an earlier walk of the case never decide the result. A creds file that cannot be read is reported as "not re-checked" after the fixes are in, never as an abrupt exit.
+
+The re-check runs the QA guideline's `setup:` and `reset:` commands first, exactly like a round, so put your build there and the re-check sees the fixed app:
+
+```
+setup: npm run build
+```
+
+Without `--recheck`, `qa resolve` re-runs nothing; `qa replay` or `qa run` check the fixes later.
+
+- **Your own edits are safe:** only files that were clean before are committed. If the agent also edited a file you had already changed, it is left uncommitted and listed for you to review.
+- **One at a time per repo:** a second `qa resolve` in the same repository stops and says which process holds it. QA sessions keep testing the branch you have checked out — run `qa resolve` on its own branch or git worktree so their build doesn't change under them.
+- **Tokens:** the end of the run prints tokens for this run and for the round so far; the QA page's top bar shows the round's total. A tool that reports no usage shows as **untracked**, never 0.
+
+**Telling the agent more.** The prompt is built from layers, each later one taking precedence: branchdiff's built-in instructions → your config defaults (`"qa": { "resolve": { "prompt": "…", "promptFile": "…", "skillName": "…", "learnings": false } }` in `.branchdiff.json` or `~/.branchdiff/config.json`) → an `instructions.md` file in the QA root → the QA root's `learnings.md` → `--skill-name` → `--prompt-file` → `--prompt`. The rules for what the agent must hand back always come last, so no layer can break them. `branchdiff config` and the Stats page's Configs panel list the `qa` keys.
+
+**Learnings.** After each run, branchdiff rewrites `learnings.md` in the QA root from the QA log — patterns you dismissed at least twice (likely false positives), the commits that fixed findings you confirmed, flaky cases — and every agent reads it next time. Only your decisions and verified facts count; an agent's own confirmations never do, so one bad call can't teach later runs to skip a real bug. Add your own notes between `<!-- pinned -->` and `<!-- /pinned -->` — that part is kept as you wrote it.
+
+<details>
+<summary>Technical breakdown</summary>
+
+Groups hold at most 5 findings and run one after another (findings without a code hint are grouped together). Each agent gets its findings' blocks as written in `findings.md` — with the `context:` line of what the app did, or the one transcript step a terminal/API finding points at — and must finish with one JSON line, `{"resolved": ["round-2/F3"], "blocked": [{"id": "round-2/F5", "reason": "…"}]}`; without it the group's findings stay open as blocked. Known tools get their machine-readable output flag (for tokens) and their unattended-approval flag appended, exactly like `auto --skill`. The default tool is `"qa": { "resolve": { "tool": "claude" } }`, then `auto.tool` — both read from `~/.branchdiff/config.json` only, never a committed `.branchdiff.json`. After each agent, files that were clean when the run started and are changed now are committed together (`fix: QA round-2/F3 (src/app.ts)`); a commit the agent made itself is used as is. The finding's `resolved-by:` line gets the short commit id. Every agent call is one `agent-call` line in `log.jsonl` (tool, tokens, cost, duration — never the prompt) and adds to the round's `run.json` `usage` totals. The repository lock is `~/.branchdiff/<repo>/qa/resolve.lock`, holding the process id; a lock left by a process that has gone is taken over. Custom prompt text above 32 KB prints a warning but is never cut. `learnings.md` is capped at 8 KB (least frequent, oldest entries go first) and is identical when rebuilt from the same log. Exit codes: 0 all fixed, 1 nothing open, 2 something blocked, failed or left uncommitted, or (with `--recheck`) reopened or not re-checked. The re-check writes a `- recheck:` line onto each finding and runs into the latest round that was planned by `qa run`/`qa replay` (a new round when there is none); a reopened finding keeps the confirm it had, so it goes straight back to the fixer. Re-walking a tester case counts in the same `qa resolve` run.
+
+</details>
+
+### Findings as review threads — `qa export-threads`
+
+```bash
+branchdiff qa export-threads ABC-123
+```
+
+`qa export-threads` puts a round's confirmed findings that point at code into the branch's [diff review](#branch-comparisons-persistent) as comment threads, so code review and QA share one fix loop. Each finding becomes one thread on its file and line, showing the severity, labels, what was expected and seen, and a link back to the recording at that moment. The threads are fixed like any other review thread — by [`auto`](#ai-review), `review run` or the resolve skill. While a thread is open, its finding card on the QA page shows **In review** (click it to open the thread in the diff view); once the thread is resolved, the finding shows **Fixed by <commit>**. The **Export to review** button in the QA page's top bar does the same for the round you're looking at.
+
+- **Safe to repeat:** a finding that already has a thread is never added twice — not on a re-run, and not after exporting and importing your review data on another machine.
+- **Which diff:** the round's branch against the repo's default branch (`--base <branch>` to pick another), the same comparison `branchdiff main <branch>` opens. The review session is created if it doesn't exist yet.
+- **The rest stays with `qa resolve`:** findings without a code location aren't exported, and [`qa resolve`](#fixing-findings-with-an-agent-qa-resolve) skips findings whose thread is still in review (it lists them), so a finding never has two fixers. Dismiss or delete the thread in review and the finding goes back to `qa resolve` — the card shows **Dismissed in review**.
+- **Files outside the diff:** a finding can point at a file the branch doesn't change. Its thread is still saved, but the diff view's file list doesn't show it, so the command output and the page's toast name those findings — open them from the finding card.
+- `--round <n>` picks another round (default: the latest), `--dry-run` shows what would be added without writing anything, `--json` gives the result to scripts and agents. Local and free — no agent runs. Exit code: 0 threads added or already there, 1 nothing to export.
+
+<details>
+<summary>Technical breakdown</summary>
+
+"Confirmed" means the finding is _open_ — you confirmed it on the QA page, or you marked it yourself — and not yet resolved. A finding is exported at its first code location (side _new_; a location without a line goes on line 1). Each thread's row in `reviews.db` carries `origin = qa:<QA root id>/<round>/<finding>`, where the QA root id is repo-relative (`ai/ABC-123/qa`) or `data:<name>`, so it is the same on every machine; that column is the dedup key, and review threads written any other way have none. The review-data bundle carries it too, and an import skips a thread whose origin this database already holds under another id. The target session is the active branch-pair session for `<base>..<branch>`, where `branch` is the one recorded in the round's `run.json`. The comment is authored as `branchdiff QA` (a user comment, as you confirmed it), with a `[must-fix]`-style severity tag like review's own threads, so an open must-fix QA thread counts toward `--request-changes` levels exactly as a review one does. Fixes are written back on the next export or when the QA page loads (a POST from the page, through the QA root lock): the finding's `resolved-by:` gets the newest commit on the branch that changed the thread's file after the thread was created, or `review thread <id>` when none did; a dismissed thread leaves the finding open. A finding counts as in review while it has a thread that is open or resolved (the fix is written back on the next sync); a dismissed thread hands it back to `qa resolve` and is never re-filed by a re-export, while a deleted one is gone, so the next export adds a fresh thread. When a finding has several threads, an open one speaks for it. If the repo already has a diff session comparing the pair the other way round (the CLI orders a branch that's already merged as `<branch>..<base>`), the threads go into that session instead of a new one. "In the diff" means the file appears in `git diff --name-only <b1>...<b2>`, the diff view's own file list. The QA page reads each finding's thread along with the round (`reviewThread: { status, file, line }` on `/api/qa/data`, one query), and **In review** opens it through the same link route as a code location, never on a common instance. `--json` prints `{ root, round, branch, base, sessionId, created: [{ finding, threadId, file, line, inDiff }], existing: [{ finding, threadId, status }], noCodeHint, resolvedFromReview, dryRun, exitCode }`.
+
+</details>
+
+### Demo videos — `qa demos`
+
+```bash
+branchdiff qa demos ABC-123
+branchdiff qa demos ABC-123 --out ~/Desktop/abc-123-demos
+```
+
+`qa demos` turns the golden-path cases you want to show off into watchable videos. Mark a case with `- **Demo:** yes` under its Priority (`qa plan` does this for you); once it passes in a round, `qa demos` replays its saved script again — at 0 AI tokens — slowly enough to follow: actions slowed to 600 ms, text typed one character at a time, a 2.5 s pause after each step, in Full HD (1920×1080). Your routine `qa run` and `qa replay` keep their normal speed; `qa run` reminds you when demo cases passed. To send them as one file, [`qa video --recordings demos`](#one-shareable-video-qa-video) joins them with a contents list.
+
+- **What you see:** a glowing circle for the mouse that glides to each button before it is clicked, a ripple and a highlight box on the clicked element, and a caption bar at the bottom naming the current step. Turn it off with `demo_overlay: off` in the QA root's `guideline.md`. Only demos get it by default; routine runs and `qa video` clips of ordinary replays are unchanged unless the QA root's `guideline.md` has the line `overlay: on` — then every web recording (`qa run`, `qa replay`) draws it too, (add `step_hold: 1500` to pause after each step so the caption and the voice have time), and `qa video --voice` says those steps' captions as well.
+- **Where they go:** `<QA root>/demos/<KEY>-<title>.mp4` (e.g. `ai/ABC-123/qa/demos/A01-login.mp4`) plus a `demos.md` index (case, title, round, date). `--out <dir>` picks another folder. The default folder is git-ignored once per repo (`**/qa/demos/`; `--no-gitignore` skips that). Nothing is uploaded anywhere.
+- **On the QA page:** the queue's **Demos** view lists the newest demo of each case — play it, download it, or copy its path. With none yet, it shows the command to run (with a copy button).
+- **No secrets on screen:** sign-in from your test credentials happens before recording starts, so a password is never typed in a demo.
+- **Only video platforms:** web cases make demos; command-line and API cases (a transcript, nothing to watch) and cases left out by `--platform` are listed as skipped.
+- **Your files are safe:** a file in the demos folder that branchdiff didn't write is left untouched, with a warning; `--force` replaces it.
+- `--base-url`, `--creds-file`, `--role`, `--headed`, `--file` and `--json` work as for `qa replay`. Exit code: 0 every demo made, 1 nothing to make, 2 a demo failed or a file was left untouched.
+
+<details>
+<summary>Technical breakdown</summary>
+
+Demos come from the latest round the AI planned (the one with `plan.json`), and only from cases whose verdict there is _pass_. Each recording goes to a scratch folder first; only a demo whose replay passes again is encoded with its pauses (one ffmpeg pass, so `qa demos` needs ffmpeg like `qa video`) into the demos folder and into the round as `videos/<KEY>.demo.mp4`. The round also keeps the raw recording `videos/<KEY>.demo.webm` with its events, which `qa video` paces from, so a merged video is paced once. Each is listed in that round's `run.json` under `demos` (`key`, `title`, `video`, `raw`, `file`, `createdAt` as an ISO-8601 time). The browser records at full speed; change the pauses in the QA root's `guideline.md` with `demo_slowMo: 600` (before each action), `demo_step_hold: 2500` (after each `step()`), `demo_hold: 2500` (at the end), plus `demo_typing: 80` (milliseconds per character, typed live) and `demo_viewport: 1920x1080` lines; `QA_SLOWMO` doesn't apply to demos. The mouse, ripple, highlight and caption are drawn inside the page by a script added to the recording's browser context, so they are in the video itself; the caption and mouse position carry across page loads through `sessionStorage`. The glide covers `click`, `dblclick`, `hover`, `check` and `uncheck` on locators; `page.click(selector)` shortcuts skip the glide but still show the ripple and highlight. `demo_overlay: off` removes all of it. Typing one character at a time applies to text-like fields filled with `fill()`; dates, colours, ranges and files are filled at once. "Written by branchdiff" means listed in the demos folder's own `demos.md`, which carries a marker line; a `demos.md` without it is someone else's and is left alone too. Whether a platform can make demos is part of its definition in the QA platform registry, so a future platform with video evidence gets demos without changes here. `--json` prints `{ root, round, out, platforms, demos, notPassing, skipped: [{ key, title, platform, reason }], failed: [{ key, title, error }], foreign, exitCode }`.
+
+</details>
+
+### One shareable video — `qa video`
+
+```bash
+branchdiff qa video ABC-123
+branchdiff qa video ABC-123 --recordings all --out ~/Desktop
+branchdiff qa video ABC-123 --round 3 --cases A01,A03
+```
+
+`qa video` joins a round's recordings into a single MP4 you can send to anyone who knows the ticket. No case is run again, and no AI tokens are spent. The video plays in this order:
+
+1. **Title card** — the ticket or round name, the round, its branch, the date, and how many recordings passed and failed.
+2. **Contents** — every case with its verdict and the `hh:mm:ss – hh:mm:ss` range it plays at, 12 cases to a page, so a viewer can jump straight to the one they care about.
+3. **Each case** — a card with its steps and expected result, then its recording.
+
+| Flag | What it does |
+| --- | --- |
+| `--recordings <round\|demos\|all>` | `round` (default) merges the round's own run videos, whatever their verdict. `demos` merges the newest [demo](#demo-videos-qa-demos) of each case. `all` puts the demos first as a "Walkthrough" part, then the round. |
+| `--round <n>` | Round to take the run videos from (default: latest). |
+| `--latest-per-case` | Take each case's newest recording from any round instead of one round: redo one case with `qa replay --only <KEY>`, then make the video without replaying the rest. Each case card names the round its video comes from; the file is `<name>-latest.mp4`. Not with `--round`. |
+| `--cases <keys>` | Only these cases, comma-separated: `--cases A01,A03`. |
+| `--out <dir>` | Folder the video goes to (default: `<QA root>/video`). |
+| `--card-seconds <n>` | How long each title and case card stays on screen (default 3). |
+| `--index-seconds <n>` | How long each contents page stays on screen (default 6). |
+| `--pause-seconds <n>` | How long each recording's last frame is held before the next card (default 2; `0` cuts straight on). |
+| `--voice` | Read the title, each case card and each step caption aloud — see below. Also on `qa run`, `qa replay` and `qa test`, for their `--video`. |
+| `--language <tag>` | The video's language, as a tag such as `bn`, `ar`, `hi`, `ja` or `zh-Hant` (default: `qa.video.language`, else `en`) — see "Narration in your language" below. |
+| `--subtitles` | Add the captions as a subtitle track a viewer can switch off, and as `<name>.vtt` beside the video — see below. Automatic with `caption_style: track`, and whenever an AI tester's walk is in the video. |
+
+- **At the end of a round:** `qa run --video` and `qa replay --video` finish with one video and print its path (`video` in `--json`). A bare `--video` is `all`: the round's passing `Demo: yes` cases (if any; with none there is no sign-in and no browser) are first recorded at demo pace (0 AI tokens), then the demos and every case of the round are merged. `--video round` skips the demos; `--video demos` merges only them. A case with no recording (API or CLI) still appears: its card is followed by a page showing its commands or requests, each with its exit code or status and the last line of output. `qa test --video` does the same after an AI tester's walk. Add `--voice` to narrate it (the same voice as `qa video --voice`; with no speech program on the machine the video is made silent and a note says so). The rest of the look is the default (3 s cards, 2 s pause); for another, run `qa video` afterwards. A missing ffmpeg or a failed merge only prints a note: the round's result and exit code are unchanged.
+- **Where it goes:** `<QA root>/video/<name>-round-<n>.mp4` (`-demos.mp4` for demos, `-round-<n>-all.mp4` for both), replacing the previous one of the same name. The default folder is git-ignored along with the other QA media (`**/qa/video/`). Nothing is uploaded anywhere.
+- **No captions in the round video?** Routine round recordings have no cursor, click marks or step captions unless the QA root's `guideline.md` has `overlay: on` (only demos draw them by default). `qa video` prints a one-line hint naming that file when it merges round recordings without it; add the line, replay the round, then make the video again.
+- **Subtitles you can switch off:** a caption drawn into the picture can't be hidden. For a video where the viewer decides, put `caption_style: track` in the QA root's `guideline.md` (`demo_caption_style:` for demos only) and record again: the cursor, ripples and highlight stay, but no caption bar is drawn. `qa video --subtitles` (on by itself with that line) then adds the same words as a subtitle track inside the MP4 and as `<name>.vtt` beside it — the title and case lines, each step caption from the moment it appears, and the result. Players such as VLC list the track under Subtitle; the `.vtt` can be searched, translated or loaded by a web page. Captions in a script the voice can't say (Bangla, for example) still appear as subtitles. The track is tagged with the video's language, `--language` (`ben` for `--language bn`, `eng` by default), so players list it under the right name. An AI tester's steps (`qa agent step`) are never drawn into the picture, so a video with a tester's walk in it gets the track by itself — from `qa video` and from every round-end `--video` — and the voice never says a step the viewer can't read. Use one style or the other: `--subtitles` over a recording that has its own caption bar shows every line twice. `burned` (the default) draws captions into the picture, which survives chat apps and PR previews that ignore subtitle tracks.
+- **Time ranges as text:** `<name>.chapters.md` beside the video lists the same ranges, ready to paste into a pull request or ticket. The MP4 also carries them as chapter markers, which players such as VLC show as a chapter menu. With `--language`, the part headings in that file are in the video's language too.
+- **A voice, if you want one:** `--voice` adds a spoken track. It is short on purpose — the cards carry the full details, the voice only helps a viewer follow along: the title card says what the video is, a case card says the case's name (and, in a test round, whether it passed), and while a demo plays each step's caption is said as it appears, in the same words as the caption on screen — a step's pause lasts until its line has been said, so the voice never runs behind the picture. The contents list and the long step lists are not read. Without `--voice` the video has no sound, and `qa video` says so in one line — naming the speech program this machine would use, or that it has none — so a person or an AI agent knows narration is available (`--json` carries `voiceAvailable`). With `--voice` it first prints which program speaks which language (`Voice: espeak-ng (bn)`), and points to a more natural one when that is a built-in fallback. With nothing configured, `--voice` uses what is already installed: macOS `say` for English, otherwise `espeak-ng` (or `espeak`) speaking the video's language; a configured voice always wins over it. branchdiff ships no voice: on macOS it uses the system `say` with nothing to set up; elsewhere set `"qa": { "video": { "voiceCommand": ["<program>", "<args>", "{out}"] } }` in `~/.branchdiff/config.json` — a program that reads the text from stdin and writes a WAV to `{out}`. A leading `~` in an argument is your home folder. The card text goes to that program, so a cloud engine would receive your captions. `branchdiff doctor` shows a `qa voice` row once a voice is set up; with none, `--voice` stops with exit 2 and tells you the key to set.
+  - **Free, offline, no account, any OS — [Piper](https://github.com/OHF-Voice/piper1-gpl):** `python3 -m venv ~/.branchdiff/voice/venv` then `~/.branchdiff/voice/venv/bin/pip install piper-tts` (on Windows: `venv\Scripts\pip`), download a voice — an `.onnx` and its `.onnx.json` — from `huggingface.co/rhasspy/piper-voices` (e.g. `en_US-lessac-medium`; Bangla is `bn/bn_BD/google/medium`, and the repo lists many more languages) into `~/.branchdiff/voice/`, then `["~/.branchdiff/voice/venv/bin/piper", "-m", "~/.branchdiff/voice/en_US-lessac-medium.onnx", "-f", "{out}"]` (Windows: `venv\\Scripts\\piper.exe`).
+  - **Free, offline, 100+ languages, any OS — [espeak-ng](https://github.com/espeak-ng/espeak-ng):** `["espeak-ng", "-v", "en", "--stdin", "-w", "{out}"]` (swap `en` for your language: `bn`, `hi`, `ar`, `ta`, `vi`…; `espeak-ng --voices` lists them). Robotic, but it speaks almost every language. Install: Debian/Ubuntu `sudo apt install espeak-ng`, Fedora `sudo dnf install espeak-ng`, Arch `sudo pacman -S espeak-ng`, macOS `brew install espeak-ng`, Windows the `.msi` from its GitHub releases (then use `"C:\\Program Files\\eSpeak NG\\espeak-ng.exe"` as the program).
+  - **Already on the machine — macOS:** `say` speaks English with nothing set. For another language pick one of its voices (`say -v '?'` lists them with their language) and set `["say", "-v", "<voice>", "-o", "{out}", "--file-format=WAVE", "--data-format=LEI16@22050"]` with `language` set to match.
+  - **Already on the machine — Windows:** `["powershell", "-NoProfile", "-Command", "[Console]::InputEncoding = [Text.Encoding]::UTF8; Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.SetOutputToWaveFile('{out}'); $s.Speak([Console]::In.ReadToEnd()); $s.Dispose()"]`. For another language add a voice under Settings → Time & language → Speech, and put `$s.SelectVoiceByHints(0, 0, 0, [Globalization.CultureInfo]'hi-IN'); ` (your language) before `$s.Speak`.
+  - **Narration in your language:** the voice speaks the video's language — `--language <tag>`, or `"qa": { "video": { "language": "bn" } }` in `~/.branchdiff/config.json` (default `en`). A line is said only when it is written in that language's script (at least 60% of its letters), so an English voice never stumbles over Bangla and a Bangla voice never reads English; the other lines stay on screen and in the subtitles. A case card is said when a voice can say its case name. Japanese, Chinese and Korean count their kanji/hanzi, kana and Hangul together. A trailing full stop in any script (`.` `。` `।` `॥` `۔`) is shown but never read. Cards are drawn in that language too: the browser picks its fonts (Chinese and Japanese share characters, not glyphs), and case names, steps and captions in Arabic, Hebrew, Urdu or Persian read right to left. The text reaches your program as UTF-8. Example for Bangla: `"video": { "language": "bn", "voiceCommand": ["espeak-ng", "-v", "bn", "--stdin", "-w", "{out}"] }`.
+  - **Several languages in one video:** give each language its own voice under `"voiceCommands"`, and every line goes to the voice of the script it is written in — a Bangla case name in the Bangla voice, branchdiff's English "It passed." in the English one, one after the other:
+
+    ```json
+    "qa": { "video": { "language": "bn", "voiceCommands": {
+      "bn": ["espeak-ng", "-v", "bn", "--stdin", "-w", "{out}"],
+      "en": ["~/.branchdiff/voice/venv/bin/piper", "-m", "~/.branchdiff/voice/en_US-lessac-medium.onnx", "-f", "{out}"]
+    } } }
+    ```
+
+    Which voice speaks:
+
+    | Voice | Speaks |
+    | --- | --- |
+    | `voiceCommands["<tag>"]` | lines in that language's script |
+    | `voiceCommand` | lines in the video's own language (`language`), unless `voiceCommands` has an entry for it |
+    | macOS `say` | English, when no Latin-script language has a voice of its own |
+
+    When two languages share a script (Hindi and Marathi), the video's own language wins, then the order you listed them. A case card is silent when no voice can say its case name — "It passed." alone would say nothing. If you set `language` to another language but your `voiceCommand` is an English voice, move it to `"voiceCommands": { "en": [...] }`. `branchdiff doctor` shows one `qa voice` row per language.
+  - **Cards and narration in your language:** branchdiff's own words on the cards and in the voice ("QA recording", "It passed.") are English unless you translate them for the video's language under `"phrases"` in `~/.branchdiff/config.json`. Give only the keys you want; the rest stay English. Numbers use the language's own digits (`{n}` → ১২ for `bn`), and a key that carries a number can have one form per plural category of the language — `.zero` `.one` `.two` `.few` `.many` `.other` (Arabic uses all six; English only `.one` and `.other`) — falling back to `.other`, then to the bare key. Case names, steps and expected results are your own text and never translated.
+
+    ```json
+    "qa": { "video": { "language": "bn", "phrases": { "bn": {
+      "walkthrough": "পরিচিতি", "sayWalkthrough": "একটি সংক্ষিপ্ত পরিচিতি।",
+      "sayPassed": "সফল হয়েছে।", "recordings.other": "{n}টি রেকর্ডিং"
+    } } } }
+    ```
+
+    | Key | English | Where |
+    | --- | --- | --- |
+    | `qaRecording` | QA recording | title card kicker |
+    | `contents` | Contents | contents page kicker, chapter menu |
+    | `walkthrough` | Walkthrough | demo card kicker, part label, title-card subtitle |
+    | `testRound` | Test round {n} | part label with `--recordings all` |
+    | `testLatest` | Latest test of each case | part label with `--recordings all --latest-per-case` |
+    | `testCase` | Test case · round {n} | case card kicker |
+    | `expected` | Expected: | case card |
+    | `noVideo` | no video | contents list |
+    | `noVideoHeading` | No video | heading of the cases without video in the contents text file |
+    | `exitWord` | exit | command result on a transcript page (`exit 1`) |
+    | `timeoutWord` | timeout | command result on a transcript page when it timed out |
+    | `killedWord` | killed | command result on a transcript page when it was stopped |
+    | `failedWord` | failed | request result on a transcript page when it got no status |
+    | `recordings` | {n} recording / {n} recordings | title card |
+    | `passed` | {n} passed | title card |
+    | `failed` | {n} failed | title card |
+    | `verdictPass` | pass | verdict chip |
+    | `verdictFail` | fail | verdict chip |
+    | `verdictBlocked` | blocked | verdict chip |
+    | `verdictAiChecked` | AI checked | verdict chip |
+    | `issuesFound` | Issues found: | an AI tester's case card, before its notes |
+    | `issue` | Issue | subtitle and spoken line at an AI tester's note: `Issue (<severity>): <note>` |
+    | `sayWalkthrough` | A quick walkthrough. | spoken on a demo title card |
+    | `sayResults` | QA results, round {n}. | spoken on a round title card |
+    | `sayLatest` | QA results, the latest test of each case. | spoken on a `--latest-per-case` title card |
+    | `sayPassed` | It passed. | spoken on a case card |
+    | `sayFailed` | It failed. | spoken on a case card |
+    | `sayBlocked` | It was blocked. | spoken on a case card |
+    | `sayAiChecked` | An AI found no issue; a person still confirms it. | spoken on a case card |
+    | `subtitleRound` | QA round {n} | title-card subtitle |
+    | `subtitleLatest` | QA, latest of each case | title-card subtitle with `--latest-per-case` |
+  - **Write step labels for viewers.** The step label in a script is both the on-screen caption and the spoken line, so write a short plain sentence ("Create a wallet with an opening balance"), not a note to yourself. The first letter is capitalised and a trailing full stop dropped for you. The step times come from the demo's saved event log (`videos/<key>.demo.events.json`), written when the demo is recorded — re-run `qa demos` once for demos made before that.
+- **Cases with no video** — command-line and API cases (a transcript, nothing to watch), or a recording that is no longer on disk — stay in the contents list marked "no video".
+- **Needs ffmpeg:** `ffmpeg` and `ffprobe` must be on your PATH — see [Installing ffmpeg](#installing-ffmpeg) for your system. `branchdiff doctor` checks on its `qa video` row. For a language not written in Latin letters, a Linux or BSD machine also needs a font for it — see [Fonts for other languages](#fonts-for-other-languages). The cards are drawn by the same browser QA uses for web cases.
+- `--file` and `--json` work as for `qa replay`. Exit code: 0 video made, 1 no recording to merge, 2 ffmpeg is missing or could not read a recording.
+
+<details>
+<summary>Technical breakdown</summary>
+
+A case's range starts at its details card, so jumping to it shows what is about to be tested. A case with more than 6 steps gets a second card; each card holds for `--card-seconds`. The frame size is that of the largest recording, and smaller recordings are centred on a black frame, never stretched. The pause is part of a case's range, so contents ranges and chapter markers stay contiguous. A recording made at full speed is paced here: its `hold` events become still frames (ffmpeg's `loop` filter, one frame held in memory; which frame a given ffmpeg release repeats is checked once per run), each step's pause is lengthened until its spoken line ends, and narration and subtitles are placed on the paced timeline. Event times count from when the page opened, the video from its first frame; when that frame came seconds late (a script that set up fixtures before opening a page), the recording's `stop` event, written when the video ends, lines the two up. With `--voice` the sound is built as one lossless track from a piece per segment, each exactly as long as its picture, and added once at the end, so it cannot drift against the video however many cases are joined; the voice command is run without a shell, with `{out}` the only placeholder. Every recording and card is encoded once to the same H.264 profile (25 fps, no audio) in a temporary folder, the real length of each is measured, the contents pages are drawn last with those times, and the pieces are then joined without re-encoding. The QA root is locked only while the finished video and its chapters file are copied in, so a round can keep running meanwhile. Demos for `--recordings demos` and `all` are the newest per case across every round, the same ones the `/qa` page's Demos view shows; a demo whose file is gone is left out. Which recordings are videos comes from the QA platform registry, so a future platform with video evidence is merged without changes here. `--json` prints `{ root, round, recordings, file, chaptersFile, seconds, chapters: [{ key, title, kind, verdict, start, end }], missing, exitCode }`, with `start` and `end` in seconds.
+
+</details>
+
+#### Installing ffmpeg
+
+Only `qa video` needs ffmpeg; every other QA command works without it. One package brings both tools it uses, `ffmpeg` and `ffprobe`. Install it on the machine (or container) where you run `branchdiff`, then check:
+
+```bash
+ffmpeg -version && ffprobe -version   # both must print a version
+branchdiff doctor                     # the "qa video" row turns green
+```
+
+| System | Install |
+| --- | --- |
+| macOS (Homebrew) | `brew install ffmpeg` |
+| macOS (MacPorts) | `sudo port install ffmpeg` |
+| Debian, Ubuntu, Mint, Pop!\_OS | `sudo apt update && sudo apt install ffmpeg` |
+| Fedora | `sudo dnf swap ffmpeg-free ffmpeg --allowerasing` after enabling [RPM Fusion](https://rpmfusion.org/Configuration) (see the Fedora note below) |
+| RHEL, Rocky, AlmaLinux | enable EPEL and [RPM Fusion](https://rpmfusion.org/Configuration), then `sudo dnf install ffmpeg` |
+| Arch, Manjaro | `sudo pacman -S ffmpeg` |
+| openSUSE | `sudo zypper install ffmpeg` |
+| Alpine | `apk add ffmpeg` |
+| Windows (winget) | `winget install ffmpeg` |
+| Windows (Chocolatey) | `choco install ffmpeg` |
+| Windows (Scoop) | `scoop install ffmpeg` |
+| WSL | the Linux command for your WSL distribution, run inside WSL |
+
+| Situation | What to do |
+| --- | --- |
+| No admin rights, or no package manager | Download a ready-made build from [ffmpeg.org/download.html](https://ffmpeg.org/download.html), unpack it anywhere, and put the folder holding `ffmpeg` and `ffprobe` on your PATH — `export PATH="$HOME/ffmpeg/bin:$PATH"` in your shell profile, or "Edit environment variables for your account" on Windows. |
+| Just installed, still "not on PATH" | Open a new terminal. On Windows the PATH change reaches only terminals opened after the install. |
+| Docker image | Add it to the image: `RUN apt-get update && apt-get install -y ffmpeg` (Debian/Ubuntu base) or `RUN apk add --no-cache ffmpeg` (Alpine base). |
+| CI | Install it in a step before `qa video`, with the command for the runner's system from the table above. |
+| Fedora: "built without the H.264 encoder" | Fedora's own `ffmpeg-free` package leaves out the H.264 encoder (libx264) the video is written with. The RPM Fusion build in the table above has it. |
+| Any other system reporting that message | Your distribution's ffmpeg was built without libx264. Check with `ffmpeg -encoders \| grep libx264`; if nothing prints, install a full build (your distribution's multimedia repository, or a build from ffmpeg.org as in the first row). |
+| Installed as a Snap or Flatpak | Prefer your system's package. A sandboxed ffmpeg may be unable to read the temporary folder branchdiff prepares the pieces in. |
+| A scheduled job (cron, launchd) | The job's PATH is shorter than your shell's — see [Cron doesn't inherit your shell's `PATH` or env vars](#cron-doesnt-inherit-your-shells-path-or-env-vars). |
+
+#### Fonts for other languages
+
+Cards and captions are drawn by a browser, which needs a font for every script in them. macOS and Windows ship fonts for the common scripts; a Linux or BSD machine — a server, a container, CI — may not, and then Bangla, Chinese or Arabic text comes out as empty boxes. When the video's `language` (or a language with its own voice) isn't written in Latin letters, `branchdiff doctor` asks fontconfig and shows a yellow `qa video` row for a language with no font, and `qa video` prints the same warning once before it starts (the video is still made).
+
+| System | Install |
+| --- | --- |
+| Debian, Ubuntu, Mint, Pop!\_OS | `sudo apt install fonts-noto-core fonts-noto-cjk` |
+| Fedora | `sudo dnf install langpacks-<language>` (e.g. `langpacks-bn`) |
+| Arch, Manjaro | `sudo pacman -S noto-fonts noto-fonts-cjk` |
+| Alpine | `apk add font-noto-all` |
+| FreeBSD | `pkg install noto` |
+
+### One zip to share — `qa bundle`
+
+```bash
+branchdiff qa bundle ABC-123
+branchdiff qa bundle ABC-123 --round 3 --out ~/Desktop
+branchdiff qa bundle ABC-123 --dry-run
+```
+
+`qa bundle` packs a round into one `.zip` you can send: its findings and verdicts, the recordings (with their event logs), terminal and API transcripts, failure screenshots, any subtitle files, the demo videos, the merged videos from [`qa video`](#one-shareable-video-qa-video), and a `README.md` that lists every file. Nothing is run again and nothing is uploaded. Logs, learnings, the QA guideline, credentials and login state are never included, and text is masked with your credentials' secrets on the way in.
+
+| Flag | What it does |
+| --- | --- |
+| `--round <n>` | Round to pack (default: latest) |
+| `--out <dir>` | Folder the zip goes to (default: `<QA root>/bundle`, git-ignored) |
+| `--with-traces` · `--with-scripts` | Also include the Playwright traces (large) or the replay scripts |
+| `--dry-run` | List what would go in and its size; write nothing |
+| `--file` · `--json` | As for `qa replay` |
+
+The zip is named `<name>-round-<n>.zip` and needs no zip tool to create. Exit code: 0 written, 1 nothing to bundle, 2 it could not be written.
+
+<details>
+<summary>Technical breakdown</summary>
+
+What goes in is an allow-list: `findings.md` and `run.json`, each platform's evidence folders (videos, transcripts), `shots/`, caption files, `demos/` and `video/`. Text files are deflated and masked with the credentials file's secrets and password-like environment values; media is stored as is. The archive is written through a temp file and renamed into place, never includes an earlier bundle, and notes in its README when a run was still going. A plain zip holds at most 4 GB per file and in total, and 65 535 entries — beyond that the command stops with exit 2.
+
+</details>
+
+### Desktop notifications — `qa --notify`
+
+```bash
+branchdiff qa run ABC-123 --tool claude --notify
+```
+
+Add `--notify` to `qa run`, `qa replay`, `qa resolve`, `qa plan`, `qa demos` or `qa record` to get a desktop toast when there's something to know, so you can step away from a long round. Set `"qa": { "notify": true }` in `.branchdiff.json` or `~/.branchdiff/config.json` to have it on for every QA command. It's the same kind of toast as [`review run --notify`](#one-shot-pipe), and off by default.
+
+| Command | Started | Done | Needs you | Failed |
+|---|---|---|---|---|
+| `qa run` | only when agents explore (cases, agents) | pass/fail counts, findings, tokens, cases at 0 tokens | suspected findings to review (incl. `must-fix` ones `--auto-decide` left for you) | no agent, app not answering, lock timeout |
+| `qa replay` | — | pass/fail counts | failing cases to review | browser / `playwright-core` missing |
+| `qa resolve` | findings and groups to fix | fixed, left, commits | files you had changed that the agent edited (left uncommitted), blocked findings | an agent failed, another resolve holds the lock |
+| `qa plan` | — | new / changed cases | — | the agent failed or returned no cases |
+| `qa demos` | — | demo videos written | files left untouched (`--force`) | a demo replay failed |
+| `qa record` | the window or shell is open | marks filed | — | app not reachable, no display or terminal |
+
+- **Click to open:** when this repo's `branchdiff qa` page is already running, clicking the toast opens the round there. Otherwise the toast says to open it with `branchdiff qa` — a toast never starts a server.
+- **No spam:** never one per case (progress stays in the terminal), and at most one "still running" toast once a command passes 15 minutes — change it with `"qa": { "notifyAfterMinutes": 30 }` (`0` turns it off).
+- **Started by an agent:** when `qa record` runs where nobody watches the terminal (an AI agent started it), it always toasts when the window opens — even without `--notify` — so you know to go and test.
+- **Not appearing?** Run `branchdiff doctor --notify` — see [Desktop notifications don't appear](#desktop-notifications-dont-appear).
+
+<details>
+<summary>Technical breakdown</summary>
+
+"Nobody watches the terminal" means stdin or stdout isn't a TTY. That exception covers only a toast that asks you to act while the command waits for you (the recording window); every other toast follows `--notify` / `qa.notify`. When the round ends, the command sends one toast: failed if something failed, else needs-you if a person has something to look at, else done — each carries the round's counts. The click target comes from the instance registry (`~/.branchdiff/registry.json`): the repo's common instance, `/qa?root=<root>&round=<n>`. The agents QA commands start are told never to run `branchdiff agent notify`, so every event toasts exactly once. Toasts go through the same best-effort notifier as review: a missing notifier never fails or slows a command.
+
+</details>
 
 ---
 
@@ -1557,11 +2874,13 @@ Full env story at [Cron doesn't inherit your shell's `PATH` or env vars](#cron-d
 | `--skill-name <name>`                 | —                                                          | Drive a custom skill instead (must already be installed via `skill add`; implies `--skill`).                                                                                                                                                                                                                                                                                                                     |
 | `--additional-skill <name>`           | —                                                          | Merge another installed skill's guidance into the same pass (repeatable; implies `--skill`).                                                                                                                                                                                                                                                                                                                     |
 | `--prompt <text>`                     | —                                                          | Extra instructions passed to the AI for this run — merged into the skill prompt, or forwarded as `review run --prompt` in classic mode. It's **advisory, not a filter**: `--prompt "skip ai/**/plans"` _asks_ the reviewer to ignore those paths; branchdiff still sends the full diff. Quote it so your shell keeps it intact — use double quotes if the text has an apostrophe (`--prompt "don't touch ai/"`). |
+| `--prompt-file <path>`                | —                                                          | Reads the same extra instructions from a file; its text comes first, then any `--prompt` text. An unreadable file stops the run before any repo is scanned. |
 | `--stack`                             | off                                                        | Injects the immediate ancestor PR's diff summary + description as read-only context, for any PR whose base branch is itself another open PR — see [Stacked PRs](#stacked-prs-ancestor-context-stack) above. Applies to the review pass only (classic and `--skill` alike); no effect on `--resolve`.                                                                                                             |
 | `--resolve`                           | off                                                        | After the review pass, drive the built-in "branchdiff" resolve skill: the AI fixes open threads locally and resolves them. Local only — nothing is committed or pushed. Works even without `--skill` (resolves whatever's already open on top of the classic review pass).                                                                                                                                       |
 | `--resolve-skill-name <name>`         | —                                                          | Drive a custom resolve skill instead (must already be installed via `skill add --type resolve`; implies `--resolve`).                                                                                                                                                                                                                                                                                            |
 | `--additional-resolve-skill <name>`   | —                                                          | Merge another installed resolve skill's guidance into the same pass (repeatable; implies `--resolve`).                                                                                                                                                                                                                                                                                                           |
 | `--resolve-prompt <text>`             | —                                                          | Extra instructions merged into the resolve prompt only (separate from `--prompt`, which is the review pass's).                                                                                                                                                                                                                                                                                                   |
+| `--resolve-prompt-file <path>`        | —                                                          | `--resolve-prompt` read from a file — file text first, then any `--resolve-prompt` text. |
 
 A PR is re-reviewed only when non-merge commits land on it after the last review, so a `--watch` loop stays quiet until there's actually something new.
 
@@ -1853,7 +3172,7 @@ branchdiff auto cron removeall                 # removes every schedule, incl. o
 
 **Diagnosing the relative-path mistake.** With `cwd = $HOME`, `auto` exits immediately with "path does not exist" — and on a typical box with no mail transport agent, `cron` itself discards that error, so nothing appears anywhere: no toast, no log, no `auto list` entry. If a schedule seems to be doing nothing, compare `branchdiff auto cron list`'s `last start`/`last end` (a recent timestamp means it DID fire) against `auto list` and `~/.branchdiff/auto-sessions/` — no matching session/log almost always means this cwd mismatch. The same absolute-path requirement applies to the implicit "no `--repo-paths` given → use this directory" default.
 
-**A line break in a scheduled value is flattened, not written raw**, so a `\n`/`\r` inside a free-text `--prompt` can't split the generated crontab line and break every single fire with a silent `sh` syntax error — `cron add` quotes every value through the same function, replacing any line break with a space, and warns when it does so.
+**A line break in a scheduled value is flattened, not written raw**, so a `\n`/`\r` inside a free-text `--prompt` can't split the generated crontab line and break every single fire with a silent `sh` syntax error — `cron add` quotes every value through the same function, replacing any line break with a space, and warns when it does so. For a multi-line prompt, use `--prompt-file` (or `--resolve-prompt-file`) instead: the schedule stores the file's absolute path, never its content, so each fire reads the file as it is then — edit it and the next run uses the new text. If the file is gone when a run fires, that run stops with an error (and a desktop notification) rather than reviewing without its prompt.
 
 **On macOS, schedules run via a per-user LaunchAgent, not crontab** — a plain crontab job needs Full Disk Access since Catalina or cron silently kills it before exec, so `cron add` sidesteps that entirely on macOS (`launchctl`-loaded, survives reboots, no manual setup step). The `--start`/`--end` vocabulary maps straight onto launchd's `StartCalendarInterval` fields; the two plists (`<cronId>.start`/`.end`) live in `~/Library/LaunchAgents`, logs in `~/.branchdiff/launchd/`. On an always-on Linux server, confirm `cron` itself resumes after a reboot with `systemctl is-enabled cron` (`sudo systemctl enable --now cron` if not) — there's no branchdiff-side mechanism to re-arm a window missed while the machine was down either way.
 
@@ -2238,6 +3557,7 @@ branchdiff completion bash > ~/.local/share/bash-completion/completions/branchdi
 | `branchdiff review <tab>`           | `context`, `threads`, `import`, `run`, `skill`, `guide`                                                                                                                                                                                                       |
 | `branchdiff review context <tab>`   | `--format`, `--files`, `--full-files`, `--no-instructions`, `--with-threads`, `--stack`                                                                                                                                                                       |
 | `branchdiff review run <tab>`       | `--exec`, `--mode`, `--prompt`, `--url`, `--dry-run`, `--files`, `--fresh`, `--worktree`, `--worktree-remove`, `--timeout`, `--notify`, `--stack`                                                                                                             |
+| `branchdiff code <tab>`             | `review`, `resolve`, then each one's flags; `--focus` offers `security`, `performance`, `errors`, `types`, `logic` |
 | `branchdiff auto <tab>`             | `--watch`, `--source`, `--dest`, `--tool`, `--exec`, `--review`, `--notify`, `--push`, `--approve`, `--request-changes`, `--worktree`, `--worktree-remove`, `--fresh`, `--timeout`, `--parallel`, `--skill`, `--skill-name`, `--additional-skill`, `--prompt` |
 | `--tool`                            | `claude`, `opencode`, `codex`, `gemini`, `cursor`, `llm`, `antigravity`                                                                                                                                                                                       |
 | `branchdiff history` / `show <tab>` | All git branches and refs                                                                                                                                                                                                                                     |
@@ -2258,6 +3578,8 @@ Branch names come from `git branch -a` at completion time, so remote branches ap
 
 Multiple repos open at once — each gets its own port starting at 5391. You can also run multiple sessions **within the same repo** when comparing different ref pairs.
 
+**Every tab says what it shows.** Browser tab titles put the most specific part first and the repo last — `main ↔ feature · 12 files +40 -3 · myrepo — branchdiff`, `A03 · QA round 3 · ABC-123 · myrepo — branchdiff`, `Stats · all repos — branchdiff` — and change as you move between files, rounds or sections. The repo part is the folder name; a linked git worktree shows as `repo:<worktree>`, two running repos with the same folder name show their parent folder too (`work/api`), and machine-wide pages (Guideline, Changelog, Stats for all repos) show `global`. The VS Code extension names its editor tabs the same way.
+
 ### Interactive terminal picker — `branchdiff view`
 
 A full-screen alternative to the raw commands below — arrow keys (or `j`/`k`) to move, digits (shown next to each row) to jump straight to it, `Enter` to select, `Esc` to go back, `q` to quit from anywhere, `r` to refresh the current screen's counts on demand. Up to 9 rows, a single digit `1`-`9` jumps instantly; past 9 rows every row switches to a 2-digit code (`01` through the last row's number, shown next to each row). There too, a digit no code can start with jumps instantly — pressing `6` on a 16-row menu (nothing runs `60`-`69`) goes straight to row `06` — while any digit that _could_ start a code waits briefly for its second keystroke before resetting. A shortcut legend stays pinned at the bottom of every screen, and the highlighted row shows a one-line hint naming what it does and its CLI equivalent. Lists longer than the terminal is tall — the browse list's multi-line instance rows, a repo-wide branch list in New comparison — scroll in place around the highlighted row rather than running past the bottom of the screen, with a dim `↑ N more above` / `↓ N more below` line naming what's hidden on either side:
@@ -2269,25 +3591,26 @@ branchdiff view
 From inside a repo, a `git repo: <path>` line under the title shows which repo you're scoped to, and the main menu offers **both** a repo-scoped and an all-repos variant of Stats, Browse, and Kill-all side by side — either scope can be what you want even while standing inside a repo, so `view` doesn't pick one for you:
 
 - **Stats (this repo)** / **Stats (all repos)** — opens the usage dashboard scoped to this repo, or every repo, same as `branchdiff stats --repo` / `branchdiff stats`
-- **Browse running instances (this repo) (N)** / **Browse all running instances (all repos) (N)** — sessions for this repo, or every session on the machine, shown with the same detail and most-recently-reviewed-first order as `branchdiff list`: port, pid, started-ago (with the absolute timestamp), last-reviewed, PR label, the destination/source/mode description, its worktree path if it has one, and the session's URL. Pick one to open it in the browser, change its comparison, or kill it (with a confirmation and a tip on what's affected)
+- **Browse running instances (this repo) (N)** / **Browse all running instances (all repos) (N)** — sessions for this repo, or every session on the machine, shown with the same detail and most-recently-reviewed-first order as `branchdiff list`: port, pid, started-ago (with the absolute timestamp), last-reviewed, PR label, the destination/source/mode description, its worktree path if it has one, and the session's URL. Pick one to open it in the browser, change its comparison, or kill it (with a confirmation and a tip on what's affected). A diff session also offers **Review code with AI** and **Resolve comments with AI** — they run [`branchdiff code review --port <n>` / `code resolve --port <n>`](#from-the-terminal-branchdiff-code-review-code-resolve) on that session, show the pass live, and return to the picker on a key press
 - **Kill all instances (this repo)** / **Kill all instances (all repos)** — stops every instance for this repo, or every instance on the machine, with a confirmation
 - **New comparison** — pick branch1/branch2 (type to filter, or type any ref that isn't in the list — a SHA, tag, `HEAD~N`) and start a new session
 - **Config** — prints the effective config and its sources, same as `branchdiff config`
 - **Branches** / **History** / **Search code** — browse local + remote branches and tags, browse commit history, or search tracked file contents, same as `branchdiff branches` / `branchdiff history` / `branchdiff search <query>` (Search prompts you for a query first)
+- **QA** — opens this repo's [QA review page](#qa-mode), same as `branchdiff qa`
 - **Auto sessions** / **Cron schedules** — lists every running auto session, or every cron schedule, same as `branchdiff auto list` / `branchdiff auto cron list`
 - **Guideline** / **Changelog** — opens this user guide, or the changelog, same as `branchdiff guide` / `branchdiff changelog`
 - **Quit**
 
-Run it **outside a git repository** and it still works: no `git repo:` line, only the all-repos variant of Stats, Browse, and Kill-all is offered (unqualified — there's no repo-scoped alternative to contrast it with), and New comparison/Branches/History/Search code are hidden (there's no repo for them to act on) — Config, Auto sessions, Cron schedules, Guideline, and Changelog stay available either way.
+Run it **outside a git repository** and it still works: no `git repo:` line, only the all-repos variant of Stats, Browse, and Kill-all is offered (unqualified — there's no repo-scoped alternative to contrast it with), and New comparison/Branches/History/Search code/QA are hidden (there's no repo for them to act on) — Config, Auto sessions, Cron schedules, Guideline, and Changelog stay available either way.
 
 Piping `view`'s output (e.g. `branchdiff view < /dev/null`, or running it from a script) skips the interactive picker entirely and prints the same plain list `branchdiff list` / `branchdiff list current` would.
 
 <details>
 <summary>Technical breakdown</summary>
 
-Built with Ink (React for CLIs), rendered full-screen via the terminal's alternate screen buffer — the same mechanism `vim`/`htop` use, so your normal scrollback is untouched and restored exactly as it was on quit, Ctrl+C, or any other exit. Actions that shell out (New/Change comparison, Stats, Config, Branches, History, Search code, Auto sessions, Cron schedules, Guideline, Changelog) leave the picker, run the underlying command with its normal terminal output, and return automatically once it's done — Config, Auto sessions, and Cron schedules specifically wait for a keypress first, since their output would otherwise be covered again immediately.
+Built with Ink (React for CLIs), rendered full-screen via the terminal's alternate screen buffer — the same mechanism `vim`/`htop` use, so your normal scrollback is untouched and restored exactly as it was on quit, Ctrl+C, or any other exit. Actions that shell out (New/Change comparison, Stats, Config, Branches, History, Search code, QA, Auto sessions, Cron schedules, Guideline, Changelog) leave the picker, run the underlying command with its normal terminal output, and return automatically once it's done — Config, Auto sessions, and Cron schedules specifically wait for a keypress first, since their output would otherwise be covered again immediately.
 
-Stats/Branches/History/Search code/Guideline/Changelog never pile up a server per click: each one reuses one shared instance instead of spawning its own — the machine-wide one behind Guideline/Changelog/`Stats (all repos)` (same content no matter which repo you're in), and a separate per-repo one behind `Stats (this repo)`/Branches/History/Search code — and either one starts only if nothing's already serving it. Both are deliberately separate from any actual diff/review session for the repo, so ending one never disturbs the other. Once opened, the status line under the menu shows that page's actual link, as an OSC 8 terminal hyperlink: a modifier-click opens it directly in terminals that support the escape sequence (most modern ones do), with the exact combo down to the terminal — e.g. macOS Terminal.app: Cmd+double-click; iTerm2: Cmd+click; most Linux/Windows terminals: Ctrl+click — a plain click never opens it, in any terminal. Either way the visible text is the plain URL, copyable by hand if the browser doesn't open it.
+Stats/Branches/History/Search code/QA/Guideline/Changelog never pile up a server per click: each one reuses one shared instance instead of spawning its own — the machine-wide one behind Guideline/Changelog/`Stats (all repos)` (same content no matter which repo you're in), and a separate per-repo one behind `Stats (this repo)`/Branches/History/Search code/QA — and either one starts only if nothing's already serving it. Both are deliberately separate from any actual diff/review session for the repo, so ending one never disturbs the other. Once opened, the status line under the menu shows that page's actual link, as an OSC 8 terminal hyperlink: a modifier-click opens it directly in terminals that support the escape sequence (most modern ones do), with the exact combo down to the terminal — e.g. macOS Terminal.app: Cmd+double-click; iTerm2: Cmd+click; most Linux/Windows terminals: Ctrl+click — a plain click never opens it, in any terminal. Either way the visible text is the plain URL, copyable by hand if the browser doesn't open it.
 
 </details>
 
@@ -2311,8 +3634,9 @@ Requires the branchdiff CLI on your PATH (any [install method](#install) above).
 
 - **Zero-touch startup** — opening a git workspace adopts an already-running branchdiff server for that repo, or starts one in the background. No command to type.
 - **In-editor UI** — the complete branchdiff web app embedded in an editor tab, following your editor's light/dark theme from the first frame; VS Code's own shortcuts (Command Palette, Quick Open, sidebar, panel, terminal, save, settings, Explorer/Search/Source Control/Extensions) keep working while it has focus. Links that open elsewhere (History/Search/Stats from the app's own menu, another repo's "open →" link) open as a new tab instead.
-- **Activity-bar panel** — live counts for Stats, Instances, Auto sessions, Cron schedules, and Configs, plus quick links to Branches, History, Search code, Guideline, Changelog, and New comparison. A refresh icon re-fetches on demand instead of waiting on the poll.
+- **Activity-bar panel** — live counts for Stats, Instances, Auto sessions, Cron schedules, and Configs, plus quick links to Branches, History, Search code, QA, Guideline, Changelog, and New comparison. A refresh icon re-fetches on demand instead of waiting on the poll.
 - **Status bar** — the branchdiff logo plus a running-server count; click for a quick-pick menu with the same rows.
+- **Named editor tabs** — each editor tab carries the same title as the page's browser tab, most specific part first (`A03 · QA round 3 · ABC-123 · myrepo`, `Stats · all repos`), and follows it as you move around — so several branchdiff tabs stay easy to tell apart.
 
 **Mirrors `view`'s scope split.** Like the terminal picker above, the extension never picks a scope for you — Stats and Instances each show as two rows, "(this repo)" and "(all repos)":
 
@@ -2324,8 +3648,10 @@ Requires the branchdiff CLI on your PATH (any [install method](#install) above).
 | New comparison                                     | Activity-bar **New comparison…** row, or the `branchdiff: Compare Branches…` command |
 | Config                                             | Activity-bar **Configs** row                                                         |
 | Branches / History / Search code                   | Activity-bar **Branches** / **History** / **Search code** rows                       |
+| QA                                                 | Activity-bar / status-bar **QA** row, or the `branchdiff: Open QA` command            |
 | Auto sessions / Cron schedules                     | Activity-bar **Auto sessions** / **Cron schedules** rows                             |
 | Guideline / Changelog                              | Activity-bar **Guideline** / **Changelog** rows (open in browser)                    |
+| Review code with AI / Resolve comments with AI (on a diff session) | No extension equivalent — run `branchdiff code review` / `code resolve` in the integrated terminal |
 | Quit                                               | Close the editor tab — a server started outside the extension is never killed by it  |
 
 The two surfaces are hand-kept in sync rather than sharing code — `packages/vscode` is a standalone thin client with no dependency on CLI internals — so a change to one side of this table should always be checked against the other.
@@ -2467,6 +3793,7 @@ branchdiff version      # print current version
 branchdiff version --check  # check npm for latest version
 branchdiff info         # show repo fingerprint, installation info, and state table size
 branchdiff state reset  # clear UI state (collapse, viewed markers) without affecting sessions
+branchdiff state reset --scope "collapsed:main:feat:git"   # one scope key only
 ```
 
 `list current` and `killall current` both narrow to the repo you're standing in — the set you usually mean when several repos are open. Outside a repo they report an empty result rather than failing, so they're safe in a script; `list current --json` still prints `[]`.
@@ -2533,7 +3860,7 @@ Back up your review & tour data and restore it on another machine — useful whe
 ```bash
 branchdiff export --all                        # export every session
 branchdiff export --all --output backup.json   # custom filename
-branchdiff export --sessions abc123,def456     # specific sessions only
+branchdiff export abc123 def456                # specific sessions only (ids as arguments)
 ```
 
 The output is a self-contained JSON file containing sessions, comment threads, replies, and code tours.
@@ -2568,6 +3895,122 @@ Both Export and Import are also available in the **3-dot menu** (⋯) on the dif
 
 ---
 
+## Account and usage
+
+branchdiff's diff viewer, history, stats and everything else that runs on your machine need no account. The AI features do: `auto`, `review run`, `--review`, `review import`, `code review`, `code resolve`, `code context`, `qa run`, `qa plan`, `qa resolve`, and a review or resolve skill running your AI tool. You get **10 free runs with no account at all**, then a free sign-in, once.
+
+**What counts as a run?** One branchdiff review pass, one resolve pass, or one QA command — a `qa run` round, a `qa plan` or a `qa resolve` is one QA run however many agents it starts, and a round that only replays saved scripts starts none and counts nothing. `code context` counts as a review run. Your AI tool (Claude Code, Codex, Antigravity, OpenCode, Gemini) and whatever you pay it stay entirely yours: the account only counts branchdiff runs, so you can see what you use and so limits can be set later.
+
+### The free trial
+
+The first 10 AI runs need no sign-in. After each one a dim line tells you how many are left (louder at the last two). The count is kept on branchdiff's account service per machine, so reinstalling or deleting `~/.branchdiff` does not restart it. CI, containers and machines without an OS machine id get no trial and need an account from the first run. A trial run needs a connection to the account service; an AI run needs the network anyway. If many new installs share your network address (an office, campus or ISP), the first trial may be told to wait: the message says how long, or you can sign in now with `branchdiff login`, which skips the trial.
+
+When the trial runs out in a terminal, sign-in starts right there and your command carries on. In cron, pipes or another tool's shell it never prompts: it prints `BRANCHDIFF_SIGN_IN_REQUIRED` and exits with code 4, and a scheduled `auto` refuses at startup and shows one desktop notification a day.
+
+### Signing in
+
+`branchdiff login` signs you in with GitHub or Google. That account is only your branchdiff login: it has nothing to do with the GitHub, Bitbucket or other accounts your repos use.
+
+| Where you are | What to run | What happens |
+|---|---|---|
+| Laptop with a browser | `branchdiff login` | Opens the page; the terminal continues by itself |
+| SSH or a headless server | `branchdiff login --remote` (automatic over SSH) | Prints a link and a match code; open it on any device, confirm, the terminal continues |
+| Nothing from this machine can reach the page | `branchdiff login --paste` | Open the link anywhere, copy the code it shows, paste it into the terminal |
+
+The terminal and the page both show a short **match code**; confirm they match before approving. `--provider github|google` preselects a provider, `--label <name>` names the device, `--no-browser` only prints the link.
+
+### Several devices, one account
+
+Sign in on each machine and usage adds up on the one account. `branchdiff account devices` lists them; `--revoke <id>` signs another one out remotely (it asks for a new sign-in on its next run). `branchdiff account label <name>` renames this device. A plan may limit how many computers use it; see [Plans and pricing](#plans-and-pricing).
+
+### Limits and resets
+
+Limits are per kind of run (review, resolve, QA) plus a total, per day and per month. Days reset at 00:00 UTC, months on the 1st. Limits are set on the account service and can change without updating branchdiff; `branchdiff account` shows yours. When a limit is reached the run stops with `BRANCHDIFF_LIMIT_REACHED` (exit code 5), says which limit and when it resets, and what you can still run. A dim line warns at 80%. A `qa run` that reaches a limit keeps the cases it already replayed, marks the ones an agent would have explored as blocked with the reason, and exits with the same code.
+
+### Plans and versions
+
+Your account is on a plan: `branchdiff account` shows it in the terminal, the Account panel on the [Stats](#stats-dashboard) page shows it in the browser, and `branchdiff doctor` lists it as its `plan` row. A plan keeps working when you update to a new major version of branchdiff. A plan can also run for a set period, after which the free plan applies again.
+
+Some plans cover only up to one major version, for example a licence sold for 3.x. On a newer major version such an account runs on the free plan, and branchdiff tells you so:
+
+- `branchdiff account`, the Account panel and `branchdiff doctor` name the plan that was set aside and the version it covers.
+- The first AI run each day prints the same line.
+- If you reach a free-plan limit, the limit message adds it.
+
+Each one says what to do: stay on the covered version (for 3.x: `npm i -g @encryptioner/branchdiff@3`) to keep your plan, or upgrade at the link shown.
+
+### Plans and pricing
+
+Plans and prices live on one public page, <https://encryptioner.github.io/branchdiff-releases/pricing.html>, so they are the same whichever version of branchdiff you run.
+
+| Where | How |
+|---|---|
+| Terminal | `branchdiff account plans` (`--json` for scripts) |
+| Browser | the 3-dot menu's **Plans and pricing**, or the link in the [Stats](#stats-dashboard) page's Account panel |
+| Web | the pricing page above |
+
+Every limit message, `branchdiff account` and `branchdiff doctor`'s `plan` row end with the same link.
+
+**Buying a plan.** Press Request on the page, or use the links `branchdiff account plans` prints (they carry your account id). The private form is recommended; a GitHub issue is public, so never put a phone number, PIN or transaction id in one. You get payment details by reply, and the plan is on within 24 hours of payment: `branchdiff account` shows it and its end date. Auto-renew is coming soon; until then nothing renews on its own and you get a reminder before your plan ends. Refunds follow the `Refunds` section of `TERMS.md`.
+
+**Computers.** A plan covers a set number of computers (the page lists them). `branchdiff account` shows how many you use, for example "2 of 3 computers"; `branchdiff account devices --revoke <id>` frees one at once, and a computer unused for 30 days frees itself. A run on one computer too many stops with `BRANCHDIFF_DEVICE_LIMIT` (exit code 5) and names the command to free one. Each computer signs in on its own: a sign-in copied from another computer stops with `BRANCHDIFF_SIGN_IN_REQUIRED` and asks for `branchdiff login`. CI runners and containers may use a copied sign-in; their runs count toward your limits.
+
+**A paused account.** If an account is paused (for example while we ask about a shared account), the limit message says why and `branchdiff account` and the Stats page show "Paused". Reply to the issue or form you bought through.
+
+<details><summary>Technical breakdown</summary>
+
+- Prices are never built into branchdiff. `account plans` and the `/pricing` page read `pricing.json` from the public site; its address and the pricing page's come from the account service, so they can move without a release. A price list this version can't read shows the page link instead.
+- Only `https` links from the price list become buttons, and text in it is shown as text. Public issue links carry only your opaque account id; your sign-in name goes only into the private form link.
+- `account plans` and the `/pricing` page fetch the price list only when you open them; the local server never fetches it.
+- A computer counts when it is signed in, not revoked, and seen in the last 30 days; the oldest keep working and the newest one past the limit is refused. The check rides on the allowance read every run already makes, so it adds no wait.
+- A sign-in is "copied" when this computer's machine hash differs from the one its device was registered with. After that refusal this computer gets a new device id, so `branchdiff login` registers it as its own computer.
+
+</details>
+
+### Offline
+
+If the account service can't be reached, runs continue on your last known limits for 24 hours (72 hours when the service itself reports an outage), then stop with the hosts to check, `branchdiff doctor`, and where to report it. Usage is queued and syncs when it is back; a run queued more than two days earlier (for example before you signed in) is counted on the oldest day the service accepts. Your account and device records are written again before each sync until one succeeds, so a first sync that failed never leaves usage stuck in the queue. Signed-out trial runs always need a connection.
+
+### Coupons and invites
+
+`branchdiff logout` signs this device out (queued usage is sent first).
+
+`branchdiff account redeem <code>` takes a coupon (`BD-…`) or a friend's invite code. `branchdiff account` shows your own invite code and the line a friend runs (`npx @encryptioner/branchdiff login --ref <code>`). Invites give both of you a bonus that starts when limits begin.
+
+### What is sent
+
+| Sent | Never sent |
+|---|---|
+| Account id and provider handle | Code, diffs, prompts |
+| Device label, OS, branchdiff version | File paths, repo or branch names |
+| Per day: runs by kind, durations, token totals your AI tool reported | Remotes, PR links |
+| A one-way hash of your machine id (it also anchors the free trial's count) | The raw machine id |
+
+See exactly what was sent and what is queued: `branchdiff account usage --raw` (it also lists this machine's counts stored under its hashed id). Privacy policy and terms: the public `branchdiff-releases` repository (`PRIVACY.md`, `TERMS.md`).
+
+### Where to see it
+
+| In the terminal | In the browser |
+|---|---|
+| `branchdiff account` (`--json` for scripts) | the Account panel on the [Stats](#stats-dashboard) page |
+| `branchdiff account usage [--days n] [--raw]` | the same panel's usage and limits |
+| `branchdiff doctor` (account, plan, reachability, queue) | n/a |
+
+<details>
+<summary>Technical breakdown</summary>
+
+- **Where the count lives.** The free trial is one document per hashed machine id on the account service, written by a machine-bound identity a trial relay issues once; the relay rate-limits new identities per IP (a shared address gets a "try again in N minutes, or sign in" message, never "blocked") and keeps a global IP blocklist. Each trial run is reserved at the gate before the agent starts (an attempt is a run), so killing a process mid-run cannot dodge it. The server allows only +1 at a time, at least 5 seconds apart, never above the trial size.
+- **Choke points.** Every pass is gated in one place: `runReviewPipeline` (root `--review`, `review run`, classic `auto`, `code review`), the resolve pass `auto --resolve` and `code resolve` share, `auto`'s skill pass, `code context`, `review import`, the `agent` write commands, and each QA command before its first agent. A skill-driven session counts once per kind per 30 minutes, not once per comment, and parallel `agent` writes inside one pass count exactly one run. When `auto` or `code resolve` is refused, nothing prompts for sign-in: `auto` starts no further reviews that cycle (the rest show `not started`), cleans up its worktrees and servers, and exits 4 (sign-in required) or 5 (limit reached); `code resolve` exits 4 or 5 straight away. Agents branchdiff spawns carry a per-pass token file, so they are not counted twice; a bare environment variable bypasses nothing.
+- **Plan choice.** The assigned plan applies while its period (`planUntil`) hasn't ended and branchdiff's major version is within the plan's coverage; otherwise the default plan applies. Coverage is every version unless the account service sets a highest major (`maxMajor`) on the plan, or on the account, which wins over the plan. It is data on the service, so it changes without a branchdiff update. A dev build with no version counts as covered. The once-a-day line is tracked in `~/.branchdiff/version-note.json`.
+- **Gate cost.** A signed-in check reads the plan, grants, promotions and today's and this month's usage in two parallel rounds and is reused for 60 seconds. While nothing is limited it is one check per process.
+- **Credentials.** `~/.branchdiff/account-credentials.json` (mode 0600; separate from the Bitbucket token file `credentials.json`) holds only the account id, provider handle, device id and Firebase refresh token; the provider's own token never reaches the CLI. The short-lived id token lives in `account-cache.json`. Neither is exported, printed or read from repo config.
+- **Clock defense.** The cache stores the server time of the last contact and the highest local time seen; a clock set back below it counts as expired. This is a deterrent, not a guarantee.
+- **Per-machine limits.** A plan with per-machine limits needs this machine's usage. When the OS machine id can't be read, AI runs are refused with a message that says so, never let through unchecked. A cached plan that no longer parses counts as never verified.
+- **Known limits.** Patching the open CLI, spoofing the OS machine id as root, and brand-new machines can still avoid the free-trial count; each costs more than a free account.
+- **Environment.** `BRANCHDIFF_ACCOUNT_TARGET=emulator|dev|prod` picks the backend (never repo config). Setup and deploys: `docs/dev-guide/ACCOUNT-FIREBASE.md`.
+
+</details>
+
 ## Stats / dashboard
 
 See how much branchdiff has actually reviewed for you — reviews run, comments posted, lines and files reviewed, resolution and approval rates, and a per-PR breakdown — aggregated across **every repo** under `~/.branchdiff`, or narrowed to just the one you're in.
@@ -2587,7 +4030,7 @@ branchdiff stats --file my-stats.json     # or a name of your own
 branchdiff stats --share --file           # writes the markdown summary to a file instead
 ```
 
-`--sections` (comma-separated: `totals,charts,prs,sessions`) is a scripting knob for `--json` — compute only the pieces a script actually reads instead of the whole aggregate. Each value's name matches a section on the dashboard (same names the **What's stats?** glossary uses):
+`--sections` (comma-separated: `totals,charts,prs,sessions,qa`) is a scripting knob for `--json` — compute only the pieces a script actually reads instead of the whole aggregate. Each value's name matches a section on the dashboard (same names the **What's stats?** glossary uses):
 
 | `--sections` value | Dashboard section(s) it feeds                                                                                                                                                          | What it computes                                                                                                                                                                                                     |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2595,8 +4038,9 @@ branchdiff stats --share --file           # writes the markdown summary to a fil
 | `charts`           | **Trends** (the reviews/comments time series) and the Token usage panel + Total/By repo toggle inside **Charts**                                                                       | The by-date/by-tool series: reviews, comments, my-comments, tokens, and a per-tool token/cost breakdown                                                                                                              |
 | `prs`              | **PRs** (the Recent PRs table)                                                                                                                                                         | One row per PR: pass count, verdict, severity-tagged comment counts, resolved-thread fraction                                                                                                                        |
 | `sessions`         | **Sessions** (the session-by-session table)                                                                                                                                            | One row per review session: branches, files/lines, created/last-reviewed dates, tool, pass count, tokens, cost                                                                                                       |
+| `qa`               | **QA** (the QA tiles and per-round table)                                                                                                                                              | The `qa` block: rounds, cases by platform, findings by status and label, resolved rate, decided by human vs agent, AI usage, and one row per round                                                                   |
 
-Anything not named comes back zeroed or empty rather than absent — the JSON's shape never changes — so one script can read either a full or a filtered response the same way. Invalid names are rejected with the valid list, so a typo can't silently zero half the output. The same filter is available over HTTP as `?sections=charts,prs` on the stats API the dashboard uses.
+Anything not named comes back zeroed or empty rather than absent — the JSON's shape never changes — so one script can read either a full or a filtered response the same way. The one exception is `qa`: it appears only when the scope has QA rounds, so the output for a repo that never used [QA mode](#qa-mode) is unchanged. Invalid names are rejected with the valid list, so a typo can't silently zero half the output. The same filter is available over HTTP as `?sections=charts,prs` on the stats API the dashboard uses.
 
 The dashboard shows:
 
@@ -2614,9 +4058,18 @@ The dashboard shows:
   </details>
 
 - **Recent PRs** — a table per pull request: review pass count (every re-review of the same PR counts, not just its first), verdict, severity-tagged comment counts (must-fix / suggestion / nit / question), and resolved-thread fraction. Each PR number links to the PR on its forge (GitHub or Bitbucket) in a new tab. Comment bodies and PR descriptions are never included — counts only. A **↗** next to the pass count jumps straight to that PR's row in **Sessions** below, when it has a matching one.
-- **Sessions** — session-by-session breakdown: one row per review session with a real comparison (PR-linked, a plain branch-pair, or a local snapshot), sorted by created date. The tree view's file-browser session (nothing to compare) never appears here, and neither does a snapshot session with zero activity — a working-tree/`HEAD~N`/SHA comparison nobody ever ran a pass or reviewed files on. A branch-pair session always appears even with zero activity, since it's a persistent, reusable comparison rather than one-off SHA churn — branches, files/lines reviewed, and created/last-reviewed dates, since what was actually reviewed is the primary data here. Click a row (or Tab to it and press Enter) to expand its full detail: repo, reviewed commit, active/archived status (with the archive date once archived), the PR link, tool, pass count, tokens, and cost. Click **Files** / **Lines** / **Created** / **Last reviewed** (or Tab to one and press Enter) to sort by that column. A pass that ran on an untracked tool (or whose usage line didn't parse) shows **untracked** in the expanded Tokens line — same distinction the aggregate Token usage panel above makes. Browser-only — `branchdiff stats --json` carries the same per-session rows (`sessionsUsage`) for scripting, but `--share`/text output stay at the repo/PR level to avoid duplicating the Recent PRs table.
+- **Sessions** — session-by-session breakdown: one row per review session with a real comparison (PR-linked, a plain branch-pair, or a local snapshot), sorted by created date. The tree view's file-browser session (nothing to compare) never appears here, and neither does a snapshot session with zero activity — a working-tree/`HEAD~N`/SHA comparison nobody ever ran a pass or reviewed files on. A branch-pair session always appears even with zero activity, since it's a persistent, reusable comparison rather than one-off SHA churn — branches, files/lines reviewed, and created/last-reviewed dates, since what was actually reviewed is the primary data here. Click a row (or Tab to it and press Enter) to expand its full detail: repo, reviewed commit, active/archived status (with the archive date once archived), the PR link, tool, pass count, and tokens (hover for the exact count and, where the tool reported one, its cost). Click **Files** / **Lines** / **Created** / **Last reviewed** (or Tab to one and press Enter) to sort by that column. A pass that ran on an untracked tool (or whose usage line didn't parse) shows **untracked** in the expanded Tokens line — same distinction the aggregate Token usage panel above makes. Browser-only — `branchdiff stats --json` carries the same per-session rows (`sessionsUsage`) for scripting, but `--share`/text output stay at the repo/PR level to avoid duplicating the Recent PRs table.
+- **QA** — shown only once the scope has [QA](#qa-mode) rounds (from every root the repo has used, same window and `--repo` scope as the rest): rounds, cases by platform (only cases that actually ran or were recorded: blocked and skipped ones are not counted), findings by status and label, resolved rate (resolved ÷ open + resolved), who decided each finding (a person or an agent), and AI usage, plus a per-round table (cases, findings, tokens, tool, last change) that pages in 25 at a time like Sessions. The header's copy button copies the QA summary as markdown; each row copies its round folder path or a plain-text summary. QA agent usage also joins the **Token usage** panel: a separate QA line in the time series and `(QA)` entries in the per-tool list, never counted into the review totals. A QA root folder that was moved or deleted simply counts as zero.
+
+  <details><summary>Technical breakdown</summary>
+
+  Each round is read from its `run.json` (cases, `usage`) and `findings.md` only, cached by file modification time, and dated by whichever of the two changed last. In `stats --json`, QA token usage appears as extra `tokensByDate` / `tokensByTool` entries carrying `"source": "qa"` (entries without `source` are review usage, exactly as before); a QA entry's `sessions` counts rounds. The per-round rows are `qa.roundsUsage` (whole in `--json`, first page on the dashboard, with `qa.roundsUsageTotal` as the true count). `--share` and the text summary add a **QA** block.
+
+  </details>
+
 - **Per-repo breakdown** — a table of reviews, comments, threads, and last-reviewed date for every repo (hidden when scoped to one repo), plus a compact summary per repo: passes (times reviewed), distinct PRs, approved, changes-requested, and suggestions (`Passes`/`PRs`/`A`/`CR`/`S`; the summary tooltip expands every code). A Tokens column joins the table once any repo has real usage data — same gate as the global Token usage panel — so token/cost spend is visible per repo, not just as one combined total; it prints compact with the exact figure on hover like every dashboard token spot, while the CLI text and `--share` "Top repos" line carry the full number.
-- **Jump to** — a row of pills across the top links straight to each section below (Overview, Charts, Trends, Repos, PRs, Sessions, Instances, Auto sessions, Cron schedules, Configs — whichever actually have something to show). Each is a real link carrying that section's id as a URL hash (`#stats-section-overview`, etc.), so copying it from the address bar (or right-clicking a pill) gives a direct, bookmarkable link to that part of the dashboard; opening one expands a collapsed section automatically. This row, and the filters/toggles/export buttons above it, stay pinned to the top of the dashboard as you scroll, so switching between sections or adjusting the time window never needs a trip back up.
+- **Jump to** — a row of pills across the top links straight to each section below (Overview, Charts, Trends, Repos, PRs, Sessions, QA, QA runs, Instances, Auto sessions, Cron schedules, Configs — whichever actually have something to show). Each is a real link carrying that section's id as a URL hash (`#stats-section-overview`, etc.), so copying it from the address bar (or right-clicking a pill) gives a direct, bookmarkable link to that part of the dashboard; opening one expands a collapsed section automatically. This row, and the filters/toggles/export buttons above it, stay pinned to the top of the dashboard as you scroll, so switching between sections or adjusting the time window never needs a trip back up.
+- **QA runs** — appears on its own, only while a `qa run|resolve --detach` of this repo is running (or finished within the last day), and opens itself when one is running. Each row shows the status (_Running_, _All passed_, _Needs your review_, _Nothing ran_, _Stopped_), the root, the command, a stopwatch, and the latest output lines; **Open QA page** jumps to that root's rounds, **Follow** copies `branchdiff qa logs --follow`, and **Stop** (with a confirm) ends the run and its agents — the same as `branchdiff qa stop`. It polls every few seconds while something runs and is hidden on the machine-wide Stats page (outside a repository) and under pasted data. Mirrors `branchdiff qa runs`.
 - **Quick commands** — four collapsible sections mirroring CLI commands you'd otherwise run in a terminal: **Instances** (`branchdiff list`), **Auto sessions** (`branchdiff auto list`), **Cron schedules** (`branchdiff auto cron list` **and** `branchdiff prune-worktrees cron list` — both namespaces in one list, each row tagged by kind), and **Configs** (`branchdiff config` — see [Config File](#config-file) below for the precedence model). Each fetches live data on expand, grouped by repo, with a **Refresh** button, and lets you act on any entry directly — **Kill** an instance, **Attach**/**Stop** an auto session, **Remove** a cron schedule (works on either kind) — every action button's tooltip naming the exact CLI command it performs.
 - **Bulk actions** — once a section has at least one entry, a page-level **Kill all** / **Stop all** / **Remove all** button appears, matching the per-row commands (`branchdiff killall`, `auto stopall`); the Cron schedules section's **Remove all** clears both namespaces (`auto cron removeall` and `prune-worktrees cron removeall` together, since the one section already shows both). Same click-to-arm, click-again-to-confirm pattern as every per-row action.
 
@@ -2646,7 +4099,7 @@ branchdiff's verdict is approve or request-changes only, so the **My activity** 
 
 The paste is validated against the exact shape the dashboard reads before anything renders — an invalid paste names the first missing key inline and keeps your text for fixing, it never partially renders. Accepted data lives in the tab only: nothing is persisted, sent to the server, or written to `~/.branchdiff`, and reload drops it.
 
-What changes while pasted data is shown: the preset chips, date range, scope toggle, **Refresh**, and **Platform activity** are disabled (they re-query this server, which isn't the data source anymore), and the live-server sections — **Instances**, **Auto sessions**, **Cron schedules**, **Configs** — are hidden along with their jump pills, since they'd show this machine's processes next to someone else's stats. The Sessions table's **Load more** is suppressed for the same reason. The My activity / Whole PR toggle, **Copy summary**, and **Export PNG** keep working — they derive from whatever data is displayed. The effective scope comes from the pasted payload's own `window.scope`, not the URL.
+What changes while pasted data is shown: the preset chips, date range, scope toggle, **Refresh**, and **Platform activity** are disabled (they re-query this server, which isn't the data source anymore), and the live-server sections — **QA runs**, **Instances**, **Auto sessions**, **Cron schedules**, **Configs** — are hidden along with their jump pills, since they'd show this machine's processes next to someone else's stats. The Sessions table's **Load more** is suppressed for the same reason. The My activity / Whole PR toggle, **Copy summary**, and **Export PNG** keep working — they derive from whatever data is displayed. The effective scope comes from the pasted payload's own `window.scope`, not the URL.
 
 </details>
 
@@ -2673,7 +4126,7 @@ The **Insights** card only shows a figure for a dimension you actually checked (
 
 The **By PR** rollup is one row per PR across both platforms that you authored, reviewed, or commented on. Each row's 💬 button reveals that PR's comments inline: on **GitHub** the count is already in the report (the global events feed, capped near 90 days/300 events by GitHub itself) so it just displays; on **Bitbucket** it fetches on first click, since the automatic scan only covers PRs you authored or reviewed — this button is the per-PR way to pull comments for any other tracked PR. Collapsing the list never clears the count once known.
 
-The per-platform tables: **commits** carries a **Ticket** column pulling each branch's ticket ID out of its name (`BSP-146/dev/v1/…` shows `BSP-146`), grouping work by ticket across branches. **Approved/reviewed** carries a **Verdict** column, and on a changes-requested row also shows who approved it instead when that's available (from Bitbucket's PR participants, or GitHub's changes-requested set). Bitbucket counts every review you gave — approved, changes-requested, and comment alike.
+The per-platform tables: **commits** carries a **Ticket** column pulling each branch's ticket ID out of its name (`ABC-123/dev/v1/…` shows `ABC-123`), grouping work by ticket across branches. **Approved/reviewed** carries a **Verdict** column, and on a changes-requested row also shows who approved it instead when that's available (from Bitbucket's PR participants, or GitHub's changes-requested set). Bitbucket counts every review you gave — approved, changes-requested, and comment alike.
 
 </details>
 
@@ -2742,10 +4195,12 @@ Both are optional; a missing file is not an error. Three top-level keys are reco
 - **Per-repo** — resolved separately for each target repo, so a multi-repo run can give each its own size gates, skill, notify setting, and so on: CLI flag → that repo's own `.branchdiff.json` → launch directory's `.branchdiff.json` → global config → built-in default.
 - **Exec-only** (`exec`, `tool`) — only from `~/.branchdiff/config.json` or a CLI flag, never from any `.branchdiff.json` — a committed folder-level config can't make `auto` run an arbitrary shell command the moment someone else clones the repo.
 - **UI-only** (`ui.*`) — browser preferences such as the diff view's file ordering; global config only, so a repo you clone can't restyle your viewer.
+- **QA** (`qa.*`) — `model` and `subagentModel` (also `qa.<command>.model` / `.subagentModel`, see [Choosing the model](#choosing-the-model-model)), `platform`, `gitignore`, `leanAgents`, `notify`, `notifyAfterMinutes`, `browserPath`, `browserTool`, the [project defaults](#project-defaults-qa-config) `baseUrl`, `casesFile`, `role`, `provides`, `privilegedRoles`, and per command (`run`, `plan`, `resolve`) `prompt`, `promptFile`, `skillName`, `learnings` (plus `run.caseConcurrency`, `run.maxCaseSeconds`, `run.groupBy`, `run.autoDecide`): the repo's `.branchdiff.json` wins over the global config. Each command's `tool`, `credsFile`, `video.voiceCommand`, `video.voiceCommands`, `video.language` and `video.phrases` are read from `~/.branchdiff/config.json` only — they choose what runs or which file is read, the same reason as `auto`'s exec-only tier. See [QA mode](#qa-mode).
+- **Review** (`review.*`) — `model` and `subagentModel` ([Choosing the model](#choosing-the-model-model)) and `leanAgents`, for `review run`, root `--review`, `code review` and `code resolve`: the launch directory's `.branchdiff.json` wins over the global config, and `--lean` / `--no-lean` win over both. See [Lean agents](#lean-agents-lean). `tool` names the AI CLI [`code review` / `code resolve`](#from-the-terminal-branchdiff-code-review-code-resolve) run when neither `--tool` nor `--exec` is given — those two commands only; `review run` and root `--review` always take the flag. `tool` is read from `~/.branchdiff/config.json` only: it picks the command that runs unattended, so a repo `.branchdiff.json` that sets it is ignored with a warning.
 
 Run `branchdiff config` to see the fully-merged effective config for where you're standing, with the tier each value came from — a key nobody set anywhere still shows its actual built-in default, so you never have to hunt for what a flag defaults to. `branchdiff config sample` writes a starter file with the commonly-useful keys (`--full` for every key with a fixed default, `--global` for `~/.branchdiff/config.json` instead of the current directory).
 
-**Also from the browser** — the same resolution is browsable at `branchdiff stats` → **Configs**: pick a launch directory and expand **Global** / **Launch dir** / each repo to see its raw file plus the fully-resolved per-key table (the `defaults`, `auto`, and `ui` section blocks sit alongside), with **create** offered wherever a file doesn't exist yet (seeded from what's currently in effect). Copy a file's path/content or open it in your default editor straight from the tree. A row whose value came from something other than the section's built-in default is highlighted and labeled `changed ← <tier>` instead of the plain `← <tier>`, so an override never blends into the rest of the table; the `ui` block's `fileSort` value is spelled out in plain language (e.g. `Lines changed, descending`) with the raw config value alongside it in parentheses, rather than only the raw `changes-desc` string.
+**Also from the browser** — the same resolution is browsable at `branchdiff stats` → **Configs**: pick a launch directory and expand **Global** / **Launch dir** / each repo to see its raw file plus the fully-resolved per-key table (the `defaults`, `auto`, `ui`, `qa`, and `review` section blocks sit alongside), with **create** offered wherever a file doesn't exist yet (seeded from what's currently in effect). Copy a file's path/content or open it in your default editor straight from the tree. A row whose value came from something other than the section's built-in default is highlighted and labeled `changed ← <tier>` instead of the plain `← <tier>`, so an override never blends into the rest of the table; the `ui` block's `fileSort` value is spelled out in plain language (e.g. `Lines changed, descending`) with the raw config value alongside it in parentheses, rather than only the raw `changes-desc` string.
 
 <details>
 <summary>Technical breakdown</summary>
@@ -2758,7 +4213,7 @@ Full per-tier field lists:
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | Launch-wide                          | `repoPaths`, `repoConcurrency`, `keepServers`, `watch`, `forceSession`, `detach`                                                                                                                                                                                                                                                           | CLI, launch-dir `.branchdiff.json`, global config                                                  |
 | Launch-wide (global/launch-dir only) | `yes`                                                                                                                                                                                                                                                                                                                                      | CLI, launch-dir `.branchdiff.json`, global config — **not** a target repo's own `.branchdiff.json` |
-| Per-repo                             | `source`, `dest`, `review`, `notify`, `push`, `approve`, `requestChanges`, `worktree`, `worktreeRemove`, `fresh`, `timeout`, `parallel`, `skip`, `skipAuthor`, `maxFiles`, `minFiles`, `maxLines`, `minLines`, `skill`, `skillName`, `additionalSkill`, `prompt`, `resolve`, `resolveSkillName`, `additionalResolveSkill`, `resolvePrompt` | CLI, that repo's own `.branchdiff.json`, launch-dir `.branchdiff.json`, global config              |
+| Per-repo                             | `model`, `subagentModel`, `source`, `dest`, `review`, `notify`, `push`, `approve`, `requestChanges`, `worktree`, `worktreeRemove`, `fresh`, `timeout`, `parallel`, `skip`, `skipAuthor`, `maxFiles`, `minFiles`, `maxLines`, `minLines`, `skill`, `skillName`, `additionalSkill`, `prompt`, `resolve`, `resolveSkillName`, `additionalResolveSkill`, `resolvePrompt`, `promptFile`, `resolvePromptFile` (config paths resolve against that repo's root), `leanAgents` (the `--lean` flag) | CLI, that repo's own `.branchdiff.json`, launch-dir `.branchdiff.json`, global config              |
 | Exec-only                            | `exec`, `tool`                                                                                                                                                                                                                                                                                                                             | CLI, global config only                                                                            |
 
 `branchdiff auto cron add` resolves `repoPaths` at the same launch-wide tier and order (CLI → the directory you ran `cron add` from → global config). Since the crontab job itself always runs with `cwd = $HOME`, a launch-dir `.branchdiff.json` set anywhere other than `$HOME` won't be read again at fire time — put a durable `repoPaths` in the global config instead if you rely on config rather than `--repo-paths` for a scheduled run.
@@ -2924,6 +4379,18 @@ git's `safe.directory` is matched per exact path, so a worktree branchdiff creat
 git config --global --add safe.directory '/path/to/repo/.worktrees/pr-123'
 ```
 
+#### A tester case always ends blocked — "no recorded check" or "video not usable"
+
+A tester case needs evidence a person can review. A web case is blocked when its recording is missing or too short — check the app opens at its address (`qa test ABC-123 --setup-only` shows the recorded browser on its own). A command-line or API case is blocked with "no recorded check" when the tester ran no command through `branchdiff qa agent exec`: with `--exec`, make sure your agent runs its checks with that command; an API case whose requests need a sign-in token ends blocked too, so keep that one scripted (`Runner: ai`).
+
+#### A re-check says "not re-checked", or reopens a finding you know is fixed
+
+The re-check runs the case against the app as it is running. "app went down" or "not reachable" means the app was not answering — start it and run `qa resolve ABC-123 --recheck` again (or `qa replay ABC-123`). A fix that is committed but not yet built is still the old app: put the build in the QA guideline's `setup:` line (for example `setup: npm run build`) so every round and re-check runs it first.
+
+#### `qa video` says ffmpeg is missing, or has no H.264 encoder
+
+`qa video` joins recordings with `ffmpeg` and `ffprobe`, which branchdiff does not ship. Run `branchdiff doctor` and read its `qa video` row, then follow [Installing ffmpeg](#installing-ffmpeg) — it has the command for each system, the no-admin route, and the Fedora case where ffmpeg is present but cannot write H.264. If you installed it a moment ago, open a new terminal first.
+
 #### Desktop notifications don't appear
 
 `--notify` is best-effort and never blocks a review. Linux needs `notify-send` (`libnotify-bin`); macOS and Windows work out of the box. Under WSL or on a headless box there's no notification daemon, so it silently no-ops — the terminal output is always the source of truth.
@@ -3040,6 +4507,8 @@ Everything is local. No outbound calls except:
 
 - `localhost` (UI ↔ CLI server)
 - GitHub API via your local `gh` CLI (only for PR viewing and comment sync — only when you click a sync button)
+- branchdiff's account service, for AI features only (what is sent: [Account and usage](#account-and-usage)). Google's logs for that service keep the network address of each write for 30 days; branchdiff reads them only to look into a shared or misused account
+- The public price list, only when you open `branchdiff account plans` or the Plans and pricing page
 
 Stored in `~/.branchdiff/`:
 
@@ -3204,6 +4673,7 @@ Each feature links to the section that covers it:
 - [**Three diff modes**](#diff-modes) — Git (commit ancestry), File (content comparison), Delta (disagreements between modes)
 - [**Inline comments**](#inline-comments) — click any diff line to leave feedback with severity tags
 - [**Persistent review sessions**](#review-sessions) — comments survive new commits when comparing named branches
+- [**AI review and fixes in one command**](#from-the-terminal-branchdiff-code-review-code-resolve) — `branchdiff code review` posts inline comments, `branchdiff code resolve` fixes them in your checkout; built-in instructions, no skill to install, uses the AI CLI already on your machine
 - [**AI review skill**](#ai-review) — `branchdiff skill add` creates Claude Code skills; use `/branchdiff-review` to post comments
 - [**AI resolve skill**](#ai-review) — `/branchdiff-resolve` reads open threads, makes the code fixes, marks each resolved
 - [**Any AI supported**](#any-other-ai) — copy-paste prompts or pipe: `branchdiff review context | your-ai-tool`
@@ -3228,6 +4698,7 @@ Each feature links to the section that covers it:
 - [**Destructive commands ask first**](#destructive-commands-ask-first) — `clear`, `prune`, `state reset`, `auto log delete` and both `cron removeall`s confirm before deleting, `--force` skips the prompt, and a script or cron job without a terminal is refused rather than guessed at
 - [**Export & Import**](#export-import) — back up review & tour data to JSON and restore it on another machine; conflict strategies: merge, skip, overwrite
 - [**Multiple instances**](#instance-management) — run several sessions simultaneously: different repos each on their own port, or different branch comparisons within the same repo
+- [**QA mode**](#qa-mode) — test a change against its manual cases in the running app (web apps, plus command-line and API cases): an AI agent writes and runs the cases, you confirm what's broken on the `/qa` page or record a session yourself, and an agent fixes the confirmed findings
 - [**VS Code extension**](#vs-code-extension) — in-editor UI plus an activity-bar glance panel mirroring `branchdiff view`'s repo/all-repos split; install from Open VSX or a manual `.vsix` (Marketplace coming soon)
 - [**Close session from browser**](#close-session-from-the-browser) — stop the server and close the tab from any 3-dot menu, no terminal needed
 - [**UI state persistence**](#navigating-the-diff-view) — collapse state, viewed file markers, and filter preferences persist across port changes and machines via repo fingerprinting
