@@ -262,7 +262,7 @@
   ],
   "request": {
     "issueUrl": "https://github.com/encryptioner/branchdiff-releases/issues/new?template=plan-request.yml&account={account}&plan={plan}",
-    "formUrl": "https://docs.google.com/forms/d/e/<id>/viewform?usp=pp_url&entry.<a>={account}&entry.<h>={handle}&entry.<p>={plan}"
+    "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLScPMUil5nj_dhm6FmLnW3nBY0odrezrkpmkGT8Jrhe8KqzE1w/viewform?usp=pp_url&entry.1991193044=Buy+a+plan&entry.1598704166={account}&entry.781825795={handle}&entry.555574469={plan}"
   },
   "payment": [
     {
