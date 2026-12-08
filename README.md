@@ -1,6 +1,8 @@
 # branchdiff
 
-**Visual git & file diff in your browser — with AI-supported code review & resolve, GitHub & Bitbucket sync, and persistent sessions. Your code stays on your machine; AI features use a free account that only counts runs.**
+branchdiff — Create the difference
+
+**Visual git & file diff in your browser — with AI-supported code review & resolve, AI QA runs with video evidence, GitHub & Bitbucket sync, and persistent sessions. Your code stays on your machine; AI features use a free account that only counts runs.**
 
 - [![website](https://img.shields.io/badge/website-branchdiff-blue.svg)](https://encryptioner.github.io/branchdiff-releases/)
 - [![license](https://img.shields.io/npm/l/@encryptioner%2Fbranchdiff.svg)](https://github.com/Encryptioner/branchdiff-releases/blob/master/LICENSE.md)
@@ -18,7 +20,7 @@ Open any git diff in a browser UI with inline comments, split/unified views, and
 
 > 🧪 **QA mode** — test a change against its manual test cases in the running app. An AI agent writes and runs the cases (`branchdiff qa plan` / `qa run`), you confirm what's broken on a review page (`branchdiff qa`) or test it yourself with a recorded browser or shell (`qa record`), and an agent fixes what you confirmed (`qa resolve`). Tests **web apps**, plus command-line and HTTP API cases; mobile, desktop, Electron and other app types are upcoming. See the [QA mode guide](https://encryptioner.github.io/branchdiff-releases/guideline.html#qa-mode).
 
-**Features:** inline diff comments · AI review & resolve in one command (`code review` / `code resolve`, Claude Code or any AI) · GitHub & Bitbucket PR sync (browser + CLI) · persistent sessions across commits · three diff modes (git, file, delta) · interactive terminal picker (`view`) · QA mode (AI-run manual tests with a findings review page) · code tours · keyboard navigation · multiple repos simultaneously
+**Features:** inline diff comments · AI review & resolve in one command (`code review` / `code resolve`, Claude Code or any AI) · GitHub & Bitbucket PR sync (browser + CLI) · persistent sessions across commits · three diff modes (git, file, delta) · interactive terminal picker (`view`) · QA mode (AI plans and runs your manual test cases, or an AI tester walks them; `qa record` for your own pass; findings review page) · QA video (`qa video`) and demo walkthroughs (`qa demos`) · web, API and CLI test cases · narration and captions in your language · code tours · keyboard navigation · multiple repos simultaneously
 
 ---
 
