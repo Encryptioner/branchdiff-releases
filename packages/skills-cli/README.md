@@ -11,6 +11,7 @@ npx @encryptioner/branchdiff-skills add branchdiff-review
 npx @encryptioner/branchdiff-skills add branchdiff-resolve
 npx @encryptioner/branchdiff-skills add branchdiff-context
 npx @encryptioner/branchdiff-skills add branchdiff-qa
+npx @encryptioner/branchdiff-skills add branchdiff-yard
 npx @encryptioner/branchdiff-skills add all
 
 # Target a different agent

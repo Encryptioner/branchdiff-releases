@@ -3,7 +3,8 @@ name: branchdiff-yard
 description: >-
   Queue several tickets and let AI workers do them stage by stage on branchdiff's
   ticket board. Use when the user says "queue these tickets", "put this on the
-  board", "yard", "work on these in the background", "what needs me", or
+  board", "ticket board", "yard", "work on these in the background", "run these
+  overnight", "what needs me", "what does the board need from me", or
   "approve / answer the ticket".
 user-invocable: true
 ---

@@ -1,7 +1,7 @@
 {
   "name": "@encryptioner/branchdiff-skills",
   "version": "1.0.0",
-  "description": "Install branchdiff agent skills (branchdiff-review, branchdiff-resolve, branchdiff-context, branchdiff-qa) into Claude Code, opencode, or another SKILL.md-compatible agent.",
+  "description": "Install branchdiff agent skills (branchdiff-review, branchdiff-resolve, branchdiff-context, branchdiff-qa, branchdiff-yard) into Claude Code, opencode, or another SKILL.md-compatible agent.",
   "type": "module",
   "bin": {
     "branchdiff-skills": "bin/skills.js"

@@ -159,6 +159,7 @@ curl -fsSL https://encryptioner.github.io/branchdiff-releases/install-skill.sh |
 | `/branchdiff-review main feature` | Review a specific branch comparison |
 | `/branchdiff-resolve` | AI reads open comments and makes the code fixes |
 | `/branchdiff-qa` | AI runs the change's manual test cases against the running app and files findings |
+| `/branchdiff-yard` | Queue tickets on branchdiff's ticket board and drive it from the chat |
 | `/branchdiff-context` | Gathers this machine's AI memories (every Claude account, Codex, Gemini, …) into one portable file — feed it to `--prompt-file` or any AI on another device |
 
 **Any other AI** — copy-paste one of these prompts:

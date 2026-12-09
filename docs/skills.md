@@ -14,6 +14,7 @@ plugins/branchdiff-skills/
     branchdiff-resolve/SKILL.md        # Skill 2 (rendered)
     branchdiff-qa/SKILL.md             # Skill 3 (rendered)
     branchdiff-context/SKILL.md        # Skill 4 (rendered)
+    branchdiff-yard/SKILL.md           # Skill 5 (rendered)
 install-skill.sh                       # curl|sh installer at repo root — the live no-Node path
 packages/skills-cli/                   # @encryptioner/branchdiff-skills — NOT published to npm
   package.json
