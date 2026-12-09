@@ -2,7 +2,7 @@ class Branchdiff < Formula
   desc "Visual git & file diff in your browser, with AI review support"
   homepage "https://encryptioner.github.io/branchdiff-releases"
   version "3.0.0"
-  license "MIT"
+  license :cannot_represent
 
   on_macos do
     url "https://github.com/encryptioner/branchdiff-releases/releases/download/v#{version}/branchdiff-darwin-arm64"

@@ -1009,7 +1009,7 @@ Full details in the [guide](https://encryptioner.github.io/branchdiff-releases/g
 
 ## License
 
-Commons Clause + MIT — see [LICENSE.md](https://github.com/Encryptioner/branchdiff-releases/blob/master/LICENSE.md) (browse via npm code tab) for full text.
+Proprietary, closed source — see [LICENSE.md](https://github.com/Encryptioner/branchdiff-releases/blob/master/LICENSE.md) (browse via npm code tab) for full text.
 
 ## Contributing
 

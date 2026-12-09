@@ -10,6 +10,6 @@
   },
   "homepage": "https://encryptioner.github.io/branchdiff-releases/",
   "repository": "https://github.com/Encryptioner/branchdiff-releases",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE.md",
   "keywords": ["branchdiff", "code-review", "diff", "git", "agent", "qa", "context"]
 }
