@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.schema.json",
   "name": "branchdiff-skills",
   "version": "3.0.0",
-  "description": "Claude Code skills for branchdiff: /branchdiff-review, /branchdiff-resolve, /branchdiff-qa and /branchdiff-context.",
+  "description": "Claude Code skills for branchdiff: /branchdiff-review, /branchdiff-resolve, /branchdiff-qa, /branchdiff-yard and /branchdiff-context.",
   "author": {
     "name": "Mir Mursalin Ankur",
     "email": "16083359+Encryptioner@users.noreply.github.com",

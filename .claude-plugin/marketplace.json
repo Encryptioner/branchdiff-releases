@@ -14,7 +14,7 @@
     {
       "name": "branchdiff-skills",
       "source": "./plugins/branchdiff-skills",
-      "description": "Four skills: /branchdiff-review (post inline review comments on a diff), /branchdiff-resolve (apply fixes for open review threads), /branchdiff-qa (run QA on a change) and /branchdiff-context (carry AI memory to another device).",
+      "description": "Five skills: /branchdiff-review (post inline review comments on a diff), /branchdiff-resolve (apply fixes for open review threads), /branchdiff-qa (run QA on a change), /branchdiff-yard (queue tickets on the board) and /branchdiff-context (carry AI memory to another device).",
       "version": "3.0.0",
       "category": "code-review",
       "keywords": [

@@ -22,7 +22,7 @@ AGENT="${BRANCHDIFF_SKILL_AGENT:-claude}"
 BASE_URL="https://raw.githubusercontent.com/${REPO}/${REF}/plugins/branchdiff-skills/skills"
 
 # Skills shipped from this repo. Update when adding a new skill.
-KNOWN_SKILLS="branchdiff-review branchdiff-resolve branchdiff-context branchdiff-qa"
+KNOWN_SKILLS="branchdiff-review branchdiff-resolve branchdiff-context branchdiff-qa branchdiff-yard"
 
 # Agents whose skills dir this installer knows. `claude` and `agents` are the
 # two that matter most: opencode already reads ~/.claude/skills, and `agents`

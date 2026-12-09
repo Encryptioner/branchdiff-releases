@@ -1,6 +1,6 @@
 # branchdiff-releases
 
-Public release-distribution site for the [`branchdiff`](https://github.com/Encryptioner/branchdiff) CLI. Serves the marketing landing page (GitHub Pages), platform installers (Homebrew tap, APT repo, Scoop bucket, standalone binaries), and a Claude Code plugin marketplace shipping the `branchdiff-review` / `branchdiff-resolve` / `branchdiff-qa` / `branchdiff-context` skills.
+Public release-distribution site for the [`branchdiff`](https://github.com/Encryptioner/branchdiff) CLI. Serves the marketing landing page (GitHub Pages), platform installers (Homebrew tap, APT repo, Scoop bucket, standalone binaries), and a Claude Code plugin marketplace shipping the `branchdiff-review` / `branchdiff-resolve` / `branchdiff-qa` / `branchdiff-yard` / `branchdiff-context` skills.
 
 This is **not** the source of truth for the CLI, the skills, or the docs. It is a distribution layer. Upstream code lives in `../branchdiff/`; content is synced in via CI.
 

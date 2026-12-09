@@ -23,7 +23,7 @@ const REPO = process.env.BRANCHDIFF_SKILL_REPO || 'Encryptioner/branchdiff-relea
 const REF = process.env.BRANCHDIFF_SKILL_REF || 'master';
 const BASE_URL = `https://raw.githubusercontent.com/${REPO}/${REF}/plugins/branchdiff-skills/skills`;
 
-const KNOWN_SKILLS = ['branchdiff-review', 'branchdiff-resolve', 'branchdiff-context', 'branchdiff-qa'];
+const KNOWN_SKILLS = ['branchdiff-review', 'branchdiff-resolve', 'branchdiff-context', 'branchdiff-qa', 'branchdiff-yard'];
 
 // Agents whose skills dir this installer knows. `claude` and `agents` matter
 // most: opencode already reads ~/.claude/skills, and `agents` is the

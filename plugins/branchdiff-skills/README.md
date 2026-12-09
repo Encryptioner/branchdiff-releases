@@ -1,15 +1,16 @@
 # branchdiff-skills
 
-Four Claude Code skills for the [`branchdiff`](https://www.npmjs.com/package/@encryptioner/branchdiff) CLI:
+Five Claude Code skills for the [`branchdiff`](https://www.npmjs.com/package/@encryptioner/branchdiff) CLI:
 
 | Skill | Slash command | What it does |
 |-------|---------------|--------------|
 | `branchdiff-review` | `/branchdiff-review` | Reads the current diff, posts inline review comments with severity tags. |
 | `branchdiff-resolve` | `/branchdiff-resolve` | Reads open review threads, applies the requested code changes, marks threads resolved. |
 | `branchdiff-qa` | `/branchdiff-qa` | Runs QA on a change: tests a ticket's cases against the running app, records evidence, files findings and fixes what is allowed. |
+| `branchdiff-yard` | `/branchdiff-yard` | Queues tickets on branchdiff's ticket board and follows them from your chat; your decisions stay yours. |
 | `branchdiff-context` | `/branchdiff-context` | Gathers this machine's AI-assistant memories and instruction files into one portable context file. |
 
-The review, resolve and qa skills are short stubs over the `branchdiff` CLI. Review and resolve work against a running `branchdiff` session (local web UI) or a GitHub / Bitbucket PR URL. They read their steps from `branchdiff skill show`, so updating the CLI updates them. `branchdiff-context` needs no branchdiff install.
+The review, resolve, qa and yard skills are short stubs over the `branchdiff` CLI. Review and resolve work against a running `branchdiff` session (local web UI) or a GitHub / Bitbucket PR URL. They read their steps from `branchdiff skill show`, so updating the CLI updates them. `branchdiff-context` needs no branchdiff install.
 
 ## Install
 
