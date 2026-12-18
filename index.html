@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>branchdiff — from task to merged pull request with your AI tool</title>
+  <meta name="description" content="A full development workflow on your machine: a ticket board your AI tool works through, code review on the exact lines, recorded tests of your running app, and a demo video for the pull request." />
+  <meta name="author" content="Mir Mursalin Ankur" />
+  <meta property="og:title" content="branchdiff — from task to merged pull request" />
+  <meta property="og:description" content="A full development workflow on your machine: a ticket board your AI tool works through, code review on the exact lines, recorded tests of your running app, and a demo video for the pull request." />
+  <meta property="og:image" content="https://encryptioner.github.io/branchdiff-releases/assets/og.jpg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://encryptioner.github.io/branchdiff-releases/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://encryptioner.github.io/branchdiff-releases/" />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TZDEGNCYE9E"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-TZDEGNCYE9E');
+  </script>
+  <link rel="stylesheet" href="./styles/tailwind.css" />
+  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="Summary for AI tools" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "branchdiff", "url": "https://encryptioner.github.io/branchdiff-releases/", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Linux, Windows", "description": "A full development workflow on your machine: a ticket board your AI tool works through, code review on the exact lines, recorded tests of your running app, and a demo video for the pull request.", "installUrl": "https://encryptioner.github.io/branchdiff-releases/#install", "softwareHelp": "https://encryptioner.github.io/branchdiff-releases/guideline.html", "screenshot": "https://encryptioner.github.io/branchdiff-releases/assets/og.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free to start; paid plans on the pricing page"}, "author": {"@type": "Person", "name": "Mir Mursalin Ankur"}}</script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:bg-white focus:px-3 focus:py-2 focus:rounded focus:z-50">Skip to content</a>
+
+  <div id="site-header"></div>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 -z-10 bg-gradient-to-b from-slate-50 via-white to-slate-50"></div>
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24">
+        <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-4 sm:mb-6">
+              <p class="inline-flex items-center gap-2 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full ring-1 ring-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Your code stays yours · bring your own AI tool
+              </p>
+              <a id="release-badge" href="./changelog.html" title="Latest release across channels — click for the changelog"
+                 class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-white px-3 py-1 rounded-full ring-1 ring-slate-300 hover:bg-slate-50 transition">
+                <span data-dot class="w-2 h-2 rounded-full bg-slate-300"></span>
+                <span data-version>v2.1.1</span>
+              </a>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold tracking-tight text-slate-900 leading-[1.1]">
+              Create<br class="hidden sm:block" /> the difference.
+            </h1>
+            <p class="mt-4 sm:mt-6 text-base sm:text-lg lg:text-xl text-slate-600 max-w-xl leading-relaxed">
+              Take a task from idea to merged pull request. Your AI tool does the work. You see every change, test it for real, and decide what ships.
+            </p>
+            <div class="mt-6 sm:mt-8 flex flex-wrap gap-3">
+              <a href="#install" class="inline-flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-lg font-medium hover:bg-slate-800 transition">
+                Get started
+                <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </a>
+              <a href="#videos" data-needs-video="overview" hidden class="inline-flex items-center gap-2 bg-white text-slate-900 ring-1 ring-slate-300 px-5 py-3 rounded-lg font-medium hover:bg-slate-50 transition">
+                Watch it work
+              </a>
+              <a href="./guideline.html" class="inline-flex items-center gap-2 bg-white text-slate-900 ring-1 ring-slate-300 px-5 py-3 rounded-lg font-medium hover:bg-slate-50 transition">
+                Read the guide
+              </a>
+              <a href="./pricing.html" class="inline-flex items-center gap-2 text-slate-700 px-3 py-3 rounded-lg font-medium hover:text-slate-900 transition">
+                Free to start · see pricing
+              </a>
+            </div>
+            <div class="mt-4 sm:mt-6 flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-500">
+              <span>macOS</span><span class="text-slate-300">|</span>
+              <span>Linux</span><span class="text-slate-300">|</span>
+              <span>Windows</span><span class="text-slate-300">|</span>
+              <!-- <span>npm · pip · brew · snap · apt · scoop</span> -->
+              <span>npm · pip · brew · apt · scoop</span>
+            </div>
+          </div>
+          <div class="relative">
+            <div class="rounded-2xl ring-1 ring-slate-200 shadow-2xl overflow-hidden bg-slate-900">
+              <div id="hero-slideshow" class="relative w-full" style="aspect-ratio:16/9;">
+                <img src="./assets/shots/board.webp" srcset="./assets/shots/board-640.webp 640w, ./assets/shots/board.webp 1280w" sizes="(min-width:1024px) 540px, 100vw" alt="branchdiff ticket board with each ticket in its stage" width="1280" height="720" fetchpriority="high" class="absolute inset-0 w-full h-full object-cover object-left-top transition-opacity duration-700" />
+              </div>
+              <div id="hero-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+                <!-- dots injected by main.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What you get -->
+    <section class="border-y border-slate-200 bg-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div class="grid md:grid-cols-3 gap-6 sm:gap-8">
+          <div>
+            <h2 class="text-lg sm:text-xl font-semibold text-slate-900">Hand over a task</h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-600">Put it on the board. Your AI tool writes the spec, plans and builds it while you do something else, and asks when it is unsure.</p>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-semibold text-slate-900">Trust what you merge</h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-600">Review comments on the exact lines, and your running app tested and recorded. You confirm what is real before it is fixed.</p>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-semibold text-slate-900">Show that it works</h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-600">Get a captioned, narrated video of the change for your team or client, then open the pull request.</p>
+          </div>
+        </div>
+        <p class="mt-6 text-sm text-slate-500">Free to start · works with Claude Code, Codex, Gemini CLI and opencode · macOS, Linux and Windows</p>
+      </div>
+    </section>
+
+    <!-- Watch -->
+    <section id="videos" data-needs-video="overview" hidden class="bg-white border-b border-slate-200">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900">Watch it work</h2>
+        <p class="mt-2 sm:mt-3 text-sm sm:text-base text-slate-600">From a task to a merged pull request.</p>
+        <div class="mt-6" data-video="overview" data-title="branchdiff in four minutes"></div>
+        <p class="mt-4 text-sm"><a href="./videos.html" class="font-medium text-indigo-600 hover:underline">All videos: the guide in parts</a></p>
+      </div>
+    </section>
+
+    <!-- How your work flows -->
+    <section id="workflow" class="bg-slate-50 border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div class="text-center mb-8 sm:mb-10">
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900">How your work flows</h2>
+          <p class="mt-2 sm:mt-3 text-sm sm:text-base text-slate-600">Start from a task on the board, or from code you already have. Both reach the same review, test and pull request.</p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="rounded-xl ring-1 ring-slate-200 bg-white p-5 sm:p-6">
+            <h3 class="font-semibold text-slate-900">From a task</h3>
+            <code class="text-xs text-indigo-600">branchdiff yard</code>
+            <p class="mt-2 text-sm text-slate-600">Add a ticket to your board. Your AI tool works through each column (spec, plan, build, verify), guided by skills you choose, and asks or waits for your approval.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 bg-white p-5 sm:p-6">
+            <h3 class="font-semibold text-slate-900">From code you have</h3>
+            <code class="text-xs text-indigo-600">branchdiff</code>
+            <p class="mt-2 text-sm text-slate-600">Open your branch or a pull request as a clean diff in the browser and comment on any line.</p>
+          </div>
+        </div>
+        <ol class="mt-4 grid gap-3 md:grid-cols-3">
+          <li class="rounded-xl bg-slate-900 text-slate-200 p-4 text-sm"><strong class="block text-white">Review ⇄ fix</strong>Comments and a verdict, then fixes you check before committing.</li>
+          <li class="rounded-xl bg-slate-900 text-slate-200 p-4 text-sm"><strong class="block text-white">Test ⇄ fix</strong>Your running app, recorded. You confirm what is real.</li>
+          <li class="rounded-xl bg-slate-900 text-slate-200 p-4 text-sm"><strong class="block text-white">Pull request</strong>With your comments, and a narrated video from <code>branchdiff showcase</code>.</li>
+        </ol>
+        <p class="mt-5 text-center text-sm text-slate-600">You can simply ask your AI tool for any of this. Other people's pull requests: <code class="text-indigo-600">branchdiff auto</code>. <a href="guideline.html#how-your-work-flows" class="font-medium text-indigo-600 hover:underline">Read the walkthrough</a></p>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="bg-white border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div class="text-center mb-8 sm:mb-12">
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900">Everything in the workflow</h2>
+          <p class="mt-2 sm:mt-3 text-sm sm:text-base text-slate-600">From a branch diff to a whole ticket board — review, QA, demo videos and AI-driven delivery, all on your machine.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7l-4 5 4 5m8-10l4 5-4 5M14 4l-4 16"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">File-level branch diff</h3>
+            <p class="mt-2 text-sm text-slate-600">Compare via blob hash to skip files with identical content, regardless of commit ancestry.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">AI-supported review & resolve</h3>
+            <p class="mt-2 text-sm text-slate-600">Pipe diff context to any model, import its review, and let it resolve threads with autonomy.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-2a4 4 0 10-4-4"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Auto multi-repo review</h3>
+            <p class="mt-2 text-sm text-slate-600">Point it at a folder of repos — it scans every one, reviews the open PRs, and posts findings unattended.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Scheduled, unattended runs</h3>
+            <p class="mt-2 text-sm text-slate-600">Wire it into cron or launchd once — reviews keep running on their own while you sleep.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Persistent sessions</h3>
+            <p class="mt-2 text-sm text-slate-600">Threads, comments, and tours survive across machines via repo fingerprint.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">GitHub & Bitbucket sync</h3>
+            <p class="mt-2 text-sm text-slate-600">Push review threads upstream as PR comments. Reply locally, sync remotely.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Usage stats & AI cost tracking</h3>
+            <p class="mt-2 text-sm text-slate-600">See review activity, token usage, and spend per repo — one dashboard, no external service.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Fast even on huge PRs</h3>
+            <p class="mt-2 text-sm text-slate-600">File-level virtualization, lazy diffs on viewport intersection, dynamic syntax highlighting.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Your code stays yours</h3>
+            <p class="mt-2 text-sm text-slate-600">Sessions live on your machine. branchdiff never receives your code, diffs or comments; a free account for AI features only counts runs.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Ticket board (yard)</h3>
+            <p class="mt-2 text-sm text-slate-600">Queue tickets and let your AI tool work each one through spec, plan, build, review and QA in its own worktree. Parallel workers, backup accounts, plan-size limits.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">QA mode</h3>
+            <p class="mt-2 text-sm text-slate-600">Run a change’s manual test cases against the running app, file findings with evidence, and hand confirmed ones to a fixing agent. Web, API and CLI platforms.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Demo &amp; feature videos</h3>
+            <p class="mt-2 text-sm text-slate-600"><code>branchdiff showcase</code> turns a ticket and its screenshots into a narrated MP4 with captions — natural free voices via <code>branchdiff voice</code>, fully local.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Use it from your phone</h3>
+            <p class="mt-2 text-sm text-slate-600"><code>branchdiff remote</code> shares diffs, review, QA, Stats and the board with your own devices. Touch-friendly on every page, with a Switch menu to jump between sessions.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Switch, Stats &amp; Guide in one place</h3>
+            <p class="mt-2 text-sm text-slate-600">Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> to jump between running boards, reviews and QA rounds, with a built-in guide, changelog and usage dashboard.</p>
+          </div>
+          <div class="rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900">Skills for your AI tool</h3>
+            <p class="mt-2 text-sm text-slate-600">Review, resolve, QA, showcase and yard skills install into Claude Code, opencode, Codex, Gemini and more — one command, always current.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature decks -->
+    <section class="bg-slate-50 border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <a 
+          data-link="decks" href="https://encryptioner.github.io/blogs/content/presentations/P-5-branchdiff-features/index.html" 
+          target="_blank" 
+          rel="noopener" 
+          class="group flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 rounded-xl ring-1 ring-slate-200 bg-white p-5 sm:p-6 hover:shadow-md hover:ring-indigo-200 transition"
+        >
+          <div class="w-11 h-11 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h12a2.25 2.25 0 002.25-2.25V3m-16.5 0h16.5m-16.5 0H2.25m19.5 0H21M12 16.5V21m-3 0h6"/></svg>
+          </div>
+          <div class="flex-1">
+            <h2 class="text-lg sm:text-xl font-semibold text-slate-900 group-hover:text-indigo-600 transition">Feature decks — see branchdiff in slides</h2>
+            <p class="mt-1 text-sm text-slate-600">Multiple walkthrough decks covering every feature, step by step — each framed as a real PR-workflow pain point. Prefer slides to text? Start here.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 shrink-0">
+            Open decks
+            <svg class="w-4 h-4 group-hover:translate-x-0.5 transition" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section id="install" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      <div class="text-center mb-8 sm:mb-12">
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900">Install</h2>
+        <p class="mt-2 sm:mt-3 text-sm sm:text-base text-slate-600">Pick your platform. Install commands always pull the latest published version.</p>
+        <p id="channel-status" class="mt-2 text-xs sm:text-sm text-slate-500">Checking live channel versions…</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <div data-install="npm" class="install-card"></div>
+        <div data-install="pip" class="install-card"></div>
+        <div data-install="brew" class="install-card"></div>
+        <div data-install="scoop" class="install-card"></div>
+        <!-- <div data-install="snap" class="install-card"></div> -->
+        <div data-install="apt" class="install-card"></div>
+        <div data-install="exe" class="install-card sm:col-span-2 lg:col-span-3"></div>
+      </div>
+    </section>
+
+    <!-- Update & Uninstall -->
+    <section id="uninstall" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      <div class="text-center mb-8 sm:mb-12">
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900">Update & Uninstall</h2>
+        <p class="mt-2 sm:mt-3 text-sm sm:text-base text-slate-600">Keep branchdiff up to date or remove it from your system.</p>
+      </div>
+      <!-- Section tabs -->
+      <div class="flex justify-center mb-6">
+        <div class="inline-flex rounded-lg ring-1 ring-slate-200 bg-slate-100 p-1">
+          <button class="section-tab-btn px-4 py-2 text-sm font-medium rounded-md transition text-indigo-600 bg-white shadow-sm" data-section-tab="update">Update</button>
+          <button class="section-tab-btn px-4 py-2 text-sm font-medium rounded-md transition text-slate-500 hover:text-slate-700" data-section-tab="uninstall">Uninstall</button>
+        </div>
+      </div>
+      <!-- Update tip -->
+      <div id="update-tip" class="mb-4 text-center">
+        <p class="text-xs sm:text-sm text-slate-500">
+          <span class="font-medium text-slate-700">Tip:</span>
+          Run <code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-xs font-mono">branchdiff update</code> to auto-detect and update automatically.
+          Use <code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-xs font-mono">--pm &lt;method&gt;</code> to force a specific package manager.
+        </p>
+      </div>
+      <!-- Uninstall tip -->
+      <div id="uninstall-tip" class="mb-4 text-center hidden">
+        <p class="text-xs sm:text-sm text-slate-500">
+          <span class="font-medium text-slate-700">Tip:</span>
+          Clean up without uninstalling — run <code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-xs font-mono">branchdiff prune</code> to delete all stored data,
+          or <code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-xs font-mono">branchdiff clear</code> to remove data for the current repo only.
+        </p>
+      </div>
+      <!-- Update grid (default visible) -->
+      <div id="update-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <div data-update="npm" class="update-card"></div>
+        <div data-update="pip" class="update-card"></div>
+        <div data-update="brew" class="update-card"></div>
+        <div data-update="scoop" class="update-card"></div>
+        <div data-update="apt" class="update-card"></div>
+        <div data-update="exe" class="update-card sm:col-span-2 lg:col-span-3"></div>
+      </div>
+      <!-- Uninstall grid (hidden by default) -->
+      <div id="uninstall-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <div data-uninstall="npm" class="uninstall-card"></div>
+        <div data-uninstall="pip" class="uninstall-card"></div>
+        <div data-uninstall="brew" class="uninstall-card"></div>
+        <div data-uninstall="scoop" class="uninstall-card"></div>
+        <div data-uninstall="apt" class="uninstall-card"></div>
+        <div data-uninstall="exe" class="uninstall-card sm:col-span-2 lg:col-span-3"></div>
+      </div>
+    </section>
+
+    <!-- Blog / Resources -->
+    <section class="bg-white border-t border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div class="text-center mb-8 sm:mb-12">
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900">Resources</h2>
+          <p class="mt-2 sm:mt-3 text-sm sm:text-base text-slate-600">Learn how to get the most out of branchdiff.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" id="blog-grid">
+          <a href="./guideline.html" class="group rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600 transition">Complete User Guide</h3>
+            <p class="mt-2 text-sm text-slate-600">Everything you need to know — installation on all platforms, diff modes, AI-assisted review workflows, keyboard shortcuts, config options, and step-by-step troubleshooting.</p>
+          </a>
+          <a href="./changelog.html" class="group rounded-xl ring-1 ring-slate-200 p-5 sm:p-6 hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <h3 class="font-semibold text-slate-900 group-hover:text-emerald-600 transition">Release Changelog</h3>
+            <p class="mt-2 text-sm text-slate-600">Track every version from the first release to today — new features, performance improvements, breaking changes, and bug fixes, all documented in one place.</p>
+          </a>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="./scripts/analytics.js"></script>
+  <script src="./scripts/shared.js"></script>
+  <script src="./scripts/main.js"></script>
+  <script src="./scripts/links.js"></script>
+  <script>
+    // Section scroll tracking (fires once per section per page load)
+    (function wireSectionObserver() {
+      if (!('IntersectionObserver' in window)) return;
+
+      var sectionMap = {
+        'install': 'install',
+        'uninstall': 'update_uninstall',
+        'features': 'features',
+        'blog-grid': 'resources',
+      };
+
+      var observer = new IntersectionObserver(function(entries, obs) {
+        entries.forEach(function(entry) {
+          if (!entry.isIntersecting) return;
+          var section = entry.target.dataset.analyticsSection;
+          if (section) {
+            trackEvent({ name: 'section_scrolled', params: { section: section } });
+          }
+          obs.unobserve(entry.target);
+        });
+      }, { threshold: 0.3 });
+
+      document.querySelectorAll('section[id]').forEach(function(el) {
+        var sectionName = sectionMap[el.id] || el.id;
+        el.dataset.analyticsSection = sectionName;
+        observer.observe(el);
+      });
+    })();
+
+    // Resource card click tracking
+    document.getElementById('blog-grid').addEventListener('click', function(e) {
+      var card = e.target.closest('a');
+      if (!card) return;
+      var title = card.querySelector('h3');
+      trackEvent({
+        name: 'resource_card_clicked',
+        params: {
+          title: title ? title.textContent.trim() : '',
+          destination: card.href,
+        },
+      });
+    });
+  </script>
+
+  <!-- Site-aware AI chat (private-chat). Shared bootstrap — see scripts/chat.js -->
+  <script src="./scripts/chat.js"></script>
+</html>

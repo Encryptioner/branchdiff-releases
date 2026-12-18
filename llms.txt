@@ -1,0 +1,40 @@
+# branchdiff
+
+> branchdiff is a development workflow on your own machine, from a task to a merged pull request: a ticket board your AI tool works through, review on the exact lines, recorded tests of the running app, and a demo video. It never receives your code; the AI tool and its token bill are yours.
+
+Install: `npm install -g @encryptioner/branchdiff`, then run `branchdiff` in a git repository. Also on pip, Homebrew, Scoop and APT. Runs on macOS, Linux and Windows.
+
+## What it does
+
+- `branchdiff` — open the current change or two branches as a diff in the browser, with line comments.
+- `branchdiff code review` / `branchdiff code resolve` — your AI tool reviews the change, then fixes the comments.
+- `branchdiff auto` — review every open GitHub or Bitbucket pull request, once or on a schedule.
+- `branchdiff qa` — run test cases against the running app, record them, file findings, fix confirmed ones.
+- `branchdiff yard` — a ticket board; your AI tool works each ticket through spec, plan, build, review and QA in its own worktree.
+- `branchdiff showcase` — turn a ticket and its screenshots into a narrated video.
+- `branchdiff remote` — use the pages from your own phone.
+- `branchdiff skill add` — teach Claude Code, Codex, Gemini CLI or opencode the commands, so you can just ask.
+
+## Guide by topic (read only what the question needs)
+
+- [Install and first run, and how the work flows](https://encryptioner.github.io/branchdiff-releases/llms/start-here.md)
+- [Diffs, comparing branches, navigation, themes](https://encryptioner.github.io/branchdiff-releases/llms/view-explore.md)
+- [Comments, AI review and fixes](https://encryptioner.github.io/branchdiff-releases/llms/review.md)
+- [QA: test cases, recordings, findings, videos](https://encryptioner.github.io/branchdiff-releases/llms/qa-mode.md)
+- [Ticket board](https://encryptioner.github.io/branchdiff-releases/llms/yard.md)
+- [Pull request review on a schedule](https://encryptioner.github.io/branchdiff-releases/llms/automate.md)
+- [GitHub, Bitbucket, editors and AI tools](https://encryptioner.github.io/branchdiff-releases/llms/integrate.md)
+- [Settings, data, commands, troubleshooting](https://encryptioner.github.io/branchdiff-releases/llms/operate-reference.md)
+
+## Docs
+
+- [User guide, short form](https://encryptioner.github.io/branchdiff-releases/llms-full.txt): how to use every feature
+- [User guide](https://encryptioner.github.io/branchdiff-releases/guideline.html): the same with technical detail
+- [Workflow guides](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guides-start-here/): ten short guides, one per workflow (task board, review, AI review and fix, QA, showcase, auto, account and plans, stats, phone, browse), each with screenshots
+- [Videos](https://encryptioner.github.io/branchdiff-releases/videos.html): a short overview and a guide in parts, each with its words written out
+- [Changelog](https://encryptioner.github.io/branchdiff-releases/changelog.html)
+- [Pricing](https://encryptioner.github.io/branchdiff-releases/pricing.html): free to start; current prices are only on this page
+- [Skills for AI tools](https://encryptioner.github.io/branchdiff-releases/docs/skills.md)
+- [Start here: from a task to a merged pull request](https://encryptioner.github.io/blogs/blog/review-ai-written-code-and-ship-it-from-a-task-to-a-merged-pull-request-with-branchdiff/): one change followed through the whole path
+- [The same as slides](https://encryptioner.github.io/blogs/presentation/task-to-merged-pull-request/)
+- [Feature slide decks](https://encryptioner.github.io/blogs/presentation/branchdiff-features/): every feature, one deck per topic

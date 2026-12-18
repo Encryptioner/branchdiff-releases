@@ -1,0 +1,23 @@
+name: Suggest an idea
+description: "Share an idea or improvement for branchdiff."
+title: "Idea: "
+labels: ["suggestion", "idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Never paste secrets, private code, customer data or personal details.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: "What you were doing and what got in the way."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: "How you would like it to work."
+    validations:
+      required: true

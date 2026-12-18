@@ -1,0 +1,19 @@
+Package: branchdiff
+Priority: optional
+Section: devel
+Installed-Size: 120048
+Maintainer: Mir Mursalin Ankur <mir.ankur.ruet13@gmail.com>
+Architecture: amd64
+Version: 3.1.0
+Filename: pool/main/b/branchdiff/branchdiff_3.1.0_amd64.deb
+Size: 40596044
+MD5sum: 32ed1cddadb46e1c820b38d38afc9cbe
+SHA1: 91fa75fcf531818990a1f639e75da7fd4be64fc2
+SHA256: 186322e2bd771047bee24714572c8cad7647aca62fae35dd4fedb4b8eb1a5c19
+SHA512: fad08d3f9b22187bf8d39e24e4bdd9a780e01a2f14a428c1e8b1b968a2a033b31a5516db461cffe708c3a263f60e79840439d21375ca1f7747512fc30fa56e54
+Description: Visual git & file diff in your browser, with AI-supported code review,
+ AI QA runs, GitHub & Bitbucket sync, and persistent sessions. Your code
+ stays on your machine; AI features use a free account that only counts runs.
+Homepage: https://encryptioner.github.io/branchdiff-releases
+License: Proprietary
+

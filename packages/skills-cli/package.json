@@ -1,0 +1,38 @@
+{
+  "name": "@encryptioner/branchdiff-skills",
+  "version": "1.0.0",
+  "description": "Install branchdiff agent skills (branchdiff-review, branchdiff-resolve, branchdiff-context, branchdiff-qa) into Claude Code, opencode, or another SKILL.md-compatible agent.",
+  "type": "module",
+  "bin": {
+    "branchdiff-skills": "bin/skills.js"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "branchdiff",
+    "claude-code",
+    "skills",
+    "code-review",
+    "diff"
+  ],
+  "author": {
+    "name": "Mir Mursalin Ankur",
+    "email": "16083359+Encryptioner@users.noreply.github.com",
+    "url": "https://encryptioner.github.io/"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "homepage": "https://encryptioner.github.io/branchdiff-releases/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Encryptioner/branchdiff-releases.git",
+    "directory": "packages/skills-cli"
+  },
+  "bugs": {
+    "url": "https://github.com/Encryptioner/branchdiff-releases/issues"
+  }
+}

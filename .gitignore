@@ -1,0 +1,26 @@
+.DS_Store
+
+# playwright
+.playwright-mcp/*
+
+
+# Claude IDE
+.claude/settings.local.json
+.claude/settings.json
+.claude/instructions/*
+
+# Cursor IDE
+.cursor/*
+.cursorignore
+!.cursor/*.example*
+
+# VS Code IDE
+.vscode/*
+!.vscode/*.example.json
+
+# Local tooling: the site ships only what it serves
+scripts/build*
+assets/videos/
+.code-review-graph/
+node_modules/
+*.log

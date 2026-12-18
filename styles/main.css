@@ -1,0 +1,555 @@
+/* Custom overrides on top of Tailwind CDN. Keep minimal — most styling
+   is utility classes inline in HTML. */
+
+html { scroll-padding-top: 4rem; }
+
+/* overflow-x MUST stay on body only — adding it to <html> creates a new scroll
+   container and silently breaks position:sticky on every element in the page */
+body { overflow-x: hidden; }
+
+/* ── Install / Update / Uninstall cards: prevent code blocks pushing out ── */
+.install-card,
+.update-card,
+.uninstall-card {
+  min-width: 0;
+}
+.install-card pre,
+.update-card pre,
+.uninstall-card pre {
+  min-width: 0;
+  max-width: 100%;
+}
+.install-card pre code,
+.update-card pre code,
+.uninstall-card pre code {
+  word-break: break-all;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* Markdown rendering (guideline.html / changelog.html) */
+.prose-content {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+.prose-content h1 { font-size: 2rem; font-weight: 700; margin: 1.5rem 0 1rem; line-height: 1.2; }
+.prose-content h2 { font-size: 1.5rem; font-weight: 600; margin: 2rem 0 .75rem; padding-top: .5rem; border-top: 1px solid #e2e8f0; }
+.prose-content h3 { font-size: 1.2rem; font-weight: 600; margin: 1.25rem 0 .5rem; }
+.prose-content p, .prose-content li { line-height: 1.65; color: #334155; }
+.prose-content ul, .prose-content ol { padding-left: 1.5rem; margin: .75rem 0; }
+.prose-content ul li { list-style: disc; }
+.prose-content ol li { list-style: decimal; }
+.prose-content code { background: #f1f5f9; padding: .1rem .35rem; border-radius: .25rem; font-size: .9em; color: #0f172a; }
+.prose-content pre,
+.prose-content pre[class*="language-"] {
+  background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: .5rem;
+  overflow-x: auto; max-width: 100%; min-width: 0;
+  font-size: .85rem; line-height: 1.5; margin: 1rem 0;
+}
+.prose-content pre code,
+.prose-content pre[class*="language-"] code { background: transparent; color: inherit; padding: 0; display: block; }
+.prose-content a { color: #4338ca; text-decoration: underline; text-decoration-color: #c7d2fe; overflow-wrap: break-word; }
+.prose-content a:hover { text-decoration-color: #4338ca; }
+.prose-content p, .prose-content li { overflow-wrap: break-word; }
+.prose-content table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .9rem; display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.prose-content thead, .prose-content tbody, .prose-content tfoot { display: table; width: 100%; table-layout: fixed; }
+.prose-content tr { display: table-row; }
+.prose-content th, .prose-content td { border: 1px solid #e2e8f0; padding: .5rem .75rem; text-align: left; }
+.prose-content th { background: #f8fafc; font-weight: 600; }
+.prose-content blockquote { border-left: 4px solid #cbd5e1; padding-left: 1rem; margin: 1rem 0; color: #64748b; font-style: italic; }
+
+/* Collapsible "Technical breakdown" callouts (<details> in the synced guide).
+   Native <details> is collapsed-by-default and toggleable; this only styles the
+   disclosure so it reads as an intentional callout, not raw browser chrome. */
+.prose-content details {
+  margin: 1.25rem 0;
+  border: 1px solid #e2e8f0;
+  border-radius: .5rem;
+  background: #f8fafc;
+  padding: 0 .9rem .75rem;          /* body horizontal inset; summary cancels it */
+}
+.prose-content details > summary {
+  list-style: none;                 /* kill native disclosure triangle (FF) */
+  cursor: pointer;
+  margin: 0 -.9rem;                 /* stretch the summary bar to the card edges */
+  padding: .6rem .9rem;
+  font-size: .85rem;
+  font-weight: 600;
+  color: #4338ca;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  user-select: none;
+  border-bottom: 1px solid transparent;
+  border-radius: .5rem .5rem 0 0;   /* match card top corners when collapsed */
+  transition: background .12s, border-color .12s;
+}
+.prose-content details > summary::-webkit-details-marker { display: none; } /* Safari/Chrome triangle */
+.prose-content details > summary:hover { background: #f1f5f9; }
+.prose-content details > summary::before {
+  content: '';
+  flex-shrink: 0;
+  width: .5rem; height: .5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);        /* points right (▶) when collapsed */
+  transition: transform .15s ease;
+  margin-top: -.15rem;              /* optical baseline align */
+}
+.prose-content details[open] > summary { border-bottom-color: #e2e8f0; background: #fff; }
+.prose-content details[open] > summary::before { transform: rotate(45deg); } /* points down (▼) when open */
+.prose-content details[open] > summary + * { margin-top: .75rem; }
+
+/* Copy-link buttons on doc headings (guide / changelog). Hidden until the
+   heading is hovered on hover-capable devices; always faintly visible on
+   touch so it's discoverable. */
+.prose-content h2, .prose-content h3, .prose-content h4, .prose-content h5 { position: relative; }
+.copy-link-btn {
+  display: inline-flex; align-items: center;
+  position: relative;
+  margin-left: .4rem; padding: .15rem;
+  border: 0; background: transparent;
+  color: #94a3b8; border-radius: .3rem;
+  cursor: pointer; vertical-align: middle;
+  opacity: 0;
+  transition: color .15s, opacity .15s, background .15s;
+}
+.copy-link-btn .copy-link-icon { width: 1rem; height: 1rem; display: block; }
+.copy-link-btn:hover { color: #4338ca; background: #eef2ff; }
+.copy-link-btn:focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; opacity: 1; }
+.copy-link-btn.copy-link-done { color: #16a34a; }
+
+/* Tooltip — also shown briefly on success ("Copied!") on every device */
+.copy-link-tip {
+  display: none; position: absolute; top: calc(100% + .35rem); left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #0f172a; color: #fff;
+  font-size: .7rem; font-weight: 500;
+  padding: .2rem .45rem; border-radius: .3rem;
+  pointer-events: none; z-index: 20;
+}
+.copy-link-btn:hover .copy-link-tip,
+.copy-link-btn:focus-visible .copy-link-tip,
+.copy-link-btn.copy-link-done .copy-link-tip { display: block; }
+
+/* Touch / no-hover: keep the button discoverable */
+@media (hover: none) {
+  .copy-link-btn { opacity: .5; }
+}
+/* Hover-capable: reveal on heading hover */
+@media (hover: hover) {
+  .prose-content h2:hover .copy-link-btn,
+  .prose-content h3:hover .copy-link-btn,
+  .prose-content h4:hover .copy-link-btn,
+  .prose-content h5:hover .copy-link-btn { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .prose-content h1 { font-size: 1.5rem; }
+  .prose-content h2 { font-size: 1.25rem; }
+  .prose-content pre { font-size: .75rem; padding: .75rem; }
+  /* Mobile has no room for horizontal code scroll — wrap instead of letting
+     it push the page width (see 32af10d); desktop/tablet keep it scrollable. */
+  .prose-content pre,
+  .prose-content pre[class*="language-"] {
+    white-space: pre-wrap; word-break: break-all; word-wrap: break-word;
+  }
+  .prose-content pre code,
+  .prose-content pre[class*="language-"] code {
+    white-space: pre-wrap; word-break: break-all; word-wrap: break-word;
+  }
+}
+
+/* Doc layout: stacked on mobile, side-by-side on desktop */
+.doc-layout {
+  display: flex;
+  flex-direction: column;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+.doc-layout .prose-content {
+  max-width: none;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── TOC — one tree, two presentations ──
+   Mobile (<1024px): sticky trigger bar opens a slide-in drawer (translated panel).
+   Desktop (≥1024px): same panel becomes a sticky left sidebar.
+   The <dialog> element is avoided for Safari <15.4 compat on a public site. */
+#toc-sidebar {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 20;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+#toc-sidebar[hidden] { display: none; }
+
+/* Trigger bar (mobile only) */
+.toc-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+  text-align: left;
+}
+.toc-trigger:hover { background: #f8fafc; }
+.toc-trigger-label { display: flex; align-items: center; gap: 0.4rem; }
+.toc-trigger-label::before {
+  content: '';
+  display: inline-block;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: #4338ca;
+  flex-shrink: 0;
+}
+.toc-chevron {
+  width: 1rem;
+  height: 1rem;
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+#toc-sidebar.toc-open .toc-trigger .toc-chevron { transform: rotate(180deg); }
+
+/* Backdrop + drawer (mobile only) */
+.toc-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 40;
+}
+#toc-sidebar.toc-open .toc-backdrop { opacity: 1; pointer-events: auto; }
+
+.toc-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 18rem;
+  max-width: 85vw;
+  background: #fff;
+  border-right: 1px solid #e2e8f0;
+  box-shadow: 0 10px 30px rgba(0,0,0,.15);
+  transform: translateX(-100%);
+  transition: transform 0.2s ease-out;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 50;
+}
+#toc-sidebar.toc-open .toc-panel { transform: translateX(0); }
+
+/* Drawer header (mobile only) */
+.toc-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+.toc-panel-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+.toc-panel-close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  display: flex;
+  line-height: 1;
+}
+.toc-panel-close:hover { color: #475569; background: #f1f5f9; }
+
+/* Desktop-only title (hidden on mobile) */
+.toc-desktop-title { display: none; }
+
+/* Search */
+.toc-search {
+  position: relative;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+.toc-search-input {
+  width: 100%;
+  padding: 0.35rem 1.6rem 0.35rem 0.6rem;
+  font-size: 0.8rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.375rem;
+  background: #f8fafc;
+  color: #1e293b;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.toc-search-input::placeholder { color: #94a3b8; }
+.toc-search-input:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 2px rgba(129,140,248,0.2);
+  background: #fff;
+}
+.toc-search-clear {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0.15rem;
+  line-height: 1;
+  border-radius: 0.25rem;
+}
+.toc-search-clear:hover { color: #64748b; background: #f1f5f9; }
+
+/* Tree */
+.toc-tree {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.5rem 1.5rem;
+  margin: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.toc-no-results {
+  padding: 0.5rem 1rem;
+  margin: 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.toc-node { margin: 0; }
+.toc-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.2rem 0.4rem;
+  border: none;
+  background: none;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  text-align: left;
+  color: #64748b;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  transition: color 0.1s, background 0.1s;
+}
+.toc-row:hover { color: #1e293b; background: #f1f5f9; }
+.toc-text {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Collapse chevron (toggle button) + spacer for leaf nodes */
+.toc-chevron-btn {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0.1rem;
+  cursor: pointer;
+  color: #94a3b8;
+  display: flex;
+  line-height: 1;
+}
+.toc-chevron-btn .toc-chevron {
+  width: 0.85rem;
+  height: 0.85rem;
+  transition: transform 0.15s ease;
+}
+.toc-chevron-btn.toc-chevron-open .toc-chevron { transform: rotate(90deg); }
+.toc-chevron-spacer { flex-shrink: 0; width: 1rem; }
+
+/* Level indent + shrinking font. Absolute padding-left on each node's row
+   produces the visual ladder — nested .toc-node wraps add no padding of their own. */
+.toc-l3 .toc-row { padding-left: 1rem; font-size: 0.77rem; }
+.toc-l4 .toc-row { padding-left: 1.75rem; font-size: 0.74rem; }
+.toc-l5 .toc-row { padding-left: 2.5rem; font-size: 0.72rem; }
+
+/* Part headings → divider style */
+.toc-part { margin-top: 0.6rem; }
+.toc-part:first-child { margin-top: 0; }
+.toc-part .toc-row {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+.toc-part .toc-row:hover { color: #475569; }
+
+.toc-active { color: #4338ca !important; background: #eef2ff !important; font-weight: 500; }
+
+/* ── TOC — desktop: sticky left sidebar ── */
+@media (min-width: 1024px) {
+  html { scroll-padding-top: 4rem; }
+
+  .doc-layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  /* Cap the reading column so wide screens get breathing room on both sides
+     instead of text stretching edge-to-edge of the slot beside the TOC. */
+  .doc-layout .prose-content { max-width: 52rem; margin: 0 auto; }
+
+  #toc-sidebar {
+    width: 15rem;
+    flex-shrink: 0;
+    position: sticky;
+    top: 3.5rem;
+    max-height: calc(100vh - 3.5rem);
+    overflow: visible;
+    border-bottom: none;
+    border-right: 1px solid #e2e8f0;
+    box-shadow: none;
+    background: transparent;
+    padding: 2rem 0.75rem 2rem 1rem;
+  }
+
+  /* Sidebar presentation: hide mobile chrome, panel becomes a static column */
+  .toc-trigger { display: none; }
+  .toc-backdrop { display: none; }
+  .toc-panel {
+    position: static;
+    transform: none;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: calc(100vh - 3.5rem);
+    box-shadow: none;
+    border: none;
+    background: transparent;
+  }
+  #toc-sidebar.toc-open .toc-panel { transform: none; }
+  .toc-panel-head { display: none; }
+
+  .toc-desktop-title {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    margin-bottom: 0.6rem;
+    padding-left: 0.4rem;
+  }
+
+  .toc-search { padding: 0 0 0.5rem 0; border-bottom: none; }
+  .toc-search-clear { right: 0.35rem; }
+  .toc-tree { padding: 0.25rem 0 1rem; }
+}
+
+/* Mobile doc pages: anchor jumps clear sticky header (56px) + trigger bar (~42px) */
+@media (max-width: 1023px) {
+  html:has(.doc-layout) { scroll-padding-top: 6.5rem; }
+}
+
+/* ── Parts quick-jump strip (guideline) ──
+   Horizontal tab row pinned under the site header; one tab per "Part N"
+   heading. Only visible when <html> has .has-parts-nav (≥2 parts — set by
+   buildTOC). The strip is sticky, so when present we push the TOC sidebar
+   and the scroll-anchor offset down past it (two sticky siblings at the
+   same top would overlap; sticky elements don't push each other). */
+.parts-nav {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 20;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+}
+.parts-nav[hidden] { display: none; }
+.parts-nav-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+.parts-nav-inner::-webkit-scrollbar { display: none; }
+.parts-nav-tab {
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.3rem 0.7rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background .12s, color .12s;
+}
+.parts-nav-tab:hover { background: #e2e8f0; color: #1e293b; }
+.parts-nav-tab:focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; }
+.parts-nav-tab-active,
+.parts-nav-tab-active:hover { background: #4338ca; color: #fff; }
+
+/* Strip present → lower the sticky TOC sidebar + scroll-anchor offset past it. */
+html.has-parts-nav { scroll-padding-top: 6.5rem; }
+.has-parts-nav #toc-sidebar { top: 6rem; }
+@media (min-width: 1024px) {
+  .has-parts-nav #toc-sidebar,
+  .has-parts-nav .toc-panel { max-height: calc(100vh - 6rem); }
+}
+@media (max-width: 1023px) {
+  /* header(56) + parts strip(~40) + toc trigger bar(~42) */
+  html.has-parts-nav { scroll-padding-top: 8.75rem; }
+}
+
+/* Video stills and players (scripts/links.js) */
+.video-frame { position: relative; width: 100%; margin: 0 auto; aspect-ratio: 16 / 9; max-width: calc((100vh - 5rem) * 16 / 9); max-width: calc((100svh - 5rem) * 16 / 9); background: #0f172a; border-radius: .5rem; overflow: hidden; }
+.video-frame.video-mobile { aspect-ratio: 9 / 16; max-width: min(22rem, 100%, (100vh - 5rem) * 9 / 16); max-width: min(22rem, 100%, (100svh - 5rem) * 9 / 16); }
+.video-frame > button, .video-frame > button > img, .video-frame > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; }
+.video-frame > button > img { object-fit: cover; }
+.video-frame > button > span { position: absolute; top: 50%; left: 50%; width: 4rem; height: 2.75rem; transform: translate(-50%, -50%); border-radius: .75rem; background: rgba(15, 23, 42, .8); box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
+.video-frame > button > span::after { content: ''; position: absolute; top: 50%; left: 54%; transform: translate(-50%, -50%); border-style: solid; border-width: .6rem 0 .6rem 1rem; border-color: transparent transparent transparent #fff; }
+.video-frame > button:hover > span, .video-frame > button:focus-visible > span { background: #dc2626; }
+.video-frame > iframe { opacity: 0; pointer-events: none; transition: opacity .25s; }
+.video-frame > iframe.is-ready { opacity: 1; pointer-events: auto; }
+.video-frame > button.is-loading > span { background: rgba(15, 23, 42, .8); }
+.video-frame > button.is-loading > span::after { top: calc(50% - .7rem); left: calc(50% - .7rem); width: 1.4rem; height: 1.4rem; transform: none; border: 3px solid rgba(255, 255, 255, .35); border-top-color: #fff; border-radius: 50%; animation: video-spin .8s linear infinite; }
+@keyframes video-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .video-frame > iframe { transition: none; } .video-frame > button.is-loading > span::after { animation-duration: 2s; } }
+.video-links { display: flex; justify-content: center; gap: 1rem; margin-top: .5rem; font-size: .8125rem; }
+.video-links > * { color: #4338ca; text-decoration: underline; }
+.video-soon { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: .5rem; background: #f1f5f9; color: #64748b; font-size: .875rem; }

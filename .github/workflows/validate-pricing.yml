@@ -1,0 +1,21 @@
+name: Validate pricing
+
+# pricing.json is read live by every branchdiff version and by pricing.html; a broken push breaks prices everywhere.
+on:
+  push:
+    paths: ['pricing.json', 'scripts/validate-pricing.mjs', '.github/workflows/validate-pricing.yml']
+  pull_request:
+    paths: ['pricing.json', 'scripts/validate-pricing.mjs', '.github/workflows/validate-pricing.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/validate-pricing.mjs --self-test
+      - run: node scripts/validate-pricing.mjs pricing.json

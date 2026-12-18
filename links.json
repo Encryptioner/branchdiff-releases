@@ -1,0 +1,77 @@
+{
+  "links": {
+    "decks": "https://encryptioner.github.io/blogs/content/presentations/P-5-branchdiff-features/index.html",
+    "playlist": "https://www.youtube.com/playlist?list=PLawlc2fyoEvc",
+    "playlist-guide": "https://www.youtube.com/playlist?list=PLc3Mv4FrqQws",
+    "github": "https://github.com/Encryptioner/branchdiff-releases",
+    "sponsor": "https://www.supportkori.com/mirmursalinankur",
+    "npm": "https://www.npmjs.com/package/@encryptioner/branchdiff",
+    "pypi": "https://pypi.org/project/branchdiff/",
+    "youtube": "https://www.youtube.com/@branchdiff"
+  },
+  "articles": [
+    {
+      "title": "Review AI-Written Code and Ship It: From a Task to a Merged Pull Request",
+      "url": "https://encryptioner.github.io/blogs/blog/review-ai-written-code-and-ship-it-from-a-task-to-a-merged-pull-request-with-branchdiff/",
+      "about": "Start here. One change followed through the whole path: ticket board, line-level review, recorded tests and a demo video."
+    },
+    {
+      "title": "Ten Short Workflow Guides",
+      "url": "https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guides-start-here/",
+      "about": "One page per job: task board, review, AI review and fix, QA, showcase, auto review, plans, stats, phone, browse."
+    },
+    {
+      "title": "Hand a Ticket to an AI Board and Come Back to a Pull Request",
+      "url": "https://encryptioner.github.io/blogs/blog/hand-a-ticket-to-an-ai-board-and-come-back-to-a-pull-request/",
+      "about": "Add a ticket, let your AI tool work it in its own git checkout, and return when it needs you or the pull request is open."
+    },
+    {
+      "title": "Test a Pull Request in a Real Browser and Get the Run on Video",
+      "url": "https://encryptioner.github.io/blogs/blog/test-a-pull-request-in-a-real-browser-and-get-the-run-on-video/",
+      "about": "Your AI tool clicks through the running app, records every case, and leaves you the final say on what counts as a bug."
+    }
+  ],
+  "videos": {
+    "overview": {
+      "desktop": "https://www.youtube.com/watch?v=8GENSWWrx1Y",
+      "mobile": "https://www.youtube.com/watch?v=bcwr95pnbiI"
+    },
+    "guide-full": {
+      "desktop": "https://www.youtube.com/watch?v=C29CoWcRV_Y",
+      "mobile": "https://www.youtube.com/watch?v=seKQ0x-sHMk"
+    },
+    "guide-01-start": {
+      "desktop": "https://www.youtube.com/watch?v=P5W9qzcLiQY",
+      "mobile": ""
+    },
+    "guide-02-view": {
+      "desktop": "https://www.youtube.com/watch?v=gUBYBF0OXvY",
+      "mobile": ""
+    },
+    "guide-03-review": {
+      "desktop": "https://www.youtube.com/watch?v=WBAtOwA5Kec",
+      "mobile": ""
+    },
+    "guide-04-qa": {
+      "desktop": "https://www.youtube.com/watch?v=Yv7PW5ukoP8",
+      "mobile": ""
+    },
+    "guide-05-yard": {
+      "desktop": "https://www.youtube.com/watch?v=pnrKOWU1v3k",
+      "mobile": ""
+    },
+    "guide-06-showcase": {
+      "desktop": "https://www.youtube.com/watch?v=ohDIh9qjgaA",
+      "mobile": ""
+    },
+    "guide-07-auto": {
+      "desktop": "https://www.youtube.com/watch?v=7wsPZZ1kuik",
+      "mobile": ""
+    },
+    "guide-08-everywhere": {
+      "desktop": "https://www.youtube.com/watch?v=IIbNg4v8df4",
+      "mobile": ""
+    },
+    "more": []
+  }
+}

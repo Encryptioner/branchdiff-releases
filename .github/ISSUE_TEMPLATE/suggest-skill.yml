@@ -1,0 +1,31 @@
+name: Suggest a skill
+description: "Propose a skill for the yard stages or the review, resolve and QA agents."
+title: "Skill: "
+labels: ["suggestion", "skill"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Never paste secrets, private code, customer data or personal details.
+  - type: input
+    id: name
+    attributes:
+      label: Skill name
+      description: "A short name, for example release-notes."
+      placeholder: release-notes
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What should it do?
+      description: "The job the skill does and when an AI worker should use it."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps or rules it should follow
+      description: "Optional. The checks, order of work or output you expect."
+    validations:
+      required: false

@@ -1,0 +1,31 @@
+name: Suggest a role
+description: "Propose a board role (a kind of work) and the skills its stages need."
+title: "Role: "
+labels: ["suggestion", "role"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Never paste secrets, private code, customer data or personal details.
+  - type: input
+    id: name
+    attributes:
+      label: Role name
+      description: "The kind of work the board does, for example support or sales."
+      placeholder: support
+    validations:
+      required: true
+  - type: textarea
+    id: stages
+    attributes:
+      label: Stages
+      description: "The columns a card moves through, in order, and what each one hands over."
+    validations:
+      required: true
+  - type: textarea
+    id: skills
+    attributes:
+      label: Skills it needs
+      description: "Optional. One line per skill: its name and what it does."
+    validations:
+      required: false
