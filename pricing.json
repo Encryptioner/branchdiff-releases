@@ -9,7 +9,7 @@
   },
   "free": {
     "title": "Start free",
-    "text": "10 runs with no account. Then free forever with an account: 5 reviews, 3 resolves and 2 QA runs a day (100 a month). Showcase videos: 1 a day, 10 a month at 720p with a closing card. Yard ticket board: 1 worker, 1 board, 1 project, 2 repositories and 10 open tickets. Yard stages follow short basic built-in steps; your own skills work on every plan."
+    "text": "10 runs with no account. Then free forever with an account: 5 reviews, 3 resolves and 2 QA runs a day (100 a month). Showcase videos: 1 a day, 10 a month at 720p with a closing card. Yard ticket board: 1 worker, 3 boards, 1 project, 2 repositories and 10 open tickets. AI teams: 1 team with a lead and 2 members. Yard stages follow short basic built-in steps; your own skills work on every plan."
   },
   "tabs": [
     {
@@ -70,7 +70,8 @@
       "features": [
         "30 runs a day, 600 a month",
         "Showcase videos: 10 a day, 150 a month, 1080p, no end card, your own brand, portrait",
-        "Yard ticket board: 1 worker at a time, 2 boards, 3 projects and 5 repositories per board, 30 open tickets per board",
+        "Yard ticket board: 1 worker at a time, 12 boards, 3 projects and 5 repositories per board, 30 open tickets per board",
+        "AI teams: 2 teams, each a lead and up to 5 members",
         "Yard stages follow thoughtful built-in steps: a critic reviews each spec and plan before work starts, and product, design, research and writing boards get expert-level steps",
         "Up to 3 computers",
         "Covers 3.x while it runs"
@@ -96,7 +97,8 @@
       },
       "features": [
         "150 runs a day, 3,000 a month",
-        "Yard ticket board: 4 workers at once; 5 boards, 10 projects and 20 repositories per board, 100 open tickets per board",
+        "Yard ticket board: 4 workers at once; 40 boards, 10 projects and 20 repositories per board, 100 open tickets per board",
+        "AI teams: 3 teams, each a lead and up to 10 members, which may start plans by themselves",
         "Yard stages follow thoughtful built-in steps: a critic reviews each spec and plan before work starts, and product, design, research and writing boards get expert-level steps",
         "Showcase videos: 30 a day, 500 a month, 1080p, no end card, your own brand, portrait",
         "Up to 5 computers",
@@ -118,7 +120,7 @@
       },
       "features": [
         "Pro limits, forever on 3.x",
-        "Showcase videos and yard size like Pro (1 worker at a time)",
+        "Showcase videos and yard and AI team size like Pro (1 worker at a time)",
         "Covers 3.x and at least 24 months: if 4.0 comes sooner, you get 4.x too",
         "Up to 3 computers"
       ],
@@ -131,7 +133,7 @@
       "quarter",
       "year"
     ],
-    "includes": "Each seat is Pro for one person: the same runs, yard ticket board and showcase videos, up to 3 computers each.",
+    "includes": "Each seat is Pro for one person: the same runs, yard ticket board, AI teams and showcase videos, up to 3 computers each.",
     "tiers": [
       {
         "seats": "3–9",
@@ -261,10 +263,10 @@
       {
         "label": "Yard: boards",
         "values": [
-          "1",
-          "2",
-          "5",
-          "2 per seat"
+          "3",
+          "12",
+          "40",
+          "12 per seat"
         ]
       },
       {
@@ -297,10 +299,28 @@
       {
         "label": "Yard: kinds of board",
         "values": [
-          "Developer, writer, product manager, researcher, designer and your own",
-          "Developer, writer, product manager, researcher, designer and your own",
-          "Developer, writer, product manager, researcher, designer and your own",
-          "Developer, writer, product manager, researcher, designer and your own, per seat"
+          "Developer, tester, writer, product manager, researcher, designer, SEO, marketing, sales, data, model trainer, team lead and your own",
+          "Developer, tester, writer, product manager, researcher, designer, SEO, marketing, sales, data, model trainer, team lead and your own",
+          "Developer, tester, writer, product manager, researcher, designer, SEO, marketing, sales, data, model trainer, team lead and your own",
+          "Developer, tester, writer, product manager, researcher, designer, SEO, marketing, sales, data, model trainer, team lead and your own, per seat"
+        ]
+      },
+      {
+        "label": "AI teams",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "2 per seat"
+        ]
+      },
+      {
+        "label": "AI team: members beside the lead",
+        "values": [
+          "2",
+          "5",
+          "10",
+          "5 per seat"
         ]
       },
       {

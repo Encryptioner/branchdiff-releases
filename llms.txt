@@ -11,6 +11,7 @@ Install: `npm install -g @encryptioner/branchdiff`, then run `branchdiff` in a g
 - `branchdiff auto` — review every open GitHub or Bitbucket pull request, once or on a schedule.
 - `branchdiff qa` — run test cases against the running app, record them, file findings, fix confirmed ones.
 - `branchdiff yard` — a ticket board; your AI tool works each ticket through spec, plan, build, review and QA in its own worktree.
+- `branchdiff team` — an AI team: a lead plans one instruction, members (developer, tester, writer, researcher and more) do their part on boards of their own, a person approves the plan, and one report comes back. Nothing leaves the computer without the person's yes.
 - `branchdiff showcase` — turn a ticket and its screenshots into a narrated video.
 - `branchdiff remote` — use the pages from your own phone.
 - `branchdiff skill add` — teach Claude Code, Codex, Gemini CLI or opencode the commands, so you can just ask.

@@ -1,6 +1,6 @@
 # Agent skills
 
-This repo ships six agent skills (`branchdiff-review`, `branchdiff-resolve`, `branchdiff-qa`, `branchdiff-showcase`, `branchdiff-yard`, `branchdiff-context`). `SKILL.md` is an open format that Claude Code, opencode, Codex CLI, Gemini CLI, Cursor and others read, so while the plugin is Claude-only, the `curl` installer works for any of them.
+This repo ships seven agent skills (`branchdiff-review`, `branchdiff-resolve`, `branchdiff-qa`, `branchdiff-showcase`, `branchdiff-yard`, `branchdiff-team`, `branchdiff-context`). `SKILL.md` is an open format that Claude Code, opencode, Codex CLI, Gemini CLI, Cursor and others read, so while the plugin is Claude-only, the `curl` installer works for any of them.
 
 ## Where things live
 
@@ -15,6 +15,7 @@ plugins/branchdiff-skills/
     branchdiff-qa/SKILL.md             # Skill 3 (rendered)
     branchdiff-showcase/SKILL.md       # rendered
     branchdiff-yard/SKILL.md           # rendered
+    branchdiff-team/SKILL.md           # rendered
     branchdiff-context/SKILL.md        # Skill 4 (rendered)
 install-skill.sh                       # curl|sh installer at repo root — the live no-Node path
 packages/skills-cli/                   # @encryptioner/branchdiff-skills — NOT published to npm
