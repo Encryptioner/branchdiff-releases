@@ -29,6 +29,21 @@
       ],
       "homepage": "https://encryptioner.github.io/branchdiff-releases/",
       "license": "SEE LICENSE IN LICENSE.md"
+    },
+    {
+      "name": "branchdiff-connector",
+      "source": "./plugins/branchdiff-connector",
+      "description": "Ask your AI tool what needs you: code reviews, test results, ticket boards and AI teams.",
+      "version": "3.1.0",
+      "category": "productivity",
+      "keywords": [
+        "branchdiff",
+        "connector",
+        "code-review",
+        "agents"
+      ],
+      "homepage": "https://encryptioner.github.io/branchdiff-releases/",
+      "license": "SEE LICENSE IN LICENSE.md"
     }
   ]
 }
