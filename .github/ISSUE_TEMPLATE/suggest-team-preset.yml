@@ -1,0 +1,32 @@
+name: Suggest a ready-made team
+description: "Share an AI team you made, so others can start with it."
+title: "Team: "
+labels: ["suggestion", "team"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Read the text of your team before you send it. Never paste secrets, customer data or personal details.
+  - type: input
+    id: work
+    attributes:
+      label: Who is it for?
+      description: "The kind of company or person this team helps, for example a small bakery."
+      placeholder: A small bakery with two shops
+    validations:
+      required: true
+  - type: textarea
+    id: preset
+    attributes:
+      label: The team
+      description: "The text from Suggest this team on the team page, or from: branchdiff team preset share <id>"
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: How has it worked for you?
+      description: "Optional. What it does well, and what you would change."
+    validations:
+      required: false
