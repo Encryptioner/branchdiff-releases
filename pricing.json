@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-23",
   "notice": "Launch prices. Founder lifetime: first 100 buyers.",
   "hero": {
     "title": "Simple plans. Start free.",
@@ -70,7 +70,7 @@
       "features": [
         "30 runs a day, 600 a month",
         "Showcase videos: 10 a day, 150 a month, 1080p, no end card, your own brand, portrait",
-        "Yard ticket board: 1 worker at a time, 12 boards, 3 projects and 5 repositories per board, 30 open tickets per board",
+        "Yard ticket board: 2 workers at once, 12 boards, 3 projects and 5 repositories per board, 30 open tickets per board",
         "AI teams: 2 teams, each a lead and up to 5 members",
         "Yard stages follow thoughtful built-in steps: a critic reviews each spec and plan before work starts, and product, design, research and writing boards get expert-level steps",
         "Up to 3 computers",
@@ -120,7 +120,7 @@
       },
       "features": [
         "Pro limits, forever on 3.x",
-        "Showcase videos and yard and AI team size like Pro (1 worker at a time)",
+        "Showcase videos and yard and AI team size like Pro (2 workers at once)",
         "Covers 3.x and at least 24 months: if 4.0 comes sooner, you get 4.x too",
         "Up to 3 computers"
       ],
@@ -255,9 +255,9 @@
         "label": "Yard: workers at once",
         "values": [
           "1",
-          "1",
+          "2",
           "4",
-          "1 per seat"
+          "2 per seat"
         ]
       },
       {
