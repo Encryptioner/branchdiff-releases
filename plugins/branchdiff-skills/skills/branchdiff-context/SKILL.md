@@ -45,7 +45,7 @@ You are collecting what AI tools on this machine have learned about the user and
 - **Read-only on every source.** Never edit, move or delete a memory or instruction file. The only files you write are the output.
 - **Never copy secrets.** Replace API keys, tokens (`sk-…`, `ghp_…`, `github_pat_…`, `xox…`, `AKIA…`, `AIza…`, `npm_…`, JWTs), passwords, private keys, `Bearer …` values and credentials inside URLs with `[REDACTED]`. Never open credential or auth files (`.credentials.json`, `auth.json`, `oauth*`, `*.pem`, `.env`).
 - **Skip transcripts and caches.** Session logs (`*.jsonl`, conversation databases, `history*`), `cache/`, `logs/`, `file-history/`, `telemetry/`, `shell-snapshots/` are huge, ephemeral and secret-prone. The one exception: read a single `cwd` value from a session log to map a project folder to its real path (Step 3).
-- **Never change another tool's files on your own.** `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `opencode.json`, settings and `.branchdiff.json` stay untouched unless the user says yes in Step 7 — and then you add **one line that references the output file**, never its text, so the context stays in one place and is removed by deleting that line.
+- **Never change another tool's files on your own.** `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `opencode.json`, settings and `.branchdiff/settings.json` stay untouched unless the user says yes in Step 7 — and then you add **one line that references the output file**, never its text, so the context stays in one place and is removed by deleting that line.
 - **Don't write the output inside a git repo** unless `--out` says so — it is personal context and must not get committed by accident.
 
 ## Step 1 — Find every tool's home
@@ -219,7 +219,7 @@ Then **offer — don't do —** hooking the file into the tools you found. Ask w
 | Gemini CLI | `@<file>` in `~/.gemini/GEMINI.md` (an import) |
 | opencode | `"<file>"` added to the `instructions` array in `opencode.json` |
 | Codex CLI | `Also follow the rules in <file>.` in `~/.codex/AGENTS.md` (no import syntax — a pointer line) |
-| branchdiff `auto` | `"auto": { "additionalSkill": ["<label>"] }` in a repo's `.branchdiff.json` (skill output only) |
+| branchdiff `auto` | `"auto": { "additionalSkill": ["<label>"] }` in a repo's `.branchdiff/settings.json` (skill output only) |
 
 If a line pointing at the same file is already there, leave it. Then list how to use it without changing any file:
 
