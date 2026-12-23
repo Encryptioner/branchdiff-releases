@@ -3,13 +3,13 @@
   "name": "io.github.Encryptioner/branchdiff",
   "title": "branchdiff",
   "description": "Ask your AI tool what needs you: code reviews, test results, ticket boards and AI teams.",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "websiteUrl": "https://encryptioner.github.io/branchdiff-releases/",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@encryptioner/branchdiff",
-      "version": "3.1.0",
+      "version": "3.2.0",
       "transport": {
         "type": "stdio"
       },

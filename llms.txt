@@ -10,8 +10,8 @@ Install: `npm install -g @encryptioner/branchdiff`, then run `branchdiff` in a g
 - `branchdiff code review` / `branchdiff code resolve` — your AI tool reviews the change, then fixes the comments.
 - `branchdiff auto` — review every open GitHub or Bitbucket pull request, once or on a schedule.
 - `branchdiff qa` — run test cases against the running app, record them, file findings, fix confirmed ones.
-- `branchdiff yard` — a ticket board; your AI tool works each ticket through spec, plan, build, review and QA in its own worktree.
-- `branchdiff team` — an AI team: a lead plans one instruction, members (developer, tester, writer, researcher and more) do their part on boards of their own, a person approves the plan, and one report comes back. Nothing leaves the computer without the person's yes.
+- `branchdiff yard` — a ticket board; your AI tool works each ticket through spec, plan, build, audit, review, QA, a video and the pull request in its own worktree. A new board uses this whole flow; `branchdiff yard scale usual <name>` makes a shorter one the usual.
+- `branchdiff team` — an AI team: a lead plans one instruction, members (developer, tester, writer, researcher and more) do their part on boards of their own, a person approves the plan, and one report comes back. Nothing leaves the computer without the person's yes. `branchdiff team demo` shows one in 2 minutes without an AI tool; `branchdiff team draft` makes a draft team from a few sentences.
 - `branchdiff showcase` — turn a ticket and its screenshots into a narrated video.
 - `branchdiff remote` — use the pages from your own phone.
 - `branchdiff skill add` — teach Claude Code, Codex, Gemini CLI or opencode the commands, so you can just ask.
@@ -31,7 +31,7 @@ Install: `npm install -g @encryptioner/branchdiff`, then run `branchdiff` in a g
 
 - [User guide, short form](https://encryptioner.github.io/branchdiff-releases/llms-full.txt): how to use every feature
 - [User guide](https://encryptioner.github.io/branchdiff-releases/guideline.html): the same with technical detail
-- [Workflow guides](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guides-start-here/): ten short guides, one per workflow (task board, review, AI review and fix, QA, showcase, auto, account and plans, stats, phone, browse), each with screenshots
+- [Workflow guides](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guides-start-here/): eleven short guides, one per workflow (task board, review, AI review and fix, QA, showcase, auto, account and plans, stats, phone, browse, AI team), each with screenshots
 - [Videos](https://encryptioner.github.io/branchdiff-releases/videos.html): a short overview and a guide in parts, each with its words written out
 - [Changelog](https://encryptioner.github.io/branchdiff-releases/changelog.html)
 - [Pricing](https://encryptioner.github.io/branchdiff-releases/pricing.html): free to start; current prices are only on this page

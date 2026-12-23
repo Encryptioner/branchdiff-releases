@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "branchdiff",
   "displayName": "branchdiff",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Ask your AI tool what needs you: code reviews, test results, ticket boards and AI teams."
 }
