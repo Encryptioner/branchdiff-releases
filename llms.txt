@@ -8,7 +8,7 @@ Install: `npm install -g @encryptioner/branchdiff`, then run `branchdiff` in a g
 
 - `branchdiff` — open the current change or two branches as a diff in the browser, with line comments.
 - `branchdiff code review` / `branchdiff code resolve` — your AI tool reviews the change, then fixes the comments.
-- `branchdiff auto` — review every open GitHub or Bitbucket pull request, once or on a schedule.
+- `branchdiff auto` — review every open GitHub or Bitbucket pull request, and GitLab (waiting for the next release), once or on a schedule.
 - `branchdiff qa` — run test cases against the running app, record them, file findings, fix confirmed ones.
 - `branchdiff yard` — a ticket board; your AI tool works each ticket through spec, plan, build, audit, review, QA, a video and the pull request in its own worktree. A new board uses this whole flow; `branchdiff yard scale usual <name>` makes a shorter one the usual.
 - `branchdiff team` — an AI team: a lead plans one instruction, members (developer, tester, writer, researcher and more) do their part on boards of their own, a person approves the plan, and one report comes back. Nothing leaves the computer without the person's yes. `branchdiff team demo` shows one in 2 minutes without an AI tool; `branchdiff team draft` makes a draft team from a few sentences.
@@ -24,7 +24,7 @@ Install: `npm install -g @encryptioner/branchdiff`, then run `branchdiff` in a g
 - [QA: test cases, recordings, findings, videos](https://encryptioner.github.io/branchdiff-releases/llms/qa-mode.md)
 - [Ticket board](https://encryptioner.github.io/branchdiff-releases/llms/yard.md)
 - [Pull request review on a schedule](https://encryptioner.github.io/branchdiff-releases/llms/automate.md)
-- [GitHub, Bitbucket, editors and AI tools](https://encryptioner.github.io/branchdiff-releases/llms/integrate.md)
+- [GitHub, Bitbucket, GitLab, editors and AI tools](https://encryptioner.github.io/branchdiff-releases/llms/integrate.md)
 - [Settings, data, commands, troubleshooting](https://encryptioner.github.io/branchdiff-releases/llms/operate-reference.md)
 
 ## Docs

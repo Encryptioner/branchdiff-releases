@@ -12,7 +12,7 @@ Four Claude Code skills for the [`branchdiff`](https://www.npmjs.com/package/@en
 | `branchdiff-team` | `/branchdiff-team` | Runs an AI team: gives it one instruction, shows you its plan and what needs you, and brings back the report. |
 | `branchdiff-context` | `/branchdiff-context` | Gathers this machine's AI-assistant memories and instruction files into one portable context file. |
 
-The review, resolve and qa skills are short stubs over the `branchdiff` CLI. Review and resolve work against a running `branchdiff` session (local web UI) or a GitHub / Bitbucket PR URL. They read their steps from `branchdiff skill show`, so updating the CLI updates them. `branchdiff-context` needs no branchdiff install.
+The review, resolve and qa skills are short stubs over the `branchdiff` CLI. Review and resolve work against a running `branchdiff` session (local web UI) or a GitHub, Bitbucket or GitLab (waiting for the next release) PR URL. They read their steps from `branchdiff skill show`, so updating the CLI updates them. `branchdiff-context` needs no branchdiff install.
 
 ## Install
 
@@ -58,7 +58,7 @@ The skills shell out to the `branchdiff` CLI. Install it once:
 npm install -g @encryptioner/branchdiff@latest
 ```
 
-For PR URLs you also need either `gh` (GitHub) or `BITBUCKET_USERNAME` + `BITBUCKET_API_TOKEN` (Bitbucket).
+For PR URLs you also need either `gh` (GitHub), `BITBUCKET_USERNAME` + `BITBUCKET_API_TOKEN` (Bitbucket), or `GITLAB_TOKEN` (GitLab, waiting for the next release; a self-managed GitLab also needs `GITLAB_HOST`).
 
 ## Source of truth
 
