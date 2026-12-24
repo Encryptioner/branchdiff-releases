@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "notice": "Launch prices. Founder lifetime: first 100 buyers.",
   "hero": {
     "title": "Simple plans. Start free.",
@@ -68,7 +68,7 @@
         }
       },
       "features": [
-        "30 AI runs a day, 600 a month",
+        "60 AI runs a day, 600 a month",
         "Showcase videos: 10 a day, 150 a month, 1080p, no end card, your own brand, portrait",
         "Yard ticket board: 2 workers at once, 12 boards, 3 projects and 5 repositories per board, 30 open tickets per board",
         "AI teams: 2 teams, each a lead and up to 5 members",
@@ -228,9 +228,9 @@
         "label": "Runs a day",
         "values": [
           "5 review, 3 resolve, 2 QA",
-          "30",
+          "60",
           "150",
-          "30 per seat"
+          "60 per seat"
         ]
       },
       {
