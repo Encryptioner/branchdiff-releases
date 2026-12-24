@@ -24,7 +24,7 @@ Install: `npm install -g @encryptioner/branchdiff`, then run `branchdiff` in a g
 - [QA: test cases, recordings, findings, videos](https://encryptioner.github.io/branchdiff-releases/llms/qa-mode.md)
 - [Ticket board](https://encryptioner.github.io/branchdiff-releases/llms/yard.md)
 - [Pull request review on a schedule](https://encryptioner.github.io/branchdiff-releases/llms/automate.md)
-- [GitHub, Bitbucket, GitLab, editors and AI tools](https://encryptioner.github.io/branchdiff-releases/llms/integrate.md)
+- [GitHub, Bitbucket, GitLab (waiting for the next release), editors and AI tools](https://encryptioner.github.io/branchdiff-releases/llms/integrate.md)
 - [Settings, data, commands, troubleshooting](https://encryptioner.github.io/branchdiff-releases/llms/operate-reference.md)
 
 ## Docs
