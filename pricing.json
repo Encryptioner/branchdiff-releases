@@ -333,6 +333,24 @@
         ]
       },
       {
+        "label": "AI team: approved texts go out at a set time",
+        "values": [
+          "—",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      },
+      {
+        "label": "AI team: routines, work at set times",
+        "values": [
+          "—",
+          "—",
+          "Yes",
+          "—"
+        ]
+      },
+      {
         "label": "Yard: built-in procedures",
         "values": [
           "Basic (one pass)",
