@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "notice": "Launch prices. Founder lifetime: first 100 buyers.",
   "hero": {
     "title": "Simple plans. Start free.",
@@ -9,7 +9,7 @@
   },
   "free": {
     "title": "Start free",
-    "text": "10 AI runs with no account. Then free forever with an account: 5 reviews, 3 resolves and 2 QA rounds a day (100 AI runs a month). Showcase videos: 1 a day, 10 a month at 720p with a closing card. Yard ticket board: 1 worker, 3 boards, 1 project, 2 repositories and 10 open tickets. AI teams: 1 team with a lead and 2 members. Yard stages follow short basic built-in steps; your own skills work on every plan."
+    "text": "15 AI runs with no account, enough for one whole ticket. Then free forever with an account: 5 reviews, 5 resolves and 3 QA rounds a day (100 AI runs a month, about 7 full tickets). Showcase videos: 1 a day, 10 a month at 720p with a closing card. Yard ticket board: 1 worker, 3 boards, 1 project, 2 repositories and 10 open tickets. AI teams: 1 team with a lead and 2 members. Yard stages follow short basic built-in steps; your own skills work on every plan."
   },
   "tabs": [
     {
@@ -68,7 +68,7 @@
         }
       },
       "features": [
-        "60 AI runs a day, 600 a month",
+        "60 AI runs a day, 600 a month: about 46 full tickets",
         "Showcase videos: 10 a day, 150 a month, 1080p, no end card, your own brand, portrait",
         "Yard ticket board: 2 workers at once, 12 boards, 3 projects and 5 repositories per board, 30 open tickets per board",
         "AI teams: 2 teams, each a lead and up to 5 members",
@@ -96,7 +96,7 @@
         }
       },
       "features": [
-        "150 AI runs a day, 3,000 a month",
+        "150 AI runs a day, 3,000 a month: about 230 full tickets",
         "Yard ticket board: 4 workers at once; 40 boards, 10 projects and 20 repositories per board, 100 open tickets per board",
         "AI teams: 3 teams, each a lead and up to 10 members, which may start plans by themselves",
         "Yard stages follow thoughtful built-in steps: a critic reviews each spec and plan before work starts, and product, design, research and writing boards get expert-level steps",
@@ -227,7 +227,7 @@
       {
         "label": "Runs a day",
         "values": [
-          "5 review, 3 resolve, 2 QA",
+          "5 review, 5 resolve, 3 QA",
           "60",
           "150",
           "60 per seat"
@@ -240,6 +240,15 @@
           "600",
           "3,000",
           "600 per seat"
+        ]
+      },
+      {
+        "label": "Full tickets a month, about",
+        "values": [
+          "7",
+          "46",
+          "230",
+          "46 per seat"
         ]
       },
       {
@@ -333,6 +342,15 @@
         ]
       },
       {
+        "label": "Built-in skills",
+        "values": [
+          "All of them, basic",
+          "All of them, thoughtful",
+          "All of them, thoughtful",
+          "All of them, thoughtful"
+        ]
+      },
+      {
         "label": "Showcase videos a day",
         "values": [
           "1",
@@ -396,7 +414,7 @@
         ]
       }
     ],
-    "footnote": "Runs are shared across review, resolve and QA; showcase videos are counted on their own. Replays and browsing are free."
+    "footnote": "A full ticket is one that a board plans, builds, reviews, tests and sends as a pull request: about 13 AI runs, up to 28 when work is sent back. Smaller kinds of work take fewer. Runs are shared across review, resolve and QA; showcase videos are counted on their own. Replays and browsing are free."
   },
   "howToBuy": [
     "Pick a plan and press Request",
