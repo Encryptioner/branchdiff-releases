@@ -72,7 +72,8 @@ function mountVideo(el, entry, title) {
     img.onerror = small;
     img.alt = '';
     img.loading = 'lazy';
-    img.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+    // A poster of our own is drawn 16:9, so the phone shape keeps YouTube's picture.
+    img.src = (shape === 'desktop' && entry.poster) || `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
     play.append(img, document.createElement('span'));
     for (const type of ['pointerenter', 'focus', 'touchstart']) play.addEventListener(type, warmUp, { passive: true });
     play.addEventListener('click', () => {
@@ -151,16 +152,20 @@ function applyLinks({ links = {}, articles = [], videos = {} }) {
     for (const gated of document.querySelectorAll(`[data-needs-video="${el.dataset.video}"]`)) gated.hidden = false;
   }
 
-  const more = document.getElementById('more-videos');
-  for (const [i, entry] of (more ? videos.more || [] : []).entries()) {
-    const card = element('article', 'rounded-xl ring-1 ring-slate-200 bg-white p-4 sm:p-5');
-    const slot = element('div', '');
-    slot.dataset.video = `more-${i + 1}`;
-    card.append(slot, element('h3', 'mt-3 font-semibold text-slate-900', entry.title),
-      element('p', 'mt-1 text-sm text-slate-600', entry.about || ''));
-    if (!mountVideo(slot, entry, entry.title)) continue;
-    more.querySelector('div').append(card);
-    more.hidden = false;
+  for (const key of ['stories', 'more']) {
+    const section = document.getElementById(`${key}-videos`);
+    for (const [i, entry] of (section ? videos[key] || [] : []).entries()) {
+      const card = element('article', 'rounded-xl ring-1 ring-slate-200 bg-white p-4 sm:p-5 text-left');
+      const slot = element('div', '');
+      slot.dataset.video = `${key}-${i + 1}`;
+      card.append(slot, element('h3', 'mt-3 font-semibold text-slate-900', entry.title),
+        element('p', 'mt-1 text-sm text-slate-600', entry.about || ''));
+      if (!mountVideo(slot, entry, entry.title)) continue;
+      // The first story leads: it is the short one, and one film to start with is easier than a choice of three.
+      if (key === 'stories' && i === 0) card.className += ' md:col-span-2 md:px-24';
+      section.querySelector('[data-cards]').append(card);
+      section.hidden = false;
+    }
   }
 }
 

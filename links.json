@@ -72,24 +72,28 @@
       "desktop": "https://www.youtube.com/watch?v=IIbNg4v8df4",
       "mobile": ""
     },
-    "more": [
+    "more": [],
+    "stories": [
       {
-        "title": "You rest. Your AI team works.",
-        "about": "43 seconds: one night, one yes.",
+        "title": "You rest. They work.",
+        "about": "43 seconds. One night, one question, one yes.",
         "desktop": "https://www.youtube.com/watch?v=qkIMFiupXD0",
-        "mobile": "https://www.youtube.com/watch?v=rhIFucDbM0c"
+        "mobile": "https://www.youtube.com/watch?v=rhIFucDbM0c",
+        "poster": "./assets/stories/one-night.jpg"
       },
       {
-        "title": "The Night Shift",
-        "about": "AI workers make a bakery page overnight and wait for your yes.",
+        "title": "The night shift",
+        "about": "3 minutes. A bakery needs a page by morning. A small team of AI workers gets it ready, and waits for your yes.",
         "desktop": "https://www.youtube.com/watch?v=FSZ434IvMjU",
-        "mobile": ""
+        "mobile": "",
+        "poster": "./assets/stories/night-shift.jpg"
       },
       {
         "title": "The Keeper",
-        "about": "Leave a note at night, find it done by morning.",
+        "about": "3 minutes. Leave a note, go to bed. Everything outside keeps changing; the house that keeps your work stays.",
         "desktop": "https://www.youtube.com/watch?v=5_2E38ReFBU",
-        "mobile": ""
+        "mobile": "",
+        "poster": "./assets/stories/keeper.jpg"
       }
     ]
   }

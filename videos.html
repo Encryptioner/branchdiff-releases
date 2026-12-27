@@ -28,6 +28,11 @@
   <main id="main" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
     <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">Videos</h1>
     <p class="mt-2 text-slate-600">Start with the overview, then watch only the part you need. Each video has its words written out.</p>
+    <section id="stories-videos" hidden class="mt-6 rounded-2xl bg-slate-900 p-5 sm:p-8 text-center">
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">You sleep. Your team works.</h2>
+      <p class="mt-2 text-sm sm:text-base text-slate-300">Animated stories about handing over the work and keeping the last word. Start with the 43 second one.</p>
+      <div data-cards class="mt-6 grid gap-4 md:grid-cols-2"></div>
+    </section>
     <div class="mt-6">
       <article id="overview" class="rounded-xl ring-1 ring-slate-200 bg-white p-4 sm:p-5">
         <div data-video="overview" data-title="branchdiff in four minutes"><p class="video-soon">Video coming soon</p></div>
@@ -112,7 +117,7 @@
     </div>
     <section id="more-videos" hidden class="mt-10">
       <h2 class="text-xl sm:text-2xl font-bold">More videos</h2>
-      <div class="mt-4 grid gap-4 sm:grid-cols-2"></div>
+      <div data-cards class="mt-4 grid gap-4 sm:grid-cols-2"></div>
     </section>
   </main>
   <div id="site-footer"></div>
