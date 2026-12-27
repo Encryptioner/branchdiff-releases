@@ -970,6 +970,6 @@ branchdiff yard worker set codex --tool codex                    # a profile; si
 branchdiff yard stages model review --worker codex               # --worker default takes it away
 ```
 
-On the board: **Setup → Models → Account** (greyed out until a second account exists: add one under **AI accounts**). The review stage reads and fixes, so both are Codex's work there. A shared setup file never carries a profile name, as it means an account on one computer.
+On the board: **Setup → Models → Account** (greyed out until a second account exists: add one under **AI accounts**). The review stage reads and fixes, so both are Codex's work there. The account of a stage is each person's own: a profile name means an account on one computer, so a shared setup file never carries one, and yours stays when the file changes. Moving a ticket to another account does not change a stage that has its own: branchdiff says so, leaves that stage running and gives the command that takes its account away.
 
 A stage's helpers (sub-agents) are told to use the stage's tier held to medium: a high stage's helpers run on medium, a medium stage's on medium, a low stage's on low. A weaker helper can miss what a stage needs, so going lower is your choice: `--subagent same|high|medium|low|<model>|none` (a tier above the stage's is held to the stage's). The run log's `model:` line says what each stage ran on and why.
