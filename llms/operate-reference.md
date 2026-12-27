@@ -10,6 +10,7 @@ Run and maintain branchdiff: keyboard map, shell completion, manage instances, m
 | --------- | ---------------------------------- |
 | `j` / `k` | Next / previous file               |
 | `n` / `p` | Next / previous hunk               |
+| `.` / `,` | Next / previous open comment       |
 | `Shift+C` | Toggle the sidebar's Commits panel |
 | `Shift+F` | Toggle the sidebar's Files panel   |
 | `u`       | Unified view                       |
@@ -45,8 +46,10 @@ npm install -g @encryptioner/branchdiff@latest
 ### Manual install
 
 ```bash
-branchdiff completion install   # auto-detects zsh or bash
+branchdiff completion install   # auto-detects zsh or bash; run it once more after an update
 ```
+
+In zsh and bash, Tab offers the commands, and after a command its own flags and values.
 
 Or print the script and source it yourself:
 
@@ -284,9 +287,9 @@ branchdiff killall current   # stop only the instances for the repo you're in
 branchdiff kill --port 5391  # stop a specific instance by port
 branchdiff kill --pid 12345  # stop a specific instance by PID
 branchdiff kill --repo       # stop instances for current repo only
-branchdiff kill --port 5391 --worktree-remove   # also remove that session's .worktrees/pr-<n> checkout
+branchdiff kill --port 5391 --worktree-remove   # also remove that session's .branchdiff/worktrees/pr-<n> checkout
 branchdiff clear             # stop this repo's instance and delete its review data
-branchdiff prune             # delete all stored data (~/.branchdiff)
+branchdiff prune             # delete the reviews and QA data of all repos (--all: everything)
 branchdiff doctor       # diagnose install / environment issues
 branchdiff doctor --notify   # also fire a test desktop notification
 branchdiff update       # self-update (auto-detects package manager)
@@ -295,7 +298,9 @@ branchdiff version --check  # check npm for latest version
 branchdiff info         # show repo fingerprint, installation info, and state table size
 branchdiff status       # running sessions for this repo and what the ticket board needs from you
 branchdiff commands     # every command, grouped by task (review, qa, yard, browse, sessions, setup)
-branchdiff commands qa --json   # one group as JSON, for a script or an AI tool
+branchdiff commands qa --json   # one group as JSON, for a script or an AI tool: names and one line each
+branchdiff commands yard add --json   # one command with its flags
+branchdiff commands --full      # every command with every flag as JSON; large
 branchdiff state reset  # clear UI state (collapse, viewed markers) without affecting sessions
 branchdiff state reset --scope "collapsed:main:feat:git"   # one scope key only
 ```
@@ -330,7 +335,7 @@ branchdiff list               # shows URLs for all running instances
 branchdiff killall            # stop all instances from any directory
 ```
 
-Logs are written to `~/.branchdiff/logs/`.
+Logs are written to `~/.branchdiff/state/logs/`.
 
 ### Close session from the browser
 
@@ -401,13 +406,17 @@ Both Export and Import are also available in the **3-dot menu** (⋯) on the dif
 
 ## Account and usage
 
-branchdiff's diff viewer, history, stats and everything else that runs on your machine need no account. The AI features do: `auto`, `review run`, `--review`, `review import`, `code review`, `code resolve`, `code context`, `qa run`, `qa plan`, `qa resolve`, and a review or resolve skill running your AI tool. You get **10 free runs with no account at all**, then a free sign-in, once.
+branchdiff's diff viewer, history, stats and everything else that runs on your machine need no account. The AI features do: `auto`, `review run`, `--review`, `review import`, `code review`, `code resolve`, `code context`, `qa run`, `qa plan`, `qa resolve`, and a review or resolve skill running your AI tool. You get **15 free runs with no account at all**, about one whole ticket, then a free sign-in, once.
 
-**What counts as a run?** One branchdiff review pass, one resolve pass, or one QA command — a `qa run` round, a `qa plan` or a `qa resolve` is one QA run however many agents it starts, and a round that only replays saved scripts starts none and counts nothing. `code context` counts as a review run. Your AI tool (Claude Code, Codex, Antigravity, OpenCode, Gemini, Grok Build, GitHub Copilot, pi) and whatever you pay it stay entirely yours: the account only counts branchdiff runs, so you can see what you use and so limits can be set later.
+**What counts as an AI run?** An AI run is one stage done by your AI tool, like writing a plan, building a task or testing it. A long stage is still one run, even when the tool is started several times for it. Looking, approving, editing, writing to a worker that is already running and replaying saved tests count nothing. This is branchdiff's own count, not what your AI tool charges you.
+
+So one review, one round of fixes, or one QA command (`qa run`, `qa plan`, `qa resolve`) is one run each, and a board's review stage is two: the review and the fixes, for each repository. `code context` counts as a review run. Your AI tool (Claude Code, Codex, Antigravity, OpenCode, Gemini, Grok Build, GitHub Copilot, pi) and whatever you pay it stay entirely yours: the account counts only the AI runs branchdiff starts.
+
+**What the free plan gives:** 100 AI runs a month, with at most 5 reviews, 5 resolves (rounds of fixes) and 3 test rounds in a day. That is about 7 tickets that go the whole way, or more smaller ones. A paid plan gives more: see [Plans and pricing](#plans-and-pricing). `branchdiff account` shows your own limits and what is left. With a ticket board it also says what your AI runs became: how many tasks on this computer's boards were started and finished this month, and how many are open now. That count stays on your computer.
 
 ### The free trial
 
-The first 10 AI runs need no sign-in. After each one a dim line tells you how many are left (louder at the last two). The count is kept on branchdiff's account service per machine, so reinstalling or deleting `~/.branchdiff` does not restart it. CI, containers and machines without an OS machine id get no trial and need an account from the first run. A trial run needs a connection to the account service; an AI run needs the network anyway. If many new installs share your network address (an office, campus or ISP), the first trial may be told to wait: the message says how long, or you can sign in now with `branchdiff login`, which skips the trial.
+The first 15 AI runs need no sign-in. After each one a dim line tells you how many are left (louder at the last two). The count is kept on branchdiff's account service per machine, so reinstalling or deleting `~/.branchdiff` does not restart it. CI, containers and machines without an OS machine id get no trial and need an account from the first run. A trial run needs a connection to the account service; an AI run needs the network anyway. If many new installs share your network address (an office, campus or ISP), the first trial may be told to wait: the message says how long, or you can sign in now with `branchdiff login`, which skips the trial.
 
 When the trial runs out in a terminal, sign-in starts right there and your command carries on. In cron, pipes or another tool's shell it never prompts: it prints `BRANCHDIFF_SIGN_IN_REQUIRED` and exits with code 4, and a scheduled `auto` refuses at startup and shows one desktop notification a day.
 
@@ -429,7 +438,7 @@ Sign in on each machine and usage adds up on the one account. `branchdiff accoun
 
 ### Limits and resets
 
-Limits are per kind of run (review, resolve, QA) plus a total, per day and per month. Days reset at 00:00 UTC, months on the 1st. Limits are set on the account service and can change without updating branchdiff; `branchdiff account` shows yours. When a limit is reached the run stops with `BRANCHDIFF_LIMIT_REACHED` (exit code 5), says which limit and when it resets, and what you can still run. A dim line warns at 80%. A `qa run` that reaches a limit keeps the cases it already replayed, marks the ones an agent would have explored as blocked with the reason, and exits with the same code.
+Limits are per kind of run (review, resolve, QA, AI video) plus a total, per day and per month. Days reset at 00:00 UTC, months on the 1st. Limits are set on the account service and can change without updating branchdiff; `branchdiff account` shows yours. When a limit is reached the run stops with `BRANCHDIFF_LIMIT_REACHED` (exit code 5), says which limit and when it resets, and what you can still run. A dim line warns at 80%. A `qa run` that reaches a limit keeps the cases it already replayed, marks the ones an agent would have explored as blocked with the reason, and exits with the same code.
 
 ### Plans and versions
 
@@ -477,7 +486,7 @@ If the account service can't be reached, runs continue on your last known limits
 
 `branchdiff logout` signs this device out (queued usage is sent first).
 
-`branchdiff account redeem <code>` takes a coupon (`BD-…`) or a friend's invite code. `branchdiff account` shows your own invite code and the line a friend runs (`npx @encryptioner/branchdiff login --ref <code>`). Invites give both of you a bonus that starts when limits begin.
+`branchdiff account redeem <code>` takes a coupon (`BD-…`) or a friend's invite code. `branchdiff account` shows your own invite code and the line a friend runs (`npx @encryptioner/branchdiff login --ref <code>`). An invite gives both of you extra AI runs for some weeks; `branchdiff account` shows how many and until when.
 
 ### What is sent
 
@@ -503,6 +512,8 @@ See exactly what was sent and what is queued: `branchdiff account usage --raw` (
 
 See how much branchdiff has actually reviewed for you — reviews run, comments posted, lines and files reviewed, resolution and approval rates, and a per-PR breakdown — aggregated across **every repo** under `~/.branchdiff`, or narrowed to just the one you're in.
 
+On the dashboard the parts that hold long lists (Repos, PRs, Sessions, QA, Videos and the boards) start closed: tap a heading to open it, and your choice is remembered. **Export PNG** (under **More**) shows the page as you have it open.
+
 ```bash
 branchdiff stats                          # opens the /stats dashboard (last 30 days by default)
 branchdiff stats --repo                   # scope to the current repo only (default: all repos)
@@ -518,7 +529,7 @@ branchdiff stats --file my-stats.json     # or a name of your own
 branchdiff stats --share --file           # writes the markdown summary to a file instead
 ```
 
-`--sections` (comma-separated: `totals,charts,prs,sessions,qa,video,board`) is a scripting knob for `--json` — compute only the pieces a script actually reads instead of the whole aggregate. Each value's name matches a section on the dashboard (same names the **What's stats?** glossary uses):
+`--sections` (comma-separated: `totals,charts,prs,sessions,qa,video,board,own-boards`) is a scripting knob for `--json` — compute only the pieces a script actually reads instead of the whole aggregate. Each value's name matches a section on the dashboard (same names the **What's stats?** glossary uses):
 
 | `--sections` value | Dashboard section(s) it feeds                                                                                                                                                          | What it computes                                                                                                                                                                                                     |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -528,11 +539,21 @@ branchdiff stats --share --file           # writes the markdown summary to a fil
 | `sessions`         | **Sessions** (the session-by-session table)                                                                                                                                            | One row per review session: branches, files/lines, created/last-reviewed dates, tool, pass count, tokens, cost                                                                                                       |
 | `qa`               | **QA** (the QA tiles and per-round table)                                                                                                                                              | The `qa` block: rounds, cases by platform, findings by status and label, resolved rate, decided by human vs agent, AI usage, and one row per round                                                                   |
 | `video`            | **Videos** (the Video card)                                                                                                                                                            | Every `branchdiff showcase` render: count, finished minutes, how many had an AI write the storyboard, cache hits, average render time, AI tokens, and one row per video                                              |
-| `board`            | **Ticket board** (shown only when a board is found)                                                                                                                                    | Tickets from local ticket-board files: status counts, held/waiting, stage time, tokens, cost, and one row per ticket                                                                                                 |
+| `board`            | **Boards of other tools** (shown only when one is found)                                                                                                                                    | Tickets from local ticket-board files: status counts, held/waiting, stage time, tokens, cost, and one row per ticket                                                                                                 |
+| `own-boards`       | **Your boards and AI teams** (shown only when you have a board) | branchdiff's own boards and AI teams: started, finished, open and waiting tasks, AI runs, cost and stage time, per board and per team |
 
-Anything not named comes back zeroed or empty rather than absent — the JSON's shape never changes — so one script can read either a full or a filtered response the same way. The one exception is `qa`: it appears only when the scope has QA rounds, so the output for a repo that never used [QA mode](#qa-mode) is unchanged. `video` and `board` are always present, empty when there is nothing to show. The Video card is always on the page (an empty one says how to make a video); the **Ticket board** card appears only when a board is found. Board data never appears in `--share`, the text summary or **Copy summary**; a video adds one `Videos:` line to them when at least one was rendered. Invalid names are rejected with the valid list, so a typo can't silently zero half the output. The same filter is available over HTTP as `?sections=charts,prs` on the stats API the dashboard uses.
+Anything not named comes back zeroed or empty rather than absent — the JSON's shape never changes — so one script can read either a full or a filtered response the same way. The one exception is `qa`: it appears only when the scope has QA rounds, so the output for a repo that never used [QA mode](#qa-mode) is unchanged. `video`, `board` and `own-boards` (the field `ownBoards`) are always present, empty when there is nothing to show. The Video card is always on the page (an empty one says how to make a video); the **Boards of other tools** card appears only when one is found. Data of other tools' boards never appears in `--share`, the text summary or **Copy summary**; a video adds one `Videos:` line to them, and your own boards one `Boards:` line of counts without names. Invalid names are rejected with the valid list, so a typo can't silently zero half the output. The same filter is available over HTTP as `?sections=charts,prs` on the stats API the dashboard uses.
 
-**Ticket board.** `stats` also reads local ticket-board files from other tools that write a `board.json` with `"contract": 1` — read-only, nothing is ever written. It looks in the folders listed in `stats.boardWorkspaces` and around each repo it knows. `stats.boardWorkspaces` is a list of folders in the global `~/.branchdiff/config.json` only (a repo's `.branchdiff.json` is ignored with a warning):
+**Your boards and AI teams.** One row per board, grouped under its team with the team's total.
+
+- **AI runs and cost** come from a log that removing a task does not change. "All time" is the same as a team's **Usage** tab. Shorter windows follow the Stats page (days in UTC, or the last N times 24 hours), while the Usage tab begins at midnight here, so those can differ a little.
+- **Started and finished tasks, and stage time** come from the tasks, archived ones included, so they go down when you remove one. **Open** and **Waiting for you** are as they are now.
+- **Started** means that the task's first stage began in the window. A task finished in it may have started before, so the two are not always the same tasks.
+- **A cost your AI tool did not report** reads "unknown", and work from before branchdiff kept the log reads "not counted". Neither is ever shown as $0.
+- **This repo** shows only boards that use it, each with all its numbers.
+- **Open** goes to a running board or team page; for one that is not running, **Copy command** gives the command that starts it.
+
+**Boards of other tools.** `stats` also reads local ticket-board files from other tools that write a `board.json` with `"contract": 1` — read-only, nothing is ever written. It looks in the folders listed in `stats.boardWorkspaces` and around each repo it knows. `stats.boardWorkspaces` is a list of folders in the global `~/.branchdiff/settings.json` only (a repo's `.branchdiff/settings.json` is ignored with a warning):
 
 ```json
 { "stats": { "boardWorkspaces": ["~/work", "/srv/boards"] } }
@@ -541,39 +562,40 @@ Anything not named comes back zeroed or empty rather than absent — the JSON's 
 The dashboard shows:
 
 - **Videos** — one card for `branchdiff showcase` renders: tiles, a videos-by-date chart and a per-video table. Click a title to play that video (while its file is still on disk). Always present; with no renders it says how to make one. AI tokens spent on storyboards are shown here only, not added to the Token usage panel.
-- **Ticket board** — only when a board is found: tiles (tickets, done, in flight, held, waiting, stage time, tokens, cost), a stages-by-date chart, a chip per project, and a ticket table. Read-only, with no copy buttons.
+- **Your boards and AI teams** — only when you have a board: tiles (started, finished, open, waiting for you, AI runs, cost, stage time) and a table with one row per board and per team.
+- **Boards of other tools** — only when a board is found: tiles (tickets, done, in flight, held, waiting, stage time, tokens, cost), a stages-by-date chart, a chip per project, and a ticket table. Read-only, with no copy buttons.
 - **KPI tiles** — reviews, comments, threads, replies, lines reviewed, files reviewed. Hover any tile for exactly what it counts — the Reviews tile breaks down branch-pair vs snapshot (a local ref/branch comparison with no PR attached counts too), and the rest note whether the My activity / Whole PR toggle affects them.
 - **Highlights** — resolution rate, approval rate, average comments/lines per review, tokens used, busiest day, longest daily streak. Each only appears when the underlying counts make it meaningful (no "0%" noise on a near-empty history). Dollar figures never print as static text anywhere in the dashboard — the Tokens used pill's hover shows estimated cost, same as the token chart and per-tool/per-repo breakdowns below. Token figures print compact everywhere in the dashboard (`2.06M`, not `2,056,792`) — pills, chart axes, per-tool and per-repo text — and every one of them carries the exact locale-formatted number on hover, so precision is one hover away.
-- **Charts** — verdict breakdown (approved / changes requested / commented) taken from branchdiff's own review verdict (`auto` / `review run`), so it populates for Bitbucket PRs as well as GitHub; plus thread status (open / resolved / dismissed), a resolved-by-whom split (you / resolve skill / platform), a reviews-and-comments time series (auto-downsampled to weekly/monthly over long windows), and a per-repo bar chart.
-- **By platform** — GitHub vs Bitbucket split, when your sessions span both.
+- **Charts** — verdict breakdown (approved / changes requested / commented) taken from branchdiff's own review verdict (`auto` / `review run`), so it populates for Bitbucket and GitLab PRs as well as GitHub; plus thread status (open / resolved / dismissed), a resolved-by-whom split (you / resolve skill / platform), a reviews-and-comments time series (auto-downsampled to weekly/monthly over long windows), and a per-repo bar chart.
+- **By platform** — GitHub, Bitbucket and GitLab split, when your sessions span more than one.
 - **Token usage** — total tokens and estimated cost, a token time series, and a per-tool breakdown, for every pass run with a usage-reporting tool (`claude`, `codex`, `antigravity`, `opencode` — see [Choosing the AI](#choosing-the-ai)). Hovering the time series shows both tokens and cost for that day, not tokens alone. Chart axes label in the same compact form as the rest of the dashboard. On the all-repos view, a Total/By repo toggle switches the same chart to a per-repo bar breakdown — both draw from the one stats fetch, no extra request. A pass run with any other `--tool`/`--exec`, or one whose usage line the tool didn't emit, counts as **untracked**, so the totals never claim more certainty than they have. The panel, its highlight pills, and the `--share`/copy-summary line all stay hidden until at least one pass has real usage data — an all-untracked history shows nothing. `branchdiff stats --json` and the CLI text output always carry the full numbers (including the untracked count), regardless of what the dashboard abbreviates.
   
-- **Recent PRs** — a table per pull request: review pass count (every re-review of the same PR counts, not just its first), verdict, severity-tagged comment counts (must-fix / suggestion / nit / question), and resolved-thread fraction. Each PR number links to the PR on its forge (GitHub or Bitbucket) in a new tab. Comment bodies and PR descriptions are never included — counts only. A **↗** next to the pass count jumps straight to that PR's row in **Sessions** below, when it has a matching one.
+- **Recent PRs** — a table per pull request: review pass count (every re-review of the same PR counts, not just its first), verdict, severity-tagged comment counts (must-fix / suggestion / nit / question), and resolved-thread fraction. Each PR number links to the PR on its forge (GitHub, Bitbucket or GitLab) in a new tab. Comment bodies and PR descriptions are never included — counts only. A **↗** next to the pass count jumps straight to that PR's row in **Sessions** below, when it has a matching one.
 - **Sessions** — session-by-session breakdown: one row per review session with a real comparison (PR-linked, a plain branch-pair, or a local snapshot), sorted by created date. The tree view's file-browser session (nothing to compare) never appears here, and neither does a snapshot session with zero activity — a working-tree/`HEAD~N`/SHA comparison nobody ever ran a pass or reviewed files on. A branch-pair session always appears even with zero activity, since it's a persistent, reusable comparison rather than one-off SHA churn — branches, files/lines reviewed, and created/last-reviewed dates, since what was actually reviewed is the primary data here. Click a row (or Tab to it and press Enter) to expand its full detail: repo, reviewed commit, active/archived status (with the archive date once archived), the PR link, tool, pass count, and tokens (hover for the exact count and, where the tool reported one, its cost). Click **Files** / **Lines** / **Created** / **Last reviewed** (or Tab to one and press Enter) to sort by that column. A pass that ran on an untracked tool (or whose usage line didn't parse) shows **untracked** in the expanded Tokens line — same distinction the aggregate Token usage panel above makes. Browser-only — `branchdiff stats --json` carries the same per-session rows (`sessionsUsage`) for scripting, but `--share`/text output stay at the repo/PR level to avoid duplicating the Recent PRs table.
 - **QA** — shown only once the scope has [QA](#qa-mode) rounds (from every root the repo has used, same window and `--repo` scope as the rest): rounds, cases by platform (only cases that actually ran or were recorded: blocked and skipped ones are not counted), findings by status and label, resolved rate (resolved ÷ open + resolved), who decided each finding (a person or an agent), and AI usage, plus a per-round table (cases, findings, tokens, tool, last change) that pages in 25 at a time like Sessions. The header's copy button copies the QA summary as markdown; each row copies its round folder path or a plain-text summary. QA agent usage also joins the **Token usage** panel: a separate QA line in the time series and `(QA)` entries in the per-tool list, never counted into the review totals. A QA root folder that was moved or deleted simply counts as zero.
 
   
-- **Per-repo breakdown** — a table of reviews, comments, threads, and last-reviewed date for every repo (hidden when scoped to one repo), plus a compact summary per repo: passes (times reviewed), distinct PRs, approved, changes-requested, and suggestions (`Passes`/`PRs`/`A`/`CR`/`S`; the summary tooltip expands every code). A Tokens column joins the table once any repo has real usage data — same gate as the global Token usage panel — so token/cost spend is visible per repo, not just as one combined total; it prints compact with the exact figure on hover like every dashboard token spot, while the CLI text and `--share` "Top repos" line carry the full number. Each row carries a small **sessions** link that opens the Instances section; once that section has loaded, a repo with a running session has its name linked to it, so a repo you are about to review is one click from the page already showing its change.
-- **Board and QA** — while a [yard board](#yard-a-ticket-board-your-ai-tool-works-through) or a QA page is running, **Board →** and **QA →** at the start of the pill row open it.
-- **Jump to** — a row of pills across the top links straight to each section below (Overview, Charts, Trends, Repos, PRs, Sessions, QA, QA runs, Instances, Auto sessions, Cron schedules, Configs — whichever actually have something to show). Each is a real link carrying that section's id as a URL hash (`#stats-section-overview`, etc.), so copying it from the address bar (or right-clicking a pill) gives a direct, bookmarkable link to that part of the dashboard; opening one expands a collapsed section automatically. This row, and the filters/toggles/export buttons above it, stay pinned to the top of the dashboard as you scroll, so switching between sections or adjusting the time window never needs a trip back up. While a board or a QA page is running on the computer, **Board** and **QA** pills appear beside the filters and open those pages in one click.
+- **Per-repo breakdown** — a table of reviews, comments, threads, and last-reviewed date for every repo (hidden when scoped to one repo), plus a compact summary per repo: passes (times reviewed), distinct PRs, approved, changes-requested, and suggestions (`Passes`/`PRs`/`A`/`CR`/`S`; the summary tooltip expands every code). A Tokens column joins the table once any repo has real usage data — same gate as the global Token usage panel — so token/cost spend is visible per repo, not just as one combined total; it prints compact with the exact figure on hover like every dashboard token spot, while the CLI text and `--share` "Top repos" line carry the full number. Each row carries a small **sessions** link that opens the Instances section; once that section has loaded, a repo with a running session has its name linked to it, so a repo you are about to review is one click from the page already showing its change. **Open** beside any other repository starts its page and shows its uncommitted changes.
+- **AI team, Board and QA** — while an AI team, a [yard board](#yard-a-ticket-board-your-ai-tool-works-through) or a QA page is running, **AI team →**, **Board →** and **QA →** at the start of the pill row open it.
+- **Jump to** — a row of pills across the top links straight to each section below (Overview, Charts, Trends, Repos, PRs, Sessions, QA, Videos, Your boards and AI teams, Boards of other tools, Account, Instances, QA runs, Auto sessions, Cron schedules, Settings in force — whichever actually have something to show). Each is a real link carrying that section's id as a URL hash (`#stats-section-overview`, etc.), so copying it from the address bar (or right-clicking a pill) gives a direct, bookmarkable link to that part of the dashboard; opening one expands a collapsed section automatically. This row, and the filters/toggles/export buttons above it, stay pinned to the top of the dashboard as you scroll, so switching between sections or adjusting the time window never needs a trip back up. While a board or a QA page is running on the computer, **Board** and **QA** pills appear beside the filters and open those pages in one click.
 - **QA runs** — appears on its own, only while a `qa run|resolve --detach` of this repo is running (or finished within the last day), and opens itself when one is running. Each row shows the status (_Running_, _All passed_, _Needs your review_, _Nothing ran_, _Stopped_), the root, the command, a stopwatch, and the latest output lines; **Open QA page** jumps to that root's rounds, **Follow** copies `branchdiff qa logs --follow`, and **Stop** (with a confirm) ends the run and its agents — the same as `branchdiff qa stop`. It polls every few seconds while something runs and is hidden on the machine-wide Stats page (outside a repository) and under pasted data. Mirrors `branchdiff qa runs`.
-- **Quick commands** — four collapsible sections mirroring CLI commands you'd otherwise run in a terminal: **Instances** (`branchdiff list`), **Auto sessions** (`branchdiff auto list`), **Cron schedules** (`branchdiff auto cron list` **and** `branchdiff prune-worktrees cron list` — both namespaces in one list, each row tagged by kind, and each row naming the repositories and options it was created with, so two schedules that look alike only in their flags stay apart), and **Configs** (`branchdiff config` — see [Config File](#config-file) below for the precedence model). Each fetches live data on expand, grouped by repo, with a **Refresh** button, and lets you act on any entry directly — **Kill** an instance, **Attach**/**Stop** an auto session, **Remove** a cron schedule (works on either kind) — every action button's tooltip naming the exact CLI command it performs.
+- **Quick commands** — four collapsible sections mirroring CLI commands you'd otherwise run in a terminal: **Instances** (`branchdiff list`), **Auto sessions** (`branchdiff auto list`), **Cron schedules** (`branchdiff auto cron list` **and** `branchdiff prune-worktrees cron list` — both namespaces in one list, each row tagged by kind, and each row naming the repositories and options it was created with, so two schedules that look alike only in their flags stay apart), and **Settings in force** (`branchdiff config` — which value of each setting counts and the file it comes from; it shows, the [Settings page](#config-file) changes). Each fetches live data on expand, grouped by repo, with a **Refresh** button, and lets you act on any entry directly — **Kill** an instance, **Attach**/**Stop** an auto session, which also names the pull request it reviews right now, **Remove** a cron schedule (works on either kind), **New schedule** to have the open pull requests of a repository reviewed by themselves: choose the repository, the days and the hours (macOS and Linux, on the computer itself; more choices with `branchdiff auto cron add`) — every action button's tooltip naming the exact CLI command it performs.
 - **Bulk actions** — once a section has at least one entry, a page-level **Kill all** / **Stop all** / **Remove all** button appears, matching the per-row commands (`branchdiff killall`, `auto stopall`); the Cron schedules section's **Remove all** clears both namespaces (`auto cron removeall` and `prune-worktrees cron removeall` together, since the one section already shows both). Same click-to-arm, click-again-to-confirm pattern as every per-row action.
 
 **My activity vs Whole PR.** A toggle at the top of the dashboard switches the author-scoped numbers — comments, threads, replies, verdict breakdown, severity counts, and the trends comments series — between **My activity** (the default) and **Whole PR**:
 
-- **My activity** counts only _your_ work: comments and verdicts from branchdiff's automated reviews, plus anything you did manually (a comment, approve, or request-changes — whether through branchdiff or directly on GitHub/Bitbucket, which branchdiff re-reads on its next pull). Other people's comments and other bots are excluded.
+- **My activity** counts only _your_ work: comments and verdicts from branchdiff's automated reviews, plus anything you did manually (a comment, approve, or request-changes — whether through branchdiff or directly on GitHub/Bitbucket/GitLab, which branchdiff re-reads on its next pull). Other people's comments and other bots are excluded.
 - **Whole PR** counts everyone on the PR — you, teammates, and other bots.
 
-branchdiff's verdict is approve or request-changes only, so the **My activity** verdict pie has no "Commented" slice; switch to **Whole PR** to see teammates' commented reviews as a third slice. Reviews, lines, files, and passes are always yours regardless of the toggle (they are branchdiff sessions). **What's stats?**, next to the scope toggle, opens a scrollable explanation of every section on the dashboard plus a glossary defining each class; the upload icon in its header opens the visualize-paste view. Your identity is resolved from `gh` (GitHub) and your Bitbucket credentials; if it can't be resolved, your manual actions can't be attributed and fall under Whole PR only.
+branchdiff's verdict is approve or request-changes only, so the **My activity** verdict pie has no "Commented" slice; switch to **Whole PR** to see teammates' commented reviews as a third slice. Reviews, lines, files, and passes are always yours regardless of the toggle (they are branchdiff sessions). **What's stats?**, next to the scope toggle, opens a scrollable explanation of every section on the dashboard plus a glossary defining each class; the upload icon in its header opens the visualize-paste view. Your identity is resolved from `gh` (GitHub), your Bitbucket credentials and your GitLab token; if it can't be resolved, your manual actions can't be attributed and fall under Whole PR only.
 
-**Resolved (by whom).** Every Resolve/Dismiss click or resolve-skill pass now records who acted, split into four slices: **You** (a Resolve/Dismiss click in the browser), **Resolve skill** (the resolve skill, `review import`, or `review run` applying an AI resolve), **Platform** (resolved directly on GitHub/Bitbucket — this can be a teammate, not just you), and **Other (pre-tracking)** for threads resolved before this attribution existed. This chart is always whole-repo and doesn't switch with the My activity / Whole PR toggle above — a local `reviews.db` has exactly one operator, so "You" and "Resolve skill" are already unambiguous without needing your login.
+**Resolved (by whom).** Every Resolve/Dismiss click or resolve-skill pass now records who acted, split into four slices: **You** (a Resolve/Dismiss click in the browser), **Resolve skill** (the resolve skill, `review import`, or `review run` applying an AI resolve), **Platform** (resolved directly on GitHub, Bitbucket or GitLab — this can be a teammate, not just you), and **Other (pre-tracking)** for threads resolved before this attribution existed. This chart is always whole-repo and doesn't switch with the My activity / Whole PR toggle above — a local `reviews.db` has exactly one operator, so "You" and "Resolve skill" are already unambiguous without needing your login.
 
 **Time window:** preset chips (All / 90d / 30d / 7d / Today, defaulting to 30d) or a custom date range, both reflected in the URL so a filtered view is shareable. **Scope:** an "All repos" / "This repo" toggle, also reflected in the URL (`?scope=repo`). The activity toggle is reflected in the URL too (absent for the default My activity view, `?activity=pr` otherwise).
 
-**Sharing:** **Copy summary** copies a markdown block (the same shape `--share` prints) to your clipboard; **Export PNG** downloads the dashboard as an image, matching your current theme.
+**Sharing:** under **More**, **Copy summary** copies a markdown block (the same shape `--share` prints) to your clipboard; **Export PNG** downloads the dashboard as an image, matching your current theme.
 
-**Visualize stats from anywhere.** The upload icon beside the close button in **What's stats?** opens a paste view: drop in the JSON output of `branchdiff stats --json` (run on any machine) and click **Visualize** to render it through this same dashboard — a teammate's numbers, a CI artifact, or an old snapshot, without loading anything into your server. While active, a **Viewing pasted data** badge marks the mode and a **Reset to original** button sits beside it; resetting or reloading the page returns to your own stats. On a remote machine with no browser handy, `branchdiff stats --file` writes that same JSON straight to a file — pull it over and paste its contents into this view. `--file`'s success message also prints an OS-appropriate one-liner (`pbcopy`/`clip`/`xclip`) to pipe the saved file straight to the clipboard, so an SSH session can skip opening the file at all.
+**Visualize stats from anywhere.** The upload icon beside the close button in **More → What's stats?** opens a paste view: drop in the JSON output of `branchdiff stats --json` (run on any machine) and click **Visualize** to render it through this same dashboard — a teammate's numbers, a CI artifact, or an old snapshot, without loading anything into your server. While active, a **Viewing pasted data** badge marks the mode and a **Reset to original** button sits beside it; resetting or reloading the page returns to your own stats. On a remote machine with no browser handy, `branchdiff stats --file` writes that same JSON straight to a file — pull it over and paste its contents into this view. `--file`'s success message also prints an OS-appropriate one-liner (`pbcopy`/`clip`/`xclip`) to pipe the saved file straight to the clipboard, so an SSH session can skip opening the file at all.
 
 ### Where to see AI usage and cost
 
@@ -583,7 +605,7 @@ Your AI tool does the thinking and bills you itself. branchdiff records what the
 | --- | --- |
 | Review, resolve and `auto` | Stats → **Token usage** (tokens, estimated cost, per tool) and the **Sessions** table (tool and model per review) |
 | A yard ticket | Open the ticket → **Stage times**: **Accounts and spending** per account, and cost per model |
-| Every yard ticket | The board's **Usage** view: AI accounts and spending, time per column and per ticket |
+| Every yard ticket | The board's **Usage** view: AI accounts and spending, time per lane and per ticket |
 | QA | Tokens are printed at the end of a run and shown on the QA page; Stats → **QA**. Check before you start with `qa run ABC-123 --estimate` |
 | A video written with `--ai` | Stats → **Videos** |
 | Your branchdiff runs against your plan | `branchdiff account`, or `branchdiff account usage --raw` for exactly what is sent |
@@ -597,11 +619,11 @@ Good to know:
 
 ### Platform activity
 
-The **Platform activity** button opens a modal that pulls _your_ cross-platform pull-request activity — across **both GitHub and Bitbucket** — over a date range you choose, preseeded from the dashboard's current window, into four dimensions: **PRs authored**, **PRs approved/reviewed**, **Commits pushed**, and **Comments/reviews given**.
+The **Platform activity** button opens a modal that pulls _your_ cross-platform pull-request activity — across **GitHub, Bitbucket and GitLab** — over a date range you choose, preseeded from the dashboard's current window, into four dimensions: **PRs authored**, **PRs approved/reviewed**, **Commits pushed**, and **Comments/reviews given**.
 
-It's a query-builder, not an auto-load: you pick a date range, toggle which platforms and which dimensions you want, then click **Fetch**. Nothing runs until you do, so a quick glance at a single dimension costs only that one query. Each dimension carries a cost badge — **fast** (authored, approved: list searches), **medium** (commits), or **slow · per-PR walk** (comments, which has to fetch each PR's review history) — so you can drop the expensive one when all you need is a tally. The **fast** dimensions (authored, approved) come checked by default; the costlier **commits** and **comments** start unchecked, so the expensive ones are opt-in. While it runs, a spinner shows the two platforms fetching independently.
+It's a query-builder, not an auto-load: you pick a date range, toggle which platforms and which dimensions you want, then click **Fetch**. Nothing runs until you do, so a quick glance at a single dimension costs only that one query. Each dimension carries a cost badge — **fast** (authored, approved: list searches), **medium** (commits), or **slow · per-PR walk** (comments, which has to fetch each PR's review history) — so you can drop the expensive one when all you need is a tally. The **fast** dimensions (authored, approved) come checked by default; the costlier **commits** and **comments** start unchecked, so the expensive ones are opt-in. While it runs, a spinner shows the platforms fetching independently.
 
-**Platforms default to both.** GitHub and Bitbucket run independently: each is fetched on its own, so one can come back with results while the other reports a missing credential or rate-limit. Deselect a platform you don't care about, or have no credential for, before fetching.
+**Platforms default to all.** GitHub, Bitbucket and GitLab run independently: each is fetched on its own, so one can come back with results while another reports a missing credential or rate-limit. Deselect a platform you don't care about, or have no credential for, before fetching.
 
 **Scope is your tracked repos** — the repos you've run `branchdiff` in (running it in a new one is the only "registration" needed). Pick specific repos in the **Repos** checklist, or **Select all**; **Fetch** stays disabled until at least one is checked.
 
@@ -623,7 +645,7 @@ Reachable three ways: `branchdiff stats` (auto-opens the dashboard), the **3-dot
 | `--quiet`            | Minimal terminal output                                                                                             |
 | `--new`              | Archive current session and start fresh                                                                             |
 | `-p, --previous [n]` | Compare branch against Nth previous commit (default: 1). Use `-p 0` for unstaged-only view                          |
-| `--worktree`         | With a GitHub or Bitbucket PR URL: check the PR out into `.worktrees/pr-<n>` instead of switching your working tree |
+| `--worktree`         | With a GitHub, Bitbucket or GitLab PR URL: check the PR out into `.branchdiff/worktrees/pr-<n>` instead of switching your working tree |
 | `--no-sync`          | Skip fast-forwarding the compared branches from their remote first                                                  |
 
 Subcommands have their own flags — `branchdiff <command> --help` lists them. Two appear on every `agent` and `review` subcommand:
@@ -641,6 +663,8 @@ Subcommands have their own flags — `branchdiff <command> --help` lists them. T
 | `BRANCHDIFF_PORT`       | Same, by port                                                                   |
 | `BRANCHDIFF_DEBUG=1`    | Diagnostic output (see [Debug Mode](#debug-mode))                               |
 | `BRANCHDIFF_KEEP_TRANSCRIPTS=1` | Let the AI tool keep a transcript of the agents branchdiff starts (see [AI tool transcripts](#ai-tool-transcripts)) |
+| `PLAYWRIGHT_MCP_HEADLESS=false` | Show the browser a board worker opens; it runs hidden without this |
+| `GEMINI_CLI_TRUST_WORKSPACE` | Gemini CLI only. branchdiff trusts your project's folder for it; `false` keeps Gemini's own check. When a pull request changes `.gemini` or `.env`, Gemini CLI does not run until you have read those files and set `true` yourself |
 
 `review run` and `auto` set the first two automatically on the AI they launch, which is what keeps concurrent reviews from reading each other's sessions.
 
@@ -648,39 +672,89 @@ Subcommands have their own flags — `branchdiff <command> --help` lists them. T
 
 ## Config File
 
-Stop retyping long flag sets. branchdiff reads two optional JSON files and fills in any flag you didn't pass on the command line — a flag you actually type always wins.
+**One rule to remember: everything of branchdiff is in a folder called `.branchdiff`, and in a project only its `settings.json` is shared.**
+
+```
+your-project/.branchdiff/
+├── settings.json             shared, in git: review settings, boards, an AI team
+├── settings.local.json       yours, only in this project
+├── yard/                     your ticket board; it writes this itself
+└── worktrees/                checkouts of pull requests and tickets
+
+~/.branchdiff/                on your computer, for every project
+├── settings.json             yours: which AI tool, model and so on
+├── model-tiers.json          yours: what high, medium and low mean (branchdiff models)
+├── roles/, team-presets/     yours: kinds of board and ready-made teams you saved
+├── teams/                    your AI teams (branchdiff team)
+├── repos/<project>-<code>/   the reviews of one project
+├── account/, state/          sign-in and usage; logs, schedules and what runs now
+└── safety-copies/            what branchdiff migrate copied before it moved anything
+```
+
+You never edit an ignore file for this: the folder keeps everything but the shared `settings.json` out of git by itself. If a rule of yours hides that one file, `branchdiff settings share` names the rule. Files from before 3.2.0 are brought here by [`branchdiff migrate`](#files-from-an-older-version).
+
+When two files say something different, yours in this repository wins, then the shared one, then yours for every repository, then what branchdiff brings.
+
+**See and change them without opening a file:**
+
+**Your AI tool, once for everything:** `branchdiff settings set review.tool codex --for me`. Reviews, fixes, QA and showcase then use it wherever you name no other.
+
+```bash
+branchdiff settings                            # every file, and what is set
+branchdiff settings --open                     # the same on a page
+branchdiff settings get review.model           # the value now, and the file it comes from (also: settings why)
+branchdiff settings set review.model opus      # yours, in this repository
+branchdiff settings set review.model opus --for me           # yours, everywhere
+branchdiff settings share review.model         # put your value in the shared file
+branchdiff settings unset review.model         # take yours out again; a value no command can use is refused, with what it takes
+```
+
+**Set up a project and share it:**
+
+1. Set what everybody should have: `branchdiff settings set qa.baseUrl http://localhost:3000 --for everybody`.
+2. Have a ticket board or an AI team? Add it to the same file: `branchdiff yard shared init`, `branchdiff team shared init`.
+3. Commit it: `git add .branchdiff/settings.json && git commit -m "Share our branchdiff settings"`.
+4. The others pull. Review settings work at once; a board asks each person once, on its page.
+5. Want something else for yourself? Set it without `--for`. Nobody else sees it, and `settings share` offers it to all when you like it.
+
+Settings of a ticket board start with `board.`, like `board.autonomy`; see [Shared setup](#shared-setup-one-file-your-team-keeps-in-git) for how a board follows the file. An AI team is changed with `branchdiff team set`.
+
+**Never shared:** your AI tool, accounts, passwords, folders, and any command that would run on a computer. branchdiff refuses to share those. Four settings are an exception, because a project may need them: `qa.sandbox` and `qa.app` (commands that start your project's own app), `qa.browserPath` (the browser QA starts when it finds none) and `auto.repoPaths` (folders). Read them in a project you do not know before you run QA or `auto` there.
+
+Stop retyping long flag sets. branchdiff reads these optional JSON files and fills in any flag you didn't pass on the command line — a flag you actually type always wins.
 
 | File                        | Scope                                                                |
 | --------------------------- | -------------------------------------------------------------------- |
-| `~/.branchdiff/config.json` | Global — applies everywhere                                          |
-| `.branchdiff.json`          | Folder-level — a repo root, or the directory you ran branchdiff from |
+| `~/.branchdiff/settings.json` | Global — applies everywhere                                          |
+| `.branchdiff/settings.json`          | Folder-level — a repo root, or the directory you ran branchdiff from |
+| `.branchdiff/settings.local.json`    | The same place, only for you; laid over `.branchdiff/settings.json` value by value |
 
-Both are optional; a missing file is not an error. Three top-level keys are recognized:
+All are optional; a missing file is not an error. A key that starts with `_` is a note for people, and `v`, `repos`, `boards` and `team` belong to [Shared setup](#shared-setup-one-file-your-team-keeps-in-git). Below, `.branchdiff/settings.json` means both files of a folder. A separate checkout of the repository (a ticket's, or a pull request's) uses the `.branchdiff/settings.local.json` of the main folder. Three top-level keys are recognized:
 
 - **`defaults`** — mirrors the root command's flags (`base`, `compare`, `mode`, `port`, `open`, `detach`, `quiet`, `dark`, `unified`, `new`, `previous`, `worktree`, `sync`), by their commander attribute name (`--no-open` → `open`).
 - **`auto`** — mirrors every `auto` flag, by its camelCase name (`--max-files` → `maxFiles`).
-- **`ui`** — browser preferences, global config only (never a `.branchdiff.json`): `fileSort` sets the diff view's file ordering (`path-asc`, `path-desc`, `status-asc`, `status-desc`, `changes-asc`, `changes-desc`). Saved automatically when you pick an order from the [sidebar sort button](#sidebar-file-sorting) — hand-editing works too.
+- **`ui`** — browser preferences, global config only (never a `.branchdiff/settings.json`): `fileSort` sets the diff view's file ordering (`path-asc`, `path-desc`, `status-asc`, `status-desc`, `changes-asc`, `changes-desc`). Saved automatically when you pick an order from the [sidebar sort button](#sidebar-file-sorting) — hand-editing works too.
 
 ```json
-// .branchdiff.json
+// .branchdiff/settings.json
 {
   "defaults": { "port": "6100", "dark": true },
   "auto": { "notify": true, "maxFiles": 200, "skipAuthor": true }
 }
 ```
 
-**Precedence** — a flag you pass on the CLI always wins. For the root command, `.branchdiff.json` in the directory you ran branchdiff from beats `~/.branchdiff/config.json`. For `auto`, every key falls into one of three tiers:
+**Precedence** — a flag you pass on the CLI always wins. For the root command, `.branchdiff/settings.json` in the directory you ran branchdiff from beats `~/.branchdiff/settings.json`. For `auto`, every key falls into one of three tiers:
 
-- **Launch-wide** — resolved once for the whole run (e.g. `repoPaths`, `watch`, `keepServers`): CLI flag → launch directory's `.branchdiff.json` → global config → built-in default.
-- **Per-repo** — resolved separately for each target repo, so a multi-repo run can give each its own size gates, skill, notify setting, and so on: CLI flag → that repo's own `.branchdiff.json` → launch directory's `.branchdiff.json` → global config → built-in default.
-- **Exec-only** (`exec`, `tool`) — only from `~/.branchdiff/config.json` or a CLI flag, never from any `.branchdiff.json` — a committed folder-level config can't make `auto` run an arbitrary shell command the moment someone else clones the repo.
+- **Launch-wide** — resolved once for the whole run (e.g. `repoPaths`, `watch`, `keepServers`): CLI flag → launch directory's `.branchdiff/settings.json` → global config → built-in default.
+- **Per-repo** — resolved separately for each target repo, so a multi-repo run can give each its own size gates, skill, notify setting, and so on: CLI flag → that repo's own `.branchdiff/settings.json` → launch directory's `.branchdiff/settings.json` → global config → built-in default.
+- **Exec-only** (`exec`, `tool`) — only from `~/.branchdiff/settings.json` or a CLI flag, never from any `.branchdiff/settings.json` — a committed folder-level config can't make `auto` run an arbitrary shell command the moment someone else clones the repo.
 - **UI-only** (`ui.*`) — browser preferences such as the diff view's file ordering; global config only, so a repo you clone can't restyle your viewer.
-- **QA** (`qa.*`) — `model` and `subagentModel` (also `qa.<command>.model` / `.subagentModel`, see [Choosing the model](#choosing-the-model-model)), `platform`, `gitignore`, `leanAgents`, `notify`, `notifyAfterMinutes`, `browserPath`, `browserTool`, the [project defaults](#project-defaults-qa-config) `baseUrl`, `casesFile`, `role`, `provides`, `privilegedRoles`, and per command (`run`, `plan`, `resolve`) `prompt`, `promptFile`, `skillName`, `learnings` (plus `run.caseConcurrency`, `run.maxCaseSeconds`, `run.groupBy`, `run.autoDecide`): the repo's `.branchdiff.json` wins over the global config. Each command's `tool`, `credsFile`, `video.voiceCommand`, `video.voiceCommands`, `video.language` and `video.phrases` are read from `~/.branchdiff/config.json` only — they choose what runs or which file is read, the same reason as `auto`'s exec-only tier. See [QA mode](#qa-mode).
-- **Review** (`review.*`) — `model` and `subagentModel` ([Choosing the model](#choosing-the-model-model)) and `leanAgents`, for `review run`, root `--review`, `code review` and `code resolve`: the launch directory's `.branchdiff.json` wins over the global config, and `--lean` / `--no-lean` win over both. See [Lean agents](#lean-agents-lean). `tool` names the AI CLI [`code review` / `code resolve`](#from-the-terminal-branchdiff-code-review-code-resolve) run when neither `--tool` nor `--exec` is given — those two commands only; `review run` and root `--review` always take the flag. `tool` is read from `~/.branchdiff/config.json` only: it picks the command that runs unattended, so a repo `.branchdiff.json` that sets it is ignored with a warning.
+- **QA** (`qa.*`) — `model` and `subagentModel` (also `qa.<command>.model` / `.subagentModel`, see [Choosing the model](#choosing-the-model-model)), `platform`, `gitignore`, `leanAgents`, `notify`, `notifyAfterMinutes`, `browserPath`, `browserTool`, the [project defaults](#project-defaults-qa-config) `baseUrl`, `casesFile`, `role`, `provides`, `privilegedRoles`, and per command (`run`, `plan`, `resolve`) `prompt`, `promptFile`, `skillName`, `learnings` (plus `run.caseConcurrency`, `run.maxCaseSeconds`, `run.groupBy`, `run.autoDecide`): the repo's `.branchdiff/settings.json` wins over the global config. Each command's `tool`, `credsFile`, `video.voiceCommand`, `video.voiceCommands`, `video.language` and `video.phrases` are read from `~/.branchdiff/settings.json` only — they choose what runs or which file is read, the same reason as `auto`'s exec-only tier. See [QA mode](#qa-mode).
+- **Review** (`review.*`) — `model` and `subagentModel` ([Choosing the model](#choosing-the-model-model)) and `leanAgents`, for `review run`, root `--review`, `code review` and `code resolve`: the launch directory's `.branchdiff/settings.json` wins over the global config, and `--lean` / `--no-lean` win over both. See [Lean agents](#lean-agents-lean). `tool` names the AI CLI [`code review` / `code resolve`](#from-the-terminal-branchdiff-code-review-code-resolve) run when neither `--tool` nor `--exec` is given — those two commands only; `review run` and root `--review` always take the flag. `tool` is read from `~/.branchdiff/settings.json` only: it picks the command that runs unattended, so a repo `.branchdiff/settings.json` that sets it is ignored with a warning.
 
-Run `branchdiff config` to see the fully-merged effective config for where you're standing, with the tier each value came from — a key nobody set anywhere still shows its actual built-in default, so you never have to hunt for what a flag defaults to. `branchdiff config sample` writes a starter file with the commonly-useful keys (`--full` for every key with a fixed default, `--global` for `~/.branchdiff/config.json` instead of the current directory).
+Run `branchdiff config` to see the fully-merged effective config for where you're standing, with the tier each value came from — a key nobody set anywhere still shows its actual built-in default, so you never have to hunt for what a flag defaults to. `branchdiff config sample` writes a starter file with the commonly-useful keys (`--full` for every key with a fixed default, `--global` for `~/.branchdiff/settings.json` instead of the current directory).
 
-**Also from the browser** — the same resolution is browsable at `branchdiff stats` → **Configs**: pick a launch directory and expand **Global** / **Launch dir** / each repo to see its raw file plus the fully-resolved per-key table (the `defaults`, `auto`, `ui`, `qa`, and `review` section blocks sit alongside), with **create** offered wherever a file doesn't exist yet (seeded from what's currently in effect). Copy a file's path/content or open it in your default editor straight from the tree. A row whose value came from something other than the section's built-in default is highlighted and labeled `changed ← <tier>` instead of the plain `← <tier>`, so an override never blends into the rest of the table; the `ui` block's `fileSort` value is spelled out in plain language (e.g. `Lines changed, descending`) with the raw config value alongside it in parentheses, rather than only the raw `changes-desc` string.
+**Also from the browser** — the same resolution is browsable at `branchdiff stats` → **Settings in force**: pick a launch directory and expand **Global** / **Launch dir** / each repo to see its raw file plus the fully-resolved per-key table (the `defaults`, `auto`, `ui`, `qa`, and `review` section blocks sit alongside), with **create** offered wherever a file doesn't exist yet (seeded from what's currently in effect). Copy a file's path/content or open it in your default editor straight from the tree. A row whose value came from something other than the section's built-in default is highlighted and labeled `changed ← <tier>` instead of the plain `← <tier>`, so an override never blends into the rest of the table; the `ui` block's `fileSort` value is spelled out in plain language (e.g. `Lines changed, descending`) with the raw config value alongside it in parentheses, rather than only the raw `changes-desc` string.
 
 ---
 
@@ -720,7 +794,7 @@ BRANCHDIFF_DEBUG=1 branchdiff origin/main origin/my-feature
 - **repoSlug or workspace wrong** — check your git remote URL: `git remote get-url origin`.
 - **getBlobMap error** — the branch ref passed to branchdiff doesn't exist locally; run `git fetch` first.
 
-**`--debug` — full stack traces on a fatal error.** Separate from `BRANCHDIFF_DEBUG=1`: that env var streams the diagnostic detail in the table above while a command runs _normally_; `--debug` is a leading global flag that only matters when a command _fails_, printing the full stack trace under the one-line `Error:` message. Place it before the subcommand — `branchdiff --debug auto`, not `branchdiff auto --debug` — because it's a root-level option read before the subcommand dispatches. Whether or not `--debug` is set, every fatal prints a red `Error:` line and names the per-run log file under `~/.branchdiff/logs/` where that invocation's full output is kept; `--debug` just brings the stack trace into the terminal too.
+**`--debug` — full stack traces on a fatal error.** Separate from `BRANCHDIFF_DEBUG=1`: that env var streams the diagnostic detail in the table above while a command runs _normally_; `--debug` is a leading global flag that only matters when a command _fails_, printing the full stack trace under the one-line `Error:` message. Place it before the subcommand — `branchdiff --debug auto`, not `branchdiff auto --debug` — because it's a root-level option read before the subcommand dispatches. Whether or not `--debug` is set, every fatal prints a red `Error:` line and names the per-run log file under `~/.branchdiff/state/logs/` where that invocation's full output is kept; `--debug` just brings the stack trace into the terminal too.
 
 ---
 
@@ -732,7 +806,7 @@ Run from inside a git working tree.
 
 #### A fatal error with no detail, or just a non-zero exit
 
-Rerun with `--debug` placed before the command — `branchdiff --debug <command>` — for the full stack trace (see [Debug Mode](#debug-mode)). Every fatal also names the per-run log file under `~/.branchdiff/logs/` where the invocation's full output, including the trace, is kept.
+Rerun with `--debug` placed before the command — `branchdiff --debug <command>` — for the full stack trace (see [Debug Mode](#debug-mode)). Every fatal also names the per-run log file under `~/.branchdiff/state/logs/` where the invocation's full output, including the trace, is kept.
 
 #### branchdiff can't see a remote that `git remote -v` clearly shows
 
@@ -792,7 +866,7 @@ It only reviews PRs with _non-merge_ commits since their last review, so merging
 
 #### The AI reviewed an older revision than the pull request is on
 
-The review checkout is parked on the commit it was last reviewed at. A `.worktrees/pr-<n>` holding untracked or modified files — anything a `--resolve` pass wrote, or your own scratch edits — is deliberately never moved onto a newer commit, so the reviewer keeps reading that revision and reports that nothing has changed. Clear the checkout, then make the pull request eligible again:
+The review checkout is parked on the commit it was last reviewed at. A `.branchdiff/worktrees/pr-<n>` holding untracked or modified files — anything a `--resolve` pass wrote, or your own scratch edits — is deliberately never moved onto a newer commit, so the reviewer keeps reading that revision and reports that nothing has changed. Clear the checkout, then make the pull request eligible again:
 
 ```bash
 branchdiff prune-worktrees                                  # drop the stale pr-<n> checkout
@@ -810,18 +884,18 @@ branchdiff killall          # retire any leftover detached servers
 branchdiff prune-worktrees  # drop stale worktrees git no longer sees, plus any lingering pr-<n>
 ```
 
-`gh pr checkout`'s "branch already used by another worktree" is the most common shape of this — branchdiff recovers from it automatically when it safely can: if the branch is held by a **clean, branchdiff-owned** `.worktrees/pr-<n>` leftover from a prior cycle (not a live sibling under `--parallel`, not dirty, not your own worktree or the main checkout), it removes that stale worktree and retries once, no action needed. When it can't — the branch is checked out in your own worktree, a dirty `pr-<n>`, or a possibly-live `--parallel` sibling — it skips that PR with a message naming exactly where the branch is held and how to free it, instead of crashing the run.
+`gh pr checkout`'s "branch already used by another worktree" is the most common shape of this — branchdiff recovers from it automatically when it safely can: if the branch is held by a **clean, branchdiff-owned** `.branchdiff/worktrees/pr-<n>` leftover from a prior cycle (not a live sibling under `--parallel`, not dirty, not your own worktree or the main checkout), it removes that stale worktree and retries once, no action needed. When it can't — the branch is checked out in your own worktree, a dirty `pr-<n>`, or a possibly-live `--parallel` sibling — it skips that PR with a message naming exactly where the branch is held and how to free it, instead of crashing the run.
 
 `branchdiff prune-worktrees` reports removed vs kept (a worktree with untracked/modified files is kept and reported, same guard `kill --worktree-remove` uses) and only ever touches branchdiff's own `pr-*` worktrees, never one you or another tool created; add `--repo-paths <paths>` for a sweep across repos instead of just this one. `scripts/prune-worktrees.sh` does the same thing as a standalone shell script for a cron entry (see its own header for setup) — same kept-not-deleted guarantee for a dirty `pr-*`, so a scheduled run never silently destroys uncommitted work — reach for it for scheduled cleanup outside of any branchdiff session; the CLI command above covers a one-off run.
 
-The same step can fail for other checkout-time reasons — an unauthenticated `gh`, a rate limit, missing `gh`, or missing Bitbucket creds — each shown on the failure line with its one-line fix. See [When a PR's session fails to start](#when-a-prs-session-fails-to-start) for the full list, and run `branchdiff <pr-url>` directly in the repo to see the raw `git`/`gh` output for the failing checkout.
+The same step can fail for other checkout-time reasons — an unauthenticated `gh`, a rate limit, missing `gh`, missing Bitbucket creds, or a missing GitLab token — each shown on the failure line with its one-line fix. See [When a PR's session fails to start](#when-a-prs-session-fails-to-start) for the full list, and run `branchdiff <pr-url>` directly in the repo to see the raw `git`/`gh` output for the failing checkout.
 
 #### "detected dubious ownership" when using `--worktree`
 
 git's `safe.directory` is matched per exact path, so a worktree branchdiff creates under your repo isn't automatically covered. branchdiff now trusts the worktrees it creates itself; if you still hit this on an older version:
 
 ```bash
-git config --global --add safe.directory '/path/to/repo/.worktrees/pr-123'
+git config --global --add safe.directory '/path/to/repo/.branchdiff/worktrees/pr-123'
 ```
 
 #### A tester case always ends blocked — "no recorded check" or "video not usable"
@@ -901,7 +975,8 @@ Anything that permanently deletes data or removes a schedule confirms before act
 | Command                                     | Deletes                                                                                |
 | ------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `branchdiff clear`                          | All review data (comments, threads, sessions) and the showcase render cache for the current repo |
-| `branchdiff prune`                          | Everything, for every repo — and stops running servers / `auto` runs / schedules first |
+| `branchdiff prune`                          | Reviews and QA data of every repo. It stops running servers, `auto` runs and schedules first. What you made or signed in to stays |
+| `branchdiff prune --all`                    | Everything branchdiff keeps, those too: AI teams with all they know, presets, your own kinds of board, settings, tokens and sign-in |
 | `branchdiff state reset`                    | Persisted UI state (collapse state, viewed-file markers) for a repo                    |
 | `branchdiff auto log delete`                | Recorded [run logs](#run-logs-log)                                                     |
 | `branchdiff auto cron removeall`            | Every `auto` schedule                                                                  |
@@ -924,15 +999,14 @@ Some commands write files into your repository. branchdiff hides the throwaway o
 
 | Path | Written by | Hidden through |
 | --- | --- | --- |
-| `.worktrees/` | [Review checkouts](#reviewing-without-touching-your-working-tree) | `.git/info/exclude` (your clone only) |
-| `.branchdiff-yard/` | [The yard board](#yard-a-ticket-board-your-ai-tool-works-through) | `.git/info/exclude` (your clone only) |
+| `.branchdiff/`, all but `settings.json` | [Your settings](#config-file), [review checkouts](#reviewing-without-touching-your-working-tree), [the yard board](#yard-a-ticket-board-your-ai-tool-works-through) | the folder's own `.gitignore`, which branchdiff writes |
 | QA videos, traces, screenshots, transcripts, logs, `demos/`, `video/`, `bundle/`, `.run/`, a creds file | [QA](#qa-mode) | `.gitignore` |
 | QA rounds before the latest planned one | [QA](#qa-mode) | `<QA root>/.gitignore` |
 | `showcase/out/` | [Showcase](#showcase) | `.gitignore` |
 
 **Worth committing**, so your team gets them too:
 
-- `.branchdiff.json` — shared flag defaults ([Config File](#config-file))
+- `.branchdiff/settings.json` — shared flag defaults ([Config File](#config-file))
 - Test cases, and in the QA root `guideline.md`, `learnings.md` and the latest round (its scripts replay at no AI cost)
 - Skills installed into the project by `branchdiff skill add`
 
@@ -955,18 +1029,25 @@ Also keep these out of commits. You choose their names, so no fixed pattern cove
 Everything is local. No outbound calls except:
 
 - `localhost` (UI ↔ CLI server)
-- GitHub API via your local `gh` CLI (only for PR viewing and comment sync — only when you click a sync button)
+- Your code host, when the change has a pull request: GitHub through your local `gh` CLI, Bitbucket and GitLab with your token. The page pulls the comments once when it opens; pushing happens only when you ask
+- The npm registry, to see whether a newer version exists
+- What you ask for: posting a text from the Outbox to an account you connected, downloading a voice, installing a toolkit or an update
 - branchdiff's account service, for AI features only (what is sent: [Account and usage](#account-and-usage)). Google's logs for that service keep the network address of each write for 30 days; branchdiff reads them only to look into a shared or misused account
 - The public price list, only when you open `branchdiff account plans` or the Plans and pricing page
 
 Stored in `~/.branchdiff/`:
 
 - `registry.json` — running instance metadata
-- `config.json` — your global flag defaults, if you've created one (see [Config File](#config-file))
-- `<repo-hash>/` — per-repo SQLite with comment threads
+- `settings.json` — your settings for every project, if you've made any (see [Config File](#config-file))
+- `repos/<project>-<code>/` — the reviews and comments of one repository (SQLite)
+- `account/` — your sign-in, plan and usage
+- `state/` — logs, schedules and lists of what runs
+- `teams/` — your AI teams
+- `safety-copies/` — what `branchdiff migrate` copied before it moved files; delete it when all is well
 
 Reset current repo: `branchdiff clear`
-Wipe everything: `branchdiff prune` (this includes Piper voices in `~/.branchdiff/voice`)
+Delete the reviews and QA data of all repos: `branchdiff prune`
+Wipe everything, AI teams, settings, tokens and sign-in too: `branchdiff prune --all` ([what goes](#remove-all-data-prune))
 
 Export data for backup or device migration: `branchdiff export --all` (see [Export & Import](#export-import))
 
@@ -983,7 +1064,7 @@ branchdiff changelog        # release notes in browser (no repo needed)
 branchdiff suggest          # suggest a skill, a role or an idea (opens a form on GitHub)
 ```
 
-**Suggest something.** `branchdiff suggest` lists what you can send: a skill, a role with its skills, an idea, or a plan request. `branchdiff suggest suggest-skill` opens that form in your browser with the answers you gave on the command line already filled in (`--title "…"`, `--field name=release-notes`); `--print` shows only the link and `--json` lists the form's fields, for an AI tool. You read and send it on GitHub yourself, so nothing leaves your machine before that. These issues are public: never paste secrets, private code or personal details.
+**Suggest something.** `branchdiff suggest` lists what you can send: a skill, a role with its skills, a ready-made team, an idea, or a plan request. `branchdiff suggest suggest-skill` opens that form in your browser with the answers you gave on the command line already filled in (`--title "…"`, `--field name=release-notes`); `--print` shows only the link and `--json` lists the form's fields, for an AI tool. You read and send it on GitHub yourself, so nothing leaves your machine before that. These issues are public: never paste secrets, private code or personal details.
 
 Both pages carry a **User Guide** / **Changelog** link pair in the header — each opens the hosted copy on [`branchdiff-releases`](https://encryptioner.github.io/branchdiff-releases), which always reflects the latest published version, unlike the pages above which reflect the version you have installed.
 
@@ -993,7 +1074,7 @@ Both pages carry a **User Guide** / **Changelog** link pair in the header — ea
 
 When a newer version is published, an amber dot appears on the **⋮** button in the browser view. Click **⋮ → Check for updates** to see your version, the latest version, and the exact command that will run — plus a **See what's new** link to the hosted changelog. Confirm twice and watch the output; when the run succeeds, the dialog lists what changed since your version — the bold title of every changelog entry of every version in between, newest version first, exactly the list `branchdiff update` prints (see [Update branchdiff](#update-branchdiff)). Then restart branchdiff to apply the update — close the session (⋮ → Close session) and run `branchdiff` again.
 
-From the terminal, the same update is one command: `branchdiff update`. It asks for confirmation before changing anything; pass `--yes` to skip the prompt (scripts, automation). `--pm <npm|pnpm|yarn|brew|pip|scoop|apt|binary>` overrides install-channel detection if it ever picks the wrong one.
+From the terminal, the same update is one command: `branchdiff update`. It asks for confirmation before changing anything; pass `--yes` to skip the prompt (scripts, automation). `--pm <npm|pnpm|yarn|brew|pip|uv|pipx|scoop|apt|binary>` overrides install-channel detection if it ever picks the wrong one.
 
 ---
 
@@ -1058,10 +1139,10 @@ Delete the `branchdiff` (or `branchdiff.exe`) binary from its folder. If you add
 
 ### Remove all data (prune)
 
-Uninstalling the package or binary does **not** delete branchdiff's local data. To wipe everything:
+Uninstalling the package or binary does **not** delete branchdiff's local data. To wipe everything, for example before you give a computer away:
 
 ```bash
-branchdiff prune
+branchdiff prune --all
 ```
 
 Or manually:
@@ -1070,7 +1151,16 @@ Or manually:
 rm -rf ~/.branchdiff
 ```
 
-This removes all review sessions, comment threads, code tours, credentials, and UI state for every repository. The operation is irreversible, so it [asks first](#destructive-commands-ask-first) — `--force` skips the prompt, and is required when there's no terminal to answer it. Before wiping, `prune` also stops every detached `auto` run and removes every cron schedule (both `auto`'s and `prune-worktrees`'s) — nothing is left alive to rewrite state mid-wipe, or to keep firing against a directory that no longer exists.
+This removes everything in that folder, and there is no way back:
+
+- reviews, comments, code tours and QA data of every repository
+- **your AI teams, with their Knowledge and Outbox**, your presets and your own kinds of board
+- your settings, your Bitbucket and GitLab tokens, and your branchdiff sign-in
+- downloaded voices and the safety copies of `branchdiff migrate`
+
+Only old reviews in the way? `branchdiff prune` without `--all` deletes the reviews and QA data of every repository. Your AI teams, presets, kinds of board, settings, tokens and sign-in stay, and so do the way back to an older version (`branchdiff migrate --undo`) and its safety copies. Those can hold older reviews: delete `~/.branchdiff/safety-copies/` yourself when you no longer need them. `branchdiff clear` empties one repository only. A team you want to keep goes into a file first: [`branchdiff team export --tickets`](#move-your-team-to-another-computer). The boards themselves are folders of their own and stay.
+
+`prune` [asks first](#destructive-commands-ask-first) and names what it found — `--force` skips the prompt, and is required when there's no terminal to answer it. Before wiping, `prune` also stops every detached `auto` run and removes every cron schedule (both `auto`'s and `prune-worktrees`'s) — nothing is left alive to rewrite state mid-wipe, or to keep firing against a directory that no longer exists.
 
 ### Prune stale worktrees
 
@@ -1097,10 +1187,20 @@ A session server running on a worktree about to be removed is stopped first — 
 Each feature links to the section that covers it:
 
 - [**Commit detail view**](#individual-commit-detail-view) — click any commit in the history sidebar to open a full diff page with metadata, file list, and session-aware comment threads
-- [**Local-first**](#data-privacy) — runs entirely on your machine, no data leaves localhost
+- [**Local-first**](#data-privacy) — runs on your machine; your code is never sent to branchdiff. Your own AI tool and your git host get what you use them for
 - [**Dark and light themes**](#light-and-dark-mode) — automatic system detection, manual toggle in toolbar or CLI flag
 - [**Split, unified, and full views**](#themes-appearance) — switch instantly with toolbar buttons or keyboard shortcuts
 - [**Three diff modes**](#diff-modes) — Git (commit ancestry), File (content comparison), Delta (disagreements between modes)
+- [**Ticket board**](#yard-a-ticket-board-your-ai-tool-works-through) — hand a task to your AI tool, stage by stage; [whose turn it is](#whose-turn-is-it) is always in sight
+- [**AI team**](#ai-team-several-boards-on-one-instruction) — a lead plans one instruction, members do the work, you decide
+- [**Outbox**](#send-what-your-team-wrote) — read, approve and post what your team wrote, also at a set time or to [places of your own](#your-own-posting-places)
+- [**Work record**](#your-work-record) — every stage your boards did, kept on your computer and yours to export
+- [**branchdiff in your AI tool**](#use-branchdiff-from-your-ai-tool) — `branchdiff connector add`, then ask "What needs me on branchdiff?"
+- [**Settings in one place**](#config-file) — `branchdiff settings` shows, changes and shares them
+- [**Files from an older version**](#files-from-an-older-version) — `branchdiff migrate` moves them once, and `--undo` goes back
+- [**Test the running app**](#qa-mode) — an AI agent runs your test cases and records them
+- [**Showcase videos**](#showcase) — screenshots and clips become one captioned video
+- [**From your phone**](#use-branchdiff-from-your-phone) — every page, over your own private network
 - [**Inline comments**](#inline-comments) — click any diff line to leave feedback with severity tags
 - [**Persistent review sessions**](#review-sessions) — comments survive new commits when comparing named branches
 - [**AI review and fixes in one command**](#from-the-terminal-branchdiff-code-review-code-resolve) — `branchdiff code review` posts inline comments, `branchdiff code resolve` fixes them in your checkout; built-in instructions, no skill to install, uses the AI CLI already on your machine
@@ -1110,7 +1210,7 @@ Each feature links to the section that covers it:
 - [**Automatic PR review**](#automatic-pr-review-branchdiff-auto) — `branchdiff auto` watches your open PRs and reviews the ones with new commits; lets you pick which to review (or none/all), notifies on your desktop, publishes only when told to, and can review several at once with `--parallel`
 - [**Run logs**](#run-logs-log) — `auto --log` records a run to a timestamped, date-filed log (foreground, `--detach` or cron alike), so what a pass did survives the terminal it scrolled past; `auto log list/view/delete` reads and clears them by day or by run
 - [**One command across every repo**](#several-repos-at-once-repo-paths) — point `auto` at a parent directory (or list repos with `--repo-paths`) to scan them all, pick from one combined candidate list, and end each pass with a report of what was reviewed and where to find it
-- [**Isolated reviews**](#reviewing-without-touching-your-working-tree) — `--worktree` reviews a PR in `.worktrees/` so your working tree is never switched; each AI review is pinned to one session and can't drift onto another PR
+- [**Isolated reviews**](#reviewing-without-touching-your-working-tree) — `--worktree` reviews a PR in `.branchdiff/worktrees/` so your working tree is never switched; each AI review is pinned to one session and can't drift onto another PR
 - [**Commit history browser**](#history-repo-at-a-commit) — `branchdiff history` for the log, `branchdiff show <ref>` for the whole repo at a commit, plus per-file history that follows renames. Toggle a **commit graph** to see branches and merges as continuous colored lanes with merge curves — click a node to open its commit, hover for details, and read the on-screen legend for what each symbol means. A **First parent** toggle switches between every reachable commit and just the ref's own line (skips whatever a merge pulled in from elsewhere) — handy on a range where the branch has synced from a shared branch. Select any commit's short hash to copy it, or the button next to the commit count to copy the whole visible list at once. The list scales with the repo, so **Load all** stays smooth on repos with thousands of commits, graph included
 - [**Branch & tag browser**](#the-file-browser) — `branchdiff branches` lists every local and remote branch and tag with last-commit times and tracking info, with a search box to filter by name and an All/Local/Remote toggle to narrow the branches list; click one to open its history, or hover to copy its name or open it in a new tab
 - [**Code search**](#the-file-browser) — `branchdiff search <query>` runs a `git grep` across tracked files, grouped by file, with literal/regex and case options. Scope to a ref with `--ref` (e.g. a PR head); add `--json` to print structured results to stdout for scripts and AI agents instead of opening the browser
@@ -1120,7 +1220,8 @@ Each feature links to the section that covers it:
 - [**Typo-tolerant refs**](#history-repo-at-a-commit) — mistype a ref in `history`/`show` and branchdiff suggests the closest branch or tag before giving up
 - [**GitHub PR sync**](#github) — push local comments to GitHub PR, pull GitHub comments into branchdiff
 - [**Bitbucket PR sync**](#bitbucket) — same push/pull workflow for Bitbucket Cloud PRs
-- [**Create PRs from UI**](#creating-pull-requests-from-the-ui) — open pull requests on GitHub or Bitbucket directly from the toolbar when no PR exists
+- [**GitLab PR sync**](#gitlab) — view GitLab pull requests with your token, self-managed hosts through `GITLAB_HOST`, push and pull comments
+- [**Create PRs from UI**](#creating-pull-requests-from-the-ui) — open pull requests on GitHub, Bitbucket or GitLab directly from the toolbar when no PR exists
 - [**PR lifecycle actions**](#managing-prs-lifecycle-actions) — approve, request changes, comment, merge, close, reopen, toggle draft, and edit PR title/description directly from the toolbar dropdown
 - [**File browser**](#the-file-browser) — navigate repo tree with syntax highlighting (`branchdiff tree`)
 - [**Code tours**](#code-tours) — AI-generated guided walkthroughs of your codebase

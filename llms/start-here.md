@@ -11,11 +11,26 @@ Install branchdiff and get oriented. The points just below are the whole story i
 branchdiff takes a task from idea to merged pull request on your own machine. Your AI tool does the work; you see every change, test it for real, and decide what ships.
 
 - **Hand over a task** — the [yard board](#yard-a-ticket-board-your-ai-tool-works-through) specs, plans and builds tickets in their own checkouts, and asks when it is unsure. It is not only for developers: start a board as a product manager, researcher, designer or writer (`yard init --role <name>`) and it gets that work's own stages, words and approval points
-- **See any change** — working tree, commits, branches, tags, or a GitHub/Bitbucket PR, in split, unified, or full-file layouts, with inline comments that persist across commits
+- **See any change** — working tree, commits, branches, tags, or a GitHub/Bitbucket/GitLab PR, in split, unified, or full-file layouts, with inline comments that persist across commits
 - **Review and fix with any AI** — `branchdiff code review` / `code resolve`, or the skills in Claude Code, opencode and every `SKILL.md`-reading agent
 - **Test the running app** — [QA mode](#qa-mode) runs your test cases, records them and files what fails
 - **Show it and ship it** — [a narrated video](#showcase) of the change, then the pull request, with your comments synced
 - **Automate PR review** — `branchdiff auto` reviews your open pull requests, on a schedule if you like
+- **Give one instruction to a team** — [`branchdiff team`](#ai-team-several-boards-on-one-instruction): a lead plans, members build, test or write on boards of their own, and you get one report
+
+### Start where you are
+
+Each of these works on its own, with nothing before it. Take the one you need now and add the next when you want it.
+
+| You want to | Type |
+| --- | --- |
+| See a change and comment on it | `branchdiff` |
+| Let your AI tool review it, then fix it | `branchdiff code review` |
+| Test the running app | `branchdiff qa` |
+| Show it in a video | `branchdiff showcase` |
+| Review every open pull request | `branchdiff auto` |
+| Hand over a task and get it back done | `branchdiff yard` |
+| Give one instruction to a whole team | `branchdiff team` |
 
 Everything later in this guide expands one of these. Start with [Getting started](#getting-started) to install, or skim the [Quick Reference](#quick-reference) for the command you need.
 
@@ -23,7 +38,7 @@ Everything later in this guide expands one of these. Start with [Getting started
 
 ## How your work flows
 
-There are two ways in. Start from a **task** and let the [yard board](#yard-a-ticket-board-your-ai-tool-works-through) carry it, or start from **code you already have** and run each step yourself. Both meet at the same review, test and ship steps.
+There are two ways in. Start from a **task** and let the [yard board](#yard-a-ticket-board-your-ai-tool-works-through) carry it, or start from **code you already have** and run each stage yourself. Both meet at the same review, test and ship stages.
 
 ```
   FROM A TASK                        FROM CODE YOU HAVE
@@ -45,7 +60,7 @@ There are two ways in. Start from a **task** and let the [yard board](#yard-a-ti
                     pull request
 ```
 
-| Step | On the board | By hand |
+| Stage | On the board | By hand |
 | --- | --- | --- |
 | Say what you want | Add a ticket with a short brief | Write the code, yourself or with your AI tool |
 | Plan and build | The `spec`, `plan` and `build` [stages](#yard-a-ticket-board-your-ai-tool-works-through), run by your AI tool in the ticket's own checkout | — |
@@ -53,7 +68,7 @@ There are two ways in. Start from a **task** and let the [yard board](#yard-a-ti
 | Review and fix | The `review` stage | [`code review`, `code resolve`](#ai-review) |
 | Test and fix | The `qa` stage | [`qa run`, `qa resolve`](#qa-mode) |
 | Ship | The `pr` stage opens the pull request | [`pr create`](#platform-integrations) |
-| Show it | Run [`showcase`](#showcase) on the ticket's branch; the video appears on the ticket | `showcase` |
+| Show it | The `showcase` stage makes a short video; it is in the ticket's **Files** | [`showcase`](#showcase) |
 
 On the board you choose which stages a ticket goes through, which skills guide each one (yours or the built-in ones), and where it stops for your approval. Workers ask when they are unsure, and you can leave a note or chat with them at any time.
 
@@ -73,11 +88,14 @@ On the board you choose which stages a ticket goes through, which skills guide e
 
 ## Workflow guides
 
-Ten short guides explain how each part of branchdiff works, one workflow per guide, in plain words, with screenshots from a demo project and, where one exists, a link to its video guide on YouTube. Start with [the overview](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guides-start-here/), or open the one you need. They are online pages; the rest of this guide holds the full detail and every command.
+Short guides explain how each part of branchdiff works, one workflow per guide, in plain words, with screenshots from a demo project and, where one exists, a link to its video guide on YouTube. Start with [the overview](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guides-start-here/), or open the one you need. They are online pages; the rest of this guide holds the full detail and every command.
+
+Rather watch first? [The idea in 43 seconds](https://www.youtube.com/watch?v=qkIMFiupXD0), or [a whole day, from an idea to finished work, in seven and a half minutes](https://www.youtube.com/watch?v=ROqkR8IsvM4).
 
 | Guide | What it covers |
 | --- | --- |
 | [Yard task board](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guide-yard-task-board/) | Queue tickets and let AI workers do them stage by stage |
+| [AI team](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guide-ai-team/) | One instruction for a lead and its members |
 | [See and review a change](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guide-see-and-review-a-change/) | Any change in a browser, with comments that last |
 | [AI review and fix](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guide-ai-review-and-fix/) | An AI reviews, then fixes, and you read everything |
 | [QA](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guide-qa/) | Test cases run against the real app, recorded |
@@ -148,7 +166,7 @@ Requires **Node.js 18+** and `git` on your PATH.
 pip install --upgrade branchdiff
 ```
 
-Also works with `uv tool install --upgrade branchdiff` or `pipx install --upgrade branchdiff`. Auto-selects the correct binary for your OS and architecture. No Node.js required.
+Also works with `uv tool install branchdiff` or `pipx install branchdiff`. Auto-selects the correct binary for your OS and architecture. No Node.js required.
 
 #### Option 8: Scoop (Windows)
 
@@ -183,24 +201,28 @@ sudo apt update && sudo apt install branchdiff
 | **Node.js** (npm/pnpm/yarn/npx installs only — not needed for the standalone binary, Homebrew, Scoop, pip/uv/pipx, or apt) | 18+                                                                                                                                                                                                                                     |
 | **git**                                                                                                                    | Any version. Older `git` (pre-2.31, e.g. the git 2.17/2.25 that ships by default on Ubuntu 18.04/20.04) is fully supported — repo-root resolution detects and falls back cleanly when a `git` build predates a flag branchdiff prefers. |
 
-`branchdiff auto cron add`/`cron list`/`cron remove` are **Unix only** — not available on Windows. On macOS they're backed by launchd (user LaunchAgents); on Linux by `cron`/`crond` crontab entries. The `--start`/`--end` cron-expr vocabulary and `cronId` are the same on both. Everything else, including a plain `--watch` loop without `cron`, works identically on every OS above.
+`branchdiff auto cron add`/`cron list`/`cron remove` are **Unix only** — not available on Windows. On macOS they're backed by launchd (user LaunchAgents); on Linux by `cron`/`crond` crontab entries. The `--start`/`--end` cron-expr vocabulary and `cronId` are the same on both. Everything else, including a plain `--watch` loop without `cron`, works the same on every OS above, except what the table marks: on Windows the ticket board and AI teams need WSL, and QA and the connector for AI tools work partly.
 
 **What works where.** "Partly" means it works with a gap, named in the last column.
 
 | Feature | macOS | Linux | Windows | WSL | Note |
 | --- | --- | --- | --- | --- | --- |
 | Diff viewer and comments | Yes | Yes | Yes | Yes |  |
-| AI review and resolve | Yes | Yes | Yes | Yes | needs one AI tool (Claude Code, Codex, Gemini CLI, opencode, Antigravity, Grok Build, GitHub Copilot CLI or pi) |
+| AI review and resolve | Yes | Yes | Yes | Yes | needs one AI tool (Claude Code, Codex, Gemini CLI, opencode, Antigravity, Grok Build, GitHub Copilot CLI, Cursor or pi) |
 | Pull requests and their comments on GitHub | Yes | Yes | Yes | Yes |  |
 | Yard ticket board | Yes | Yes | No | Yes | on Windows it runs inside WSL |
+| branchdiff inside your AI tool (connector) | Yes | Partly | Partly | Partly | needs an AI tool that takes connectors; tried on macOS, not yet on Linux, Windows or WSL, and on Windows the tools that have a command of their own are added by you |
 | Scheduled reviews (auto cron) | Yes | Yes | No | Partly | macOS uses launchd and Linux cron; Windows has no scheduler support, and WSL needs cron running |
+| Starting an AI team when you sign in | Yes | Yes | No | Partly | macOS uses a LaunchAgent and Linux systemd; Linux without systemd and WSL get written steps, and on Windows a team runs inside WSL |
 | Desktop notifications | Yes | Partly | Yes | No | Linux needs a running notification daemon; WSL and bare SSH have none |
-| QA of web apps | Yes | Yes | Yes | Yes |  |
-| QA videos | Yes | Yes | Yes | Yes | Linux needs Noto fonts for languages not written in Latin letters |
+| QA of web apps | Yes | Yes | Partly | Yes | built and tested on macOS and Linux; not yet tried on Windows, where command-line cases are not recorded |
+| QA videos | Yes | Yes | Partly | Yes | not yet tried on Windows; Linux needs Noto fonts for languages not written in Latin letters |
 | Narration (--voice) | Yes | Yes | Yes | Yes | macOS and Windows speak with no setup; Linux needs eSpeak NG, or a natural voice from branchdiff voice setup |
 | Showcase videos | Yes | Yes | Yes | Yes | Linux needs Noto fonts for languages not written in Latin letters |
 | QA on a copy of your database | Yes | Yes | Yes | Yes | needs the client tools of your database |
 | Phone and remote access | Yes | Yes | Partly | Partly | tested on macOS and Linux; on Windows and WSL it has not been tried |
+| Teaching a model one job (AI model team) | Yes | Partly | No | Partly | macOS needs Apple silicon; Linux and WSL need an NVIDIA card and have not been tried; on Windows it runs inside WSL |
+| Running your own model in an app | Yes | Yes | Yes | Yes | optional: the training program can run the model too |
 
 ### Outside tools branchdiff uses
 
@@ -229,6 +251,10 @@ branchdiff never ships these programs. Each one is free and comes from its own p
 | Tailscale | Phone and remote access | No | https://tailscale.com/download |
 | PostgreSQL client tools | QA on a copy of your database | No | https://www.postgresql.org/download/ |
 | MongoDB Database Tools | QA on a copy of your database | No | https://www.mongodb.com/docs/database-tools/installation/ |
+| Python 3 | Teaching a model one job (AI model team) | No | https://www.python.org/downloads/ |
+| MLX-LM | Teaching a model one job (AI model team) | No | https://github.com/ml-explore/mlx-lm |
+| Unsloth | Teaching a model one job (AI model team) | No | https://unsloth.ai/docs |
+| Ollama | Running your own model in an app | No | https://ollama.com/download |
 
 ---
 
@@ -246,7 +272,9 @@ The `update` command auto-detects your installation method and runs the appropri
 | **pnpm**              | `pnpm add -g @encryptioner/branchdiff@latest`                   |
 | **yarn**              | `yarn global add @encryptioner/branchdiff@latest`               |
 | **Homebrew**          | `brew upgrade branchdiff`                                       |
-| **pip / uv / pipx**   | `pip install --upgrade branchdiff`                              |
+| **pip**               | `pip install --upgrade branchdiff`                              |
+| **uv**                | `uv tool install branchdiff@latest`                             |
+| **pipx**              | `pipx upgrade branchdiff`                                       |
 | **Scoop**             | `scoop update branchdiff`                                       |
 | **apt**               | `sudo apt update && sudo apt install --only-upgrade branchdiff` |
 | **Standalone binary** | Downloads the latest binary from GitHub Releases                |
@@ -279,7 +307,7 @@ To override detection:
 ```bash
 branchdiff update --pm npm      # Force npm
 branchdiff update --pm brew     # Force Homebrew
-branchdiff update --pm pip      # Force pip
+branchdiff update --pm pip      # Force pip (also: uv, pipx)
 branchdiff update --pm scoop    # Force Scoop
 branchdiff update --pm apt      # Force apt
 branchdiff update --pm binary   # Force standalone binary download
@@ -297,6 +325,47 @@ Installation
 
 Detection resolves symlinks to find the actual package manager store, checks `pnpm list -g` / `npm list -g` for explicit ownership, and falls back to checking which package managers are available on the system.
 
+### Files from an older version
+
+Version 3.2.0 keeps everything in one `.branchdiff` folder. Bring your older files there once:
+
+```bash
+branchdiff migrate --dry-run     # every move, and what has to stop first; changes nothing
+branchdiff migrate               # do it, for all your projects, from any folder
+branchdiff migrate --undo        # move the files back, and say how to install the older version
+```
+
+The first command after an update offers this by itself. In a script or a schedule nobody can answer, so it stops and says `Your files are from an older version. Run: branchdiff migrate`.
+
+| Before 3.2.0 | Now |
+|---|---|
+| `.branchdiff.json` in a project | `.branchdiff/settings.json` (only with `--shared`, see below) |
+| `.branchdiff-yard/` | `.branchdiff/yard/` |
+| `.worktrees/` | `.branchdiff/worktrees/` (only what branchdiff made; checkouts of other tools stay) |
+| `~/.branchdiff/config.json` | `~/.branchdiff/settings.json` |
+| `~/.branchdiff/<code>/` | `~/.branchdiff/repos/<project>-<code>/` |
+| sign-in and usage files in `~/.branchdiff/` | `~/.branchdiff/account/` |
+| logs, schedules, the page's theme and lists of what runs | `~/.branchdiff/state/` |
+
+**Nothing is deleted.** Settings, reviews and boards are copied first, to `~/.branchdiff/safety-copies/`. Then the files are moved, and every comment, ticket and checkout is looked for again. If one is missing, that project is put back and named, with the reason, and the others go on: only its own commands wait. Reviews that no version can open stay in the safety copies. A power cut in the middle is no problem: run it again and it finishes. Sign-ins and passwords are moved, never copied. Delete the safety copies yourself when you are sure all is well.
+
+**Everything of branchdiff has to stop first.** The command lists what runs and stops it after your yes. A ticket stage that is stopped starts again later. Restart your open AI tools afterwards: each may still hold the older branchdiff. On a system that does not show which programs run, like a small container, it asks you to close your AI tools yourself.
+
+**Update every branchdiff on the computer,** for example one under another Node version. An older one goes on writing to the older places. The next `branchdiff migrate` adds its reviews to the others.
+
+**The settings your team shares** stay in `.branchdiff.json` until you say otherwise, and are still read there. When everybody has 3.2.0, one person runs `branchdiff migrate --shared` in the project and commits the move with the command it prints. It moves the shared file of that project only. Until then nobody can change a shared value.
+
+**Tools that skip `.worktrees/`** (ESLint, TypeScript, Jest and others) should skip `.branchdiff/` instead.
+
+| Option | What it does |
+|---|---|
+| `[version]` | Up to one version, oldest migration first. Left out: the version you have |
+| `--here` | Only the shared home files and the project you are in. Its commands work at once; other projects wait until you run `branchdiff migrate` |
+| `--repo-paths <paths>` | Also these projects, or every project in these folders, if branchdiff has no record of them |
+| `--stop` | Stop everything that runs without asking |
+| `--yes` | Do not ask when nothing has to stop |
+| `--json` | The result for a script; exit code 1 when something is left |
+
 ### Quick Reference
 
 | I want to…                               | Command                                                             |
@@ -306,6 +375,7 @@ Detection resolves symlinks to find the actual package manager store, checks `pn
 | Compare two branches                     | `branchdiff main feat`                                              |
 | View a GitHub PR                         | `branchdiff https://github.com/owner/repo/pull/123`                 |
 | View a Bitbucket PR                      | `branchdiff https://bitbucket.org/workspace/repo/pull-requests/123` |
+| View a GitLab PR                         | `branchdiff https://gitlab.com/group/project/-/merge_requests/123`  |
 | Browse repo files                        | `branchdiff tree`                                                   |
 | Review a PR without switching branches   | `branchdiff <pr-url> --worktree`                                    |
 | Auto-review my open PRs                  | `branchdiff auto --tool claude`                                     |
@@ -322,10 +392,10 @@ Detection resolves symlinks to find the actual package manager store, checks `pn
 | Inspect a single commit                  | Click any commit in the sidebar while viewing a branch diff         |
 | Show repo info & installation            | `branchdiff info`                                                   |
 | See where things stand here              | `branchdiff status [--json]`                                        |
-| List every command by task               | `branchdiff commands [group] [--json]`                              |
+| List every command by task               | `branchdiff commands [group or command] [--json] [--full]`          |
 | Clear UI state                           | `branchdiff state reset` (`--scope <key>` wipes one scope only)      |
 | Show PR status                           | `branchdiff pr info [--json]`                                       |
-| Create a PR                              | `branchdiff pr create --title "Fix" --source feat --dest main`      |
+| Create a PR for the branches I compare   | `branchdiff pr create --title "Fix"`                                |
 | Merge a PR                               | `branchdiff pr merge`                                               |
 | Approve a PR                             | `branchdiff pr approve --comment "LGTM"`                            |
 | Push comments to PR                      | `branchdiff sync push`                                              |
@@ -340,6 +410,14 @@ Detection resolves symlinks to find the actual package manager store, checks `pn
 | Review QA findings in the browser        | `branchdiff qa`                                                     |
 | QA mode reference for AI agents          | `branchdiff qa guide`                                               |
 | Ticket board worked by your AI tool      | `branchdiff yard`                                                   |
+| See what the board needs from me         | `branchdiff yard status`                                            |
+| Give one instruction to an AI team       | `branchdiff team`                                                   |
+| Watch a demo team, with nothing set up   | `branchdiff team demo`                                              |
+| Read and approve what a team wrote       | `branchdiff team outbox`                                            |
+| Use branchdiff from my AI tool           | `branchdiff connector add`                                          |
+| See what my AI tools did on my boards    | `branchdiff record`                                                 |
+| See, change and share settings           | `branchdiff settings`                                               |
+| Move files from an older version         | `branchdiff migrate`                                                |
 | Dark mode / unified view                 | `branchdiff main --dark --unified`                                  |
 | Clean up stale PR worktrees across repos | `branchdiff prune-worktrees --repo-paths ~/work`                    |
 

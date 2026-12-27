@@ -159,13 +159,21 @@ branchdiff https://bitbucket.org/workspace/repo/pull-requests/123
 
 Requires authentication — the CLI checks for Bitbucket credentials via environment variables (`BITBUCKET_USERNAME` and `BITBUCKET_API_TOKEN`) or `~/.branchdiff/credentials.json` — see [Bitbucket](#bitbucket) for the full setup and required scopes. Automatically detects the base and source branches, handles cross-repo PRs (forks), and displays branch info in the terminal.
 
+### Viewing a GitLab pull request
+
+```bash
+branchdiff https://gitlab.com/group/project/-/merge_requests/123
+```
+
+The address uses GitLab's own `merge_requests` path. It needs a GitLab token (`GITLAB_TOKEN`, or `"gitlab"` in `~/.branchdiff/credentials.json`); a self-managed GitLab also needs `GITLAB_HOST`. See [GitLab](#gitlab) for the token scope, the host rules and what differs from GitHub and Bitbucket.
+
 ---
 
 ## Diff modes
 
 ### Git mode (default)
 
-Standard `git diff branch1..branch2` — compares commit ancestry.
+Standard `git diff branch1...branch2`: what changed on the second branch since the two went apart.
 
 ```bash
 branchdiff main feat            # git mode is the default
@@ -251,7 +259,7 @@ The top toolbar adapts to your current session and shows relevant controls:
 Filter badges appear at the top of the file sidebar to narrow the file list by state:
 
 - **Commented** / **Uncommented** — files with or without open review comments
-- **Resolved** — files with resolved comment threads, whether resolved locally or on the remote platform (GitHub/Bitbucket) — the fastest way to find review feedback that's already been addressed
+- **Resolved** — files with resolved comment threads, whether resolved locally or on the remote platform (GitHub/Bitbucket/GitLab) — the fastest way to find review feedback that's already been addressed
 - **Viewed** / **Unviewed** — files marked as reviewed or not yet seen
 - **Stale** — files that were viewed but have since changed (amber dot indicator)
 - **Collapsed** / **Expanded** — minimized or expanded diffs
@@ -279,7 +287,7 @@ The active criterion and direction are check-marked in the menu. Your choice is 
 
 Right-click anywhere in the file tree for quick access to bulk operations:
 
-- **On a folder:** View all / Unview all files in that folder; Expand all / Collapse all diffs in that folder
+- **On a folder:** Mark all viewed / Mark none viewed, for the files in that folder; Expand all / Collapse all diffs in that folder
 - **On a file:** View / Unview the file; Expand / Collapse its diff
 
 The menu shows only relevant actions based on the current state — e.g., if all files in a folder are already expanded, only "Collapse all" is shown.
@@ -288,7 +296,7 @@ The menu shows only relevant actions based on the current state — e.g., if all
 
 Click the **eye icon** on any file header (or press `r`) to mark it as reviewed. The toolbar shows a progress indicator tracking how many files you have reviewed. If a viewed file's content changes later, it's automatically flagged as **stale** (amber dot) so you can re-review it — filter by the **Stale** badge to find them.
 
-Use **View all** and **Unview all** buttons in the toolbar for batch operations on all files, or right-click any folder in the file tree and select **View all** / **Unview all** to bulk-update files within that folder.
+**Mark all viewed** and **Mark none viewed** in the toolbar do it for all files. For one folder, right-click it in the file tree: the same two are there.
 
 ### Expanding and collapsing diffs
 

@@ -25,7 +25,7 @@ branchdiff main..feature --new          # archive + restart
 
 ### PR-linked sessions reset automatically on a new PR
 
-If the compared branches also match an open GitHub/Bitbucket PR, branchdiff remembers that PR's number alongside the session. If that PR closes and a **different** PR later opens for the same branch names, branchdiff notices the PR number changed — the next time it looks up the PR (opening the diff, `branchdiff auto`, or `review run --url`) — and starts a fresh session automatically, same effect as `--new` but without you having to remember it. The old PR's comments are archived, not deleted; see them with `branchdiff session history`.
+If the compared branches also match an open GitHub/Bitbucket/GitLab PR, branchdiff remembers that PR's number alongside the session. If that PR closes and a **different** PR later opens for the same branch names, branchdiff notices the PR number changed — the next time it looks up the PR (opening the diff, `branchdiff auto`, or `review run --url`) — and starts a fresh session automatically, same effect as `--new` but without you having to remember it. The old PR's comments are archived, not deleted; see them with `branchdiff session history`.
 
 ### Snapshot reviews — ephemeral
 
@@ -64,7 +64,7 @@ Click the **+** button that appears on any diff line to start a comment thread. 
 | `Shift+Enter`                   | Hard line break within a paragraph |
 | `ArrowDown` (inside code block) | Exit code block and continue below |
 
-Comments are stored as standard GitHub-Flavored Markdown and render correctly when synced to GitHub or Bitbucket. Every thread's first comment shows a small "reviewed at `<sha>`" line underneath (plus `file:line` for inline threads) — visible here and, once you `sync push`, on the remote PR comment too — so it's always clear which commit a finding applies to. Because that line changes with the commit, `sync push` recognizes an already-posted comment by its remote id rather than its exact text, so running it again after the PR picks up new commits never reposts what's already there.
+Comments are stored as standard GitHub-Flavored Markdown and render correctly when synced to GitHub, Bitbucket or GitLab. Every thread's first comment shows a small "reviewed at `<sha>`" line underneath (plus `file:line` for inline threads) — visible here and, once you `sync push`, on the remote PR comment too — so it's always clear which commit a finding applies to. Because that line changes with the commit, `sync push` recognizes an already-posted comment by its remote id rather than its exact text, so running it again after the PR picks up new commits never reposts what's already there.
 
 ### Severity tags
 
@@ -87,7 +87,7 @@ Tags appear as colored badges in the UI, making it easy to scan comment threads 
 
 ### Thread navigation
 
-Use the **comment count button** in the toolbar to see a dropdown of all open threads. Click any thread to jump directly to it. The toolbar also shows counts for open vs. resolved threads.
+Use the **comment count button** in the toolbar to see a dropdown of all open threads. Click any thread to jump directly to it, or press `.` and `,` to go through the open ones from top to bottom. The copy icon on a thread gives the command that resolves it in a terminal. The toolbar also shows counts for open vs. resolved threads.
 
 ### General-comments jump
 
@@ -137,7 +137,7 @@ branchdiff code context             # gather your AI tools' memories into a port
 | _(nothing)_ | `branchdiff code review` | Your working tree — what bare `branchdiff` opens |
 | A ref | `branchdiff code review HEAD~3` | Everything since that ref |
 | A range, or two refs | `branchdiff code review main..feature` | One branch against another |
-| A PR URL | `branchdiff code review https://github.com/o/r/pull/12` | A GitHub or Bitbucket pull request |
+| A PR URL | `branchdiff code review https://github.com/o/r/pull/12` | A GitHub, Bitbucket or GitLab pull request (GitLab: a merge request address) |
 | A branchdiff URL | `branchdiff code resolve 'http://localhost:5391/diff?b1=main&b2=feature'` | The session open in your browser |
 | A thread id (`code resolve` only) | `branchdiff code resolve 3f9a1c2e` | One comment thread — full id or its first 8 characters |
 | `--port <n>` / `--session <id>` / `-y` | `branchdiff code resolve --port 5391` | A session that is already running |
@@ -148,8 +148,8 @@ A session that is already running for the target is reused; otherwise one is sta
 
 1. `--exec "<command>"` — any command that reads instructions on stdin
 2. `--tool <name>` — `claude`, `opencode`, `codex`, `gemini`, `cursor`, `antigravity`, `grok`, `copilot`, `pi` (the last three unmeasured)
-3. `"review": { "tool": "claude" }` in `.branchdiff.json` or `~/.branchdiff/config.json`
-4. `"auto": { "tool": … }` in `~/.branchdiff/config.json`
+3. `"review": { "tool": "claude" }` in `.branchdiff/settings.json` or `~/.branchdiff/settings.json`
+4. `"auto": { "tool": … }` in `~/.branchdiff/settings.json`
 5. the first AI CLI found on your PATH — branchdiff says which one it picked and how to pin it
 
 A known tool gets its unattended-approval flag and its token-tracking flag added for you, with the same [deny-list reminder](#classic-vs-skill-mode-why-both-need-auto-approve) `auto` prints.
@@ -160,7 +160,7 @@ A known tool gets its unattended-approval flag and its token-tracking flag added
 | --- | --- |
 | `--prompt <text>` / `--prompt-file <path>` | Extra instructions for this pass, on top of the built-in ones (file text first) |
 | `--additional-skill <name>` | Merge an installed `<name>-review` / `<name>-resolve` skill's guidance into the same pass (repeatable) |
-| `--worktree` / `--worktree-remove` | Work inside `.worktrees/` so your branch and working tree are untouched; remove it afterwards when it holds no changes |
+| `--worktree` / `--worktree-remove` | Work inside `.branchdiff/worktrees/` so your branch and working tree are untouched; remove it afterwards when it holds no changes |
 | `--notify` | Desktop notification on start, finish and failure |
 | `--timeout <seconds>` | How long to wait for the AI (default 600) |
 | [`--lean` / `--no-lean`](#lean-agents-lean) | Start the agent with only what the pass needs |
@@ -184,7 +184,7 @@ A known tool gets its unattended-approval flag and its token-tracking flag added
 branchdiff code review main..feature --focus security
 branchdiff code review https://github.com/o/r/pull/12 --worktree --push --approve
 branchdiff code resolve main..feature --prompt "must-fix threads only"
-branchdiff code resolve main..feature --worktree     # fixes land in .worktrees/, not your checkout
+branchdiff code resolve main..feature --worktree     # fixes land in .branchdiff/worktrees/, not your checkout
 ```
 
 **Before you run `code resolve`:** the AI edits files unattended. Without `--worktree` the fixes land in your current checkout next to any uncommitted work — branchdiff warns when there is some, and lists the files it changed afterwards. Commit or stash first, or use `--worktree`, to keep the two apart. Only one resolve runs per repository at a time, shared with [`qa resolve`](#fixing-findings-with-an-agent-qa-resolve).
@@ -196,10 +196,10 @@ To replace the built-in instructions with your own skill entirely, use [`auto --
 Slash commands for when you are already inside an agent session and want the review or the fix to happen there. Install skills once, then use them in any session:
 
 ```bash
-branchdiff skill add   # creates .claude/skills/branchdiff-{review,resolve,context,qa,showcase,yard}/SKILL.md
+branchdiff skill add   # creates .claude/skills/branchdiff-{review,resolve,context,qa,showcase,yard,team}/SKILL.md
 ```
 
-The review, resolve, qa, showcase and yard skills are short stubs: they run `branchdiff skill show <review|resolve|qa|showcase|yard>` and follow its output, so a `branchdiff update` refreshes their instructions without re-running `skill add`. Run that command yourself to read the steps. (`context` is installed in full, so it works on a machine without branchdiff.)
+The review, resolve, qa, showcase, yard and team skills are short stubs: they run `branchdiff skill show <review|resolve|qa|showcase|yard|team>` and follow its output, so a `branchdiff update` refreshes their instructions without re-running `skill add`. Run that command yourself to read the steps. For `review` it prints what an ordinary review needs and says when to print one of the other sections (pull request address, extra arguments, stacked pull requests, change map, verdict): `branchdiff skill show review --section "Change map"`. `--toc` lists the sections and `--all` prints everything. `branchdiff auto`, `branchdiff code review` and `branchdiff --review --skill` always give your AI tool all of it. (`context` is installed in full, so it works on a machine without branchdiff.)
 
 **Want branchdiff's skills through a standard plugin system instead?** [`branchdiff-releases`](https://github.com/Encryptioner/branchdiff-releases) distributes the same skills standalone — plugin version always matches this CLI's version.
 
@@ -232,7 +232,7 @@ curl -fsSL https://encryptioner.github.io/branchdiff-releases/install-skill.sh |
 
 ```bash
 branchdiff skill add --type review           # review skill only
-branchdiff skill add --type resolve          # resolve skill only (also: context, qa, showcase, yard)
+branchdiff skill add --type resolve          # resolve skill only (also: context, qa, showcase, yard, team)
 branchdiff skill add --name myproject        # custom slash command prefix
 branchdiff skill add --force                 # replace files branchdiff didn't write
 ```
@@ -264,7 +264,7 @@ branchdiff auto --tool claude --additional-skill ai-context --resolve --addition
 /branchdiff-review additional-skill: ai-context      # in a chat
 ```
 
-Or for every `auto` run of a repo, in its `.branchdiff.json`: `"auto": { "additionalSkill": ["ai-context"], "additionalResolveSkill": ["ai-context"] }`.
+Or for every `auto` run of a repo, in its `.branchdiff/settings.json`: `"auto": { "additionalSkill": ["ai-context"], "additionalResolveSkill": ["ai-context"] }`.
 
 **From the terminal — `branchdiff code context`.** The same skill, run unattended with the AI CLI you already have; every question it would ask is a flag, and what you leave out takes the default (every source found, every kind of content, a portable file, update an earlier output):
 
@@ -326,9 +326,12 @@ comma-separated list to install in several places at once.
 | `pi-project`                 | `.pi/skills`                       | This repo, pi              |
 | `pi-user`                    | `~/.pi/agent/skills`               | Every repo, pi             |
 
-Short aliases: `claude`/`project`/`local`, `user`/`global`/`home`, `opencode`, `agents`.
+**Easiest: name your AI tool.** `--target codex` puts the skills into the folder of this repo that Codex reads. It works with `claude`, `codex`, `gemini`, `antigravity`, `opencode`, `copilot`, `grok` and `pi`. More short names: `project`/`local`, `user`/`global`/`home`, `agents`.
+
+Without `--target` the skills go into Claude Code's folder, which most AI tools read, or into the folder of the AI tool you have when it does not read that one. The output says who reads the folder, and names each AI tool on this computer that does not, with the command for it.
 
 ```bash
+branchdiff skill add --target codex                    # this repo, for one AI tool
 branchdiff skill add --target user                     # every repo on this machine
 branchdiff skill add --target claude-user,opencode-user
 branchdiff skill add --dir ~/my-skills                 # an exact directory, taken literally
@@ -344,7 +347,7 @@ Claude Code, opencode, and the tool-neutral `.agents` convention all read.
 
 #### Updating installed skills
 
-The review, resolve and qa skills read their steps from `branchdiff skill show`, so
+All skills but `context` read their steps from `branchdiff skill show`, so
 `branchdiff update` refreshes the steps by itself. Re-run `branchdiff skill add` only
 when `branchdiff update` says the skills changed (their trigger text or arguments).
 It rewrites what it wrote before and leaves your own work alone:
@@ -385,6 +388,12 @@ The skill parses out the server address, base branch (`b1`), source branch (`b2`
 /branchdiff-review https://bitbucket.org/workspace/repo/pull-requests/123
 ```
 
+**4. GitLab PR URL** (GitLab calls it a merge request; same — auto-creates a session):
+
+```
+/branchdiff-review https://gitlab.com/group/project/-/merge_requests/123
+```
+
 For PR URLs, the skill runs `branchdiff <pr-url> --no-open` under the hood — that command checks out the PR locally, derives base/compare refs, and starts the session.
 
 **Multiple sessions per repo can run in parallel** — one per ref pair. `branchdiff <pr-url>` reuses an existing session only when the repo _and_ the derived ref pair both match. If your workspace already has sessions running for unrelated refs, the PR URL starts a new one alongside them.
@@ -395,7 +404,7 @@ For PR URLs, the skill runs `branchdiff <pr-url> --no-open` under the hood — t
 
 **Desktop notifications — `--notify`.** Add `--notify` to `/branchdiff-review` or `/branchdiff-resolve` (e.g. `/branchdiff-review <url> --notify`) to get a desktop toast when the pass starts and when it completes — useful if you step away from the chat during a long review. It fires via `branchdiff agent notify` and is off by default. It only applies when you run the skill yourself; when `branchdiff auto` drives a skill, `auto` fires its own toasts and the skill stays silent.
 
-> **Session lifecycle** — a skill-created session keeps running in the background until you stop it explicitly (`branchdiff killall` or `branchdiff kill --port N`). It does **not** auto-end when the review/resolve pass completes. The skill prints the session URL at the end of each run so you can jump back to the browser. If the session was started with `--worktree`, its `.worktrees/pr-<n>` checkout is _not_ removed when you stop it — add `--worktree-remove` to `kill`/`killall` to clean it up too (kept and reported instead if it holds untracked or modified files).
+> **Session lifecycle** — a skill-created session keeps running in the background until you stop it explicitly (`branchdiff killall` or `branchdiff kill --port N`). It does **not** auto-end when the review/resolve pass completes. The skill prints the session URL at the end of each run so you can jump back to the browser. If the session was started with `--worktree`, its `.branchdiff/worktrees/pr-<n>` checkout is _not_ removed when you stop it — add `--worktree-remove` to `kill`/`killall` to clean it up too (kept and reported instead if it holds untracked or modified files).
 
 `/branchdiff-review` reads the full diff, analyzes each changed file, and posts inline comments tagged by severity:
 
@@ -449,7 +458,7 @@ The generated skills use `agent file --ref` instead of reading files off disk, s
 
 ### Reviewing your own uncommitted work too
 
-A branch-pair comparison is committed-only by default — exactly `git diff b1..b2`, nothing more. When you want to also see your currently staged or unstaged changes layered onto it (only meaningful once your checked-out branch is one side of the comparison), two independent toggles cover it. Both are off unless you turn them on, and the page URL is the single source of truth — there's no separate saved preference, so whoever opens a link (you, a teammate, or an AI) sees exactly the layers the sender had on.
+A branch-pair comparison is committed-only by default — exactly `git diff b1...b2`: what changed on the second branch since the two went apart, nothing more. When you want to also see your currently staged or unstaged changes layered onto it (only meaningful once your checked-out branch is one side of the comparison), two independent toggles cover it. Both are off unless you turn them on, and the page URL is the single source of truth — there's no separate saved preference, so whoever opens a link (you, a teammate, or an AI) sees exactly the layers the sender had on.
 
 - **In the browser** — "Include staged"/"Include unstaged" checkboxes appear in the toolbar once your checked-out branch matches `b1` or `b2`. Checking them updates the diff, file tree, and commit list live, and writes the current state into the page URL (`includeStaged=1`/`includeUnstaged=1`); reloading or sharing the link reopens with the same layers on.
 - **From the CLI** — `branchdiff <b1> [b2] --include-staged --include-unstaged` seeds a freshly started session's URL the same way, so the browser opens with those layers on.
@@ -532,7 +541,7 @@ branchdiff agent resolve <thread-id> --summary "Fixed" --sync
 branchdiff agent dismiss <thread-id> --reason "By design" --sync
 ```
 
-`--sync` resolves the matching thread on GitHub (collapsed as resolved) or Bitbucket. It only works for threads that were pushed to the PR first, and it's best-effort — if the remote is unreachable you get a warning and the local resolve still stands.
+`--sync` resolves the matching thread on GitHub (collapsed as resolved), Bitbucket or GitLab. It only works for threads that were pushed to the PR first, and it's best-effort — if the remote is unreachable you get a warning and the local resolve still stands.
 
 ### Any other AI
 
@@ -615,11 +624,11 @@ The map respects the review's scoping: `--files` filters it exactly like the dif
 
 **In the browser**, click the change-map icon in the [toolbar](#the-toolbar) to see the same diagrams without starting a review — nothing is computed until you open the modal, and closing it (or a "view full diagram" popup opened from inside it) never leaves the diff page. A Mermaid/Ascii toggle switches format from that one fetch, and Copy markdown copies whichever format is showing.
 
-The map can also be dropped straight into a PR description: the [create-PR](#creating-pull-requests-from-the-ui) and [edit-PR](#managing-prs-lifecycle-actions) dialogs' description field has an **Insert** row with a **Change map** button that appends the current map to the end of the description as ordinary editable mermaid markdown — the end, never the caret: an inserted block is a self-contained section (its own heading and closing rule) and must not land mid-sentence inside your own prose. The markdown is the same on both platforms, so the Write/Preview toggle renders the real diagram either way while you're still drafting. Bitbucket can't render mermaid on its own page, so on Bitbucket every diagram (the whole-change overview and each section's file drill-down) is converted to an uploaded image automatically at save time — never on insert or while just previewing, so nothing is written to the repo until you actually create or save the PR. Re-clicking after the diff has moved on doesn't duplicate the block — it finds the one already in the description and replaces it, so refreshing a stale map (or the **Commit history** button next to it, same row) is one click, not a manual delete-and-reinsert. The button reads **Update change map** once a block is already present, and a small **×** button next to it removes the block outright. Each inserted block opens with its own `### Change map` / `### Commit history` heading and closes with a `---` rule, so a description carrying both (or either alongside your own prose) reads as clearly bounded sections, not one undifferentiated wall of markdown. A **Clear** button next to the Write/Preview toggle, above the description field, empties the whole field in one click — useful for starting a description over from scratch rather than deleting each inserted block one at a time. Any image in a rendered description preview — an uploaded Bitbucket map included — opens fullscreen on click, with the same zoom in/out/reset controls the change-map diagram dialog has. In either fullscreen viewer — image or diagram — once the content is wider than the dialog the cursor turns into a hand: grab it and drag to pan, which is the quickest way around a zoomed-in diagram or a wide change map. Ctrl/⌘+scroll, or a trackpad pinch, zooms in and out centered on the cursor; plain scroll still scrolls.
+The map can also be dropped straight into a PR description: the [create-PR](#creating-pull-requests-from-the-ui) and [edit-PR](#managing-prs-lifecycle-actions) dialogs' description field has an **Insert** row with a **Change map** button that appends the current map to the end of the description as ordinary editable mermaid markdown — the end, never the caret: an inserted block is a self-contained section (its own heading and closing rule) and must not land mid-sentence inside your own prose. The markdown is the same on every platform, so the Write/Preview toggle renders the real diagram either way while you're still drafting. Bitbucket can't render mermaid on its own page, so on Bitbucket every diagram (the whole-change overview and each section's file drill-down) is converted to an uploaded image automatically at save time — never on insert or while just previewing, so nothing is written to the repo until you actually create or save the PR. Re-clicking after the diff has moved on doesn't duplicate the block — it finds the one already in the description and replaces it, so refreshing a stale map (or the **Commit history** button next to it, same row) is one click, not a manual delete-and-reinsert. The button reads **Update change map** once a block is already present, and a small **×** button next to it removes the block outright. Each inserted block opens with its own `### Change map` / `### Commit history` heading and closes with a `---` rule, so a description carrying both (or either alongside your own prose) reads as clearly bounded sections, not one undifferentiated wall of markdown. A **Clear** button next to the Write/Preview toggle, above the description field, empties the whole field in one click — useful for starting a description over from scratch rather than deleting each inserted block one at a time. Any image in a rendered description preview — an uploaded Bitbucket map included — opens fullscreen on click, with the same zoom in/out/reset controls the change-map diagram dialog has. In either fullscreen viewer — image or diagram — once the content is wider than the dialog the cursor turns into a hand: grab it and drag to pan, which is the quickest way around a zoomed-in diagram or a wide change map. Ctrl/⌘+scroll, or a trackpad pinch, zooms in and out centered on the cursor; plain scroll still scrolls.
 
 ### Stacked PRs — ancestor context (`--stack`)
 
-When a PR's base branch is itself another open PR's head branch — a stacked review — reviewing it alone hides the reasoning and diff of the PR it builds on. `--stack` on `review context`, `review run`, and `auto` detects that immediate ancestor and injects its description and file-level diff summary as a clearly labeled, read-only `## Ancestor Stack Context` section ahead of the diff under review, on both GitHub and Bitbucket.
+When a PR's base branch is itself another open PR's head branch — a stacked review — reviewing it alone hides the reasoning and diff of the PR it builds on. `--stack` on `review context`, `review run`, and `auto` detects that immediate ancestor and injects its description and file-level diff summary as a clearly labeled, read-only `## Ancestor Stack Context` section ahead of the diff under review, on GitHub, Bitbucket and GitLab.
 
 It's opt-in and additive: without `--stack`, output is unchanged. With it, ancestor detection reuses the same PR-list data branchdiff already fetches for other PR-linked features — no new API surface. If no ancestor is found, or the session isn't PR-linked, `--stack` prints an informational line to stderr and the review proceeds normally. On `review run`, `--stack` only applies to the diff/context modes (`--mode review`/`full`, the default) — `--mode resolve` builds its context from open threads, not the diff, so `--stack` has no effect there and prints a note to stderr rather than injecting anything. `auto --stack` carries the same review-pass-only scope — it never applies to `auto`'s separate `--resolve` pass.
 
@@ -708,22 +717,22 @@ Combined with `--detach`, the review runs in the backgrounded child — its outp
 
 ### Reviewing without touching your working tree
 
-`branchdiff <pr-url> --worktree` checks a GitHub or Bitbucket PR out into `.worktrees/pr-<n>` instead of switching your branch, so whatever you had open stays open. `branchdiff review run --worktree` does the same for the AI reviewer, and `--worktree-remove` cleans up afterwards (a worktree holding untracked or modified files is kept and reported, never force-deleted). Since a `<pr-url> --worktree` session stays running until you stop it, its worktree instead cleans up via `branchdiff kill --port N --worktree-remove` (or `killall --worktree-remove`) — same dirty-worktree guard. `branchdiff auto --worktree` also accepts `--worktree-remove` and forwards it to the `review run` it spawns for each PR.
+`branchdiff <pr-url> --worktree` checks a GitHub, Bitbucket or GitLab PR out into `.branchdiff/worktrees/pr-<n>` instead of switching your branch, so whatever you had open stays open. `branchdiff review run --worktree` does the same for the AI reviewer, and `--worktree-remove` cleans up afterwards (a worktree holding untracked or modified files is kept and reported, never force-deleted). Since a `<pr-url> --worktree` session stays running until you stop it, its worktree instead cleans up via `branchdiff kill --port N --worktree-remove` (or `killall --worktree-remove`) — same dirty-worktree guard. `branchdiff auto --worktree` also accepts `--worktree-remove` and forwards it to the `review run` it spawns for each PR.
 
 **A force-pushed branch is reviewed at its new head** — a review checkout is always parked on the exact commit the pull request points at, so a branch rewritten with `git reset --hard` and a force-push is read as it stands now. A same-named local branch left behind on the old commit by an earlier checkout never stands in for it.
 
-**A dirty review checkout is left exactly as it is** — a `.worktrees/pr-<n>` holding untracked or modified files is never re-pointed at a newer commit, for the same reason `--worktree-remove` never deletes one: the files in it are worth more than an automatic refresh. A resolve pass writes its fixes there, so a checkout that has been through `--resolve` stays dirty and stays on the commit it was reviewed at. Clear it when you want the next review to start from the PR's current head:
+**A dirty review checkout is left exactly as it is** — a `.branchdiff/worktrees/pr-<n>` holding untracked or modified files is never re-pointed at a newer commit, for the same reason `--worktree-remove` never deletes one: the files in it are worth more than an automatic refresh. A resolve pass writes its fixes there, so a checkout that has been through `--resolve` stays dirty and stays on the commit it was reviewed at. Clear it when you want the next review to start from the PR's current head:
 
 ```bash
 branchdiff prune-worktrees     # drops stale worktrees, plus any lingering pr-<n>
-git worktree remove --force .worktrees/pr-<n>   # or remove one by hand
+git worktree remove --force .branchdiff/worktrees/pr-<n>   # or remove one by hand
 ```
 
-**A worktree whose directory vanished gets recreated automatically** — if the `.worktrees/pr-<n>` checkout disappears between review cycles (an ephemeral disk reset, a container restart, manual cleanup) while git still has it registered, the next `--worktree` review prunes that stale registration and recreates the checkout rather than failing on a missing directory.
+**A worktree whose directory vanished gets recreated automatically** — if the `.branchdiff/worktrees/pr-<n>` checkout disappears between review cycles (an ephemeral disk reset, a container restart, manual cleanup) while git still has it registered, the next `--worktree` review prunes that stale registration and recreates the checkout rather than failing on a missing directory.
 
 **Seeing where a worktree session landed** — `branchdiff list` prints a `worktree:` line with the checkout path for any session started with `--worktree` (also in `--json` output), and the browser toolbar shows the same as a small badge next to the branch name — hover it for the full path.
 
-**Seeing which PR a session is linked to** — once a branch-pair session is reconciled against a GitHub or Bitbucket PR, `branchdiff list` and every startup banner (`branchdiff <pr-url>`, reattaching to an already-running instance, `--detach`) show a `<platform> #<number>` tag next to `PORT`/`pid` — nothing is shown until the link is known (e.g. a plain `branchdiff main..feature` with no PR yet).
+**Seeing which PR a session is linked to** — once a branch-pair session is reconciled against a GitHub, Bitbucket or GitLab PR, `branchdiff list` and every startup banner (`branchdiff <pr-url>`, reattaching to an already-running instance, `--detach`) show a `<platform> #<number>` tag next to `PORT`/`pid` — nothing is shown until the link is known (e.g. a plain `branchdiff main..feature` with no PR yet).
 
 ---
 
@@ -819,7 +828,7 @@ Start: branchdiff agent diff
 
 ## Agent command reference
 
-> **Full AI agent reference:** `branchdiff agent guide` outputs the complete CLI reference for AI agents — all commands grouped by workflow (comments, PR, sync, sessions, review pipeline). QA mode has its own, `branchdiff qa guide` (see [QA mode](#qa-mode)). **Read a guide cheaply:** `agent guide`, `review guide`, `qa guide` and `yard guide` all answer `--toc` (list the section headings) and `--section <text>` (print only the sections whose heading contains the text; no match exits 2 and lists every section), so an AI tool reads the contents first and pulls just what its task needs.
+> **Full AI agent reference:** `branchdiff agent guide` outputs the complete CLI reference for AI agents — all commands grouped by workflow (comments, PR, sync, sessions, review pipeline). QA mode has its own, `branchdiff qa guide` (see [QA mode](#qa-mode)). **Read a guide cheaply:** `agent guide`, `review guide`, `qa guide` and `yard guide` all answer `--toc` (list the section headings) and `--section <text>` (print only the sections whose heading contains the text; no match exits 2 and lists every section), so an AI tool reads the contents first and pulls just what its task needs. `qa guide` and `yard guide` are long, so without a flag they print only what every task needs (what it is for, the usual loop, exit codes) and the list of sections; `--all` prints everything, for example `branchdiff qa guide --all > QA-AGENTS.md`.
 
 Every command below also takes `--session <id>` / `--port <n>`. With one session open you can leave them off; with several, add one or branchdiff will ask which you meant (see [One AI, one session](#one-ai-one-session)).
 
@@ -892,13 +901,13 @@ branchdiff qa run ABC-123 --tool claude --model opus            # QA agents (pla
 ```
 
 ```json
-// ~/.branchdiff/config.json — the default for every repo
+// ~/.branchdiff/settings.json — the default for every repo
 { "auto": { "model": "claude-sonnet-5-5" }, "review": { "model": "claude-sonnet-5-5" }, "qa": { "model": "claude-sonnet-5-5" } }
-// <risky-repo>/.branchdiff.json — only this repo's passes use Opus
+// <risky-repo>/.branchdiff/settings.json — only this repo's passes use Opus
 { "auto": { "model": "claude-opus-5-5" } }
 ```
 
-**Which one wins** (first match): a model already in your `--exec` text → `--model` → the repo's `.branchdiff.json` → the launch directory's → `~/.branchdiff/config.json` → the tool's own default. `auto` reads `auto.model` **per repo**, so one cron schedule gives each repo its own model. `qa` also reads `qa.<plan|run|resolve>.model`, which beats `qa.model` (`qa test` reads `qa.run.model`, like its tool).
+**Which one wins** (first match): a model already in your `--exec` text → `--model` → the repo's `.branchdiff/settings.json` → the launch directory's → `~/.branchdiff/settings.json` → the tool's own default. A model in settings belongs to the AI tool set beside it: run another tool and it goes without that model, with a warning; add `--model` to give it one. `auto` reads `auto.model` **per repo**, so one cron schedule gives each repo its own model. `qa` also reads `qa.<plan|run|resolve>.model`, which beats `qa.model` (`qa test` reads `qa.run.model`, like its tool).
 
 **In a cron schedule, leave `--model` out** if repos should choose for themselves: a `--model` typed on `auto cron add` is part of every fire's command and beats every repo's own `model`. `auto cron add` prints a note when you combine them across several repos.
 
@@ -934,7 +943,7 @@ branchdiff models set codex low --effort low --fast
 branchdiff models reset claude high                            # back to branchdiff's default
 ```
 
-Only what you change is saved (`~/.branchdiff/model-tiers.json`), so when branchdiff's defaults move to a newer model, every tier you left alone follows. Claude Code's defaults are its own names `opus`, `sonnet` and `haiku`, which always mean the newest model of each kind. A tool with no model in a tier runs on its own default. When a tool says it no longer knows a model, the run's message names the tier and the `models set` line to fix it. `branchdiff doctor` says how many tiers you changed.
+Only what you change is saved (`~/.branchdiff/model-tiers.json`), so when branchdiff's defaults move to a newer model, every tier you left alone follows. Claude Code's defaults are its own names `opus`, `sonnet` and `haiku`, which always mean the newest model of each kind. A tool with no model in a tier runs on its own default. To go back to the tool's own model, use `branchdiff models set <tool> <tier> --model default --effort none`, or empty the field in **Setup → Models**. When a tool says it no longer knows a model, the run's message names the tier and the `models set` line to fix it. A model you chose for one AI tool is never handed to another. `branchdiff doctor` says how many tiers you changed.
 
 Every command that takes `--model` also takes `--tier high|medium|low`, `--effort`, `--fast` and `--subagent-tier` (the tier its subagents are told to use): `code review|resolve|context`, `review run`, the root `--review`, `auto` and the QA agent commands (`qa plan|run|resolve|test`, `showcase --ai`). `--model` wins over `--tier`; a `--tier` on the command line wins over a model in a config file. In config the same words sit beside `model`: `"review": { "tier": "high" }`, `"auto": { "tier", "effort", "fast", "subagentTier" }` (per repository, like `model`), `"qa": { "tier", "effort" }` and per QA command. With none of them set, the command is exactly what it was.
 
@@ -944,12 +953,23 @@ Effort is one scale for every tool (`low`, `medium`, `high`, `max`), passed only
 |---|---|---|---|
 | Claude Code | `--model` (measured) | `--effort` (measured) | not available |
 | Codex | `--model` (docs) | `-c model_reasoning_effort=…` (docs, unmeasured) | `-c service_tier=fast` (docs, unmeasured) |
-| opencode | `-m` (measured) | not available | not available |
+| opencode | `-m` (measured) | not set by branchdiff: its own option is `--variant`, and the values depend on the model. Put it in `--exec` | not available |
 | Antigravity, GitHub Copilot CLI | `--model` (docs, unmeasured) | `--effort` (docs, unmeasured) | not available |
 | pi | `--model` (docs, unmeasured) | `--thinking` (docs, unmeasured) | not available |
 | Grok Build | `--model` (docs, unmeasured) | not available (its docs name no effort values) | not available |
 | Gemini CLI, Cursor | `--model` where documented | not available | not available |
 
-**On the yard board.** Each [yard](#yard-a-ticket-board-your-ai-tool-works-through) stage runs on a tier (on a developer board spec, plan and grill on high, every other stage on medium), read on the AI tool that stage really runs on (a backup account on another tool gets that tool's model for the same tier). Change it for the whole board in **Setup → Models**, or with `branchdiff yard stages model <stage> --tier high` (or `--model <name>`, `--effort`, `--fast`; add `--project <KEY>` for one project); one ticket in its window's **Run settings → Model per stage**, or `branchdiff yard edit <id> --stage-tier build=high`. A worker profile's own model beats the built-in tier but not a setting you made. What each tier means for one board only: `branchdiff models set … --board`, or the tier table in the same Setup section.
+**An effort that is not on this scale,** like `xhigh` or an opencode variant, goes into `--exec`. branchdiff leaves it as it is: `--exec "claude -p --effort xhigh"`, `--exec "opencode run --variant high"`.
+
+**On the yard board.** Each [yard](#yard-a-ticket-board-your-ai-tool-works-through) stage runs on a tier (on a developer board spec, plan and grill on high, every other stage on medium), read on the AI tool that stage really runs on (a backup account on another tool gets that tool's model for the same tier). Change it for the whole board in **Setup → Models**: each stage takes a tier or a model by name, and an effort, and the page shows what will really run. Or with `branchdiff yard stages model <stage> --tier high` (or `--model <name>`, `--effort`, `--fast`; add `--project <KEY>` for one project); one ticket in its window's **Run settings → Model per stage**, or `branchdiff yard edit <id> --stage-tier build=high`. An account profile's own model beats the built-in tier but not a setting you made. What each tier means for one board only: `branchdiff models set … --board`, or the tier table in the same Setup section.
+
+**Another AI tool for one stage** (Claude Code builds, Codex reviews): give the stage an [account profile](#yard-a-ticket-board-your-ai-tool-works-through) of its own. It beats the ticket's account for that stage only; that account's usage limit and backups work as for any other.
+
+```bash
+branchdiff yard worker set codex --tool codex                    # a profile; sign Codex in once: codex login
+branchdiff yard stages model review --worker codex               # --worker default takes it away
+```
+
+On the board: **Setup → Models → Account** (greyed out until a second account exists: add one under **AI accounts**). The review stage reads and fixes, so both are Codex's work there. A shared setup file never carries a profile name, as it means an account on one computer.
 
 A stage's helpers (sub-agents) are told to use the stage's tier held to medium: a high stage's helpers run on medium, a medium stage's on medium, a low stage's on low. A weaker helper can miss what a stage needs, so going lower is your choice: `--subagent same|high|medium|low|<model>|none` (a tier above the stage's is held to the stage's). The run log's `model:` line says what each stage ran on and why.
