@@ -33,8 +33,9 @@
   ],
   "videos": {
     "overview": {
-      "desktop": "https://www.youtube.com/watch?v=gjDIA3d0kIE",
-      "mobile": ""
+      "desktop": "https://www.youtube.com/watch?v=ROqkR8IsvM4",
+      "mobile": "",
+      "poster": "./assets/stories/workday.jpg"
     },
     "guide-full": {
       "desktop": "https://www.youtube.com/watch?v=C29CoWcRV_Y",
