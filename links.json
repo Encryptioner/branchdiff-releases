@@ -76,21 +76,21 @@
     "stories": [
       {
         "title": "You rest. They work.",
-        "about": "43 seconds. One night, one question, one yes.",
+        "about": "43 seconds: one night, one yes.",
         "desktop": "https://www.youtube.com/watch?v=qkIMFiupXD0",
         "mobile": "https://www.youtube.com/watch?v=rhIFucDbM0c",
         "poster": "./assets/stories/one-night.jpg"
       },
       {
         "title": "The night shift",
-        "about": "3 minutes. A bakery needs a page by morning. A small team of AI workers gets it ready, and waits for your yes.",
+        "about": "3 min: a bakery page, made overnight.",
         "desktop": "https://www.youtube.com/watch?v=FSZ434IvMjU",
         "mobile": "",
         "poster": "./assets/stories/night-shift.jpg"
       },
       {
         "title": "The Keeper",
-        "about": "3 minutes. Leave a note, go to bed. Everything outside keeps changing; the house that keeps your work stays.",
+        "about": "3 min: leave a note, wake to it done.",
         "desktop": "https://www.youtube.com/watch?v=5_2E38ReFBU",
         "mobile": "",
         "poster": "./assets/stories/keeper.jpg"

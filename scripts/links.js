@@ -56,7 +56,8 @@ function startPlayer(frame, button, player) {
 function mountVideo(el, entry, title) {
   const ids = { desktop: youtubeId(entry.desktop), mobile: youtubeId(entry.mobile) };
   if (!ids.desktop && !ids.mobile) return false;
-  let shape = (isPhone() ? ids.mobile : ids.desktop) ? (isPhone() ? 'mobile' : 'desktop') : ids.desktop ? 'desktop' : 'mobile';
+  const tall = isPhone() && !entry.wideFirst;
+  let shape = (tall ? ids.mobile : ids.desktop) ? (tall ? 'mobile' : 'desktop') : ids.desktop ? 'desktop' : 'mobile';
 
   const draw = () => {
     const id = ids[shape];
@@ -160,9 +161,8 @@ function applyLinks({ links = {}, articles = [], videos = {} }) {
       slot.dataset.video = `${key}-${i + 1}`;
       card.append(slot, element('h3', 'mt-3 font-semibold text-slate-900', entry.title),
         element('p', 'mt-1 text-sm text-slate-600', entry.about || ''));
-      if (!mountVideo(slot, entry, entry.title)) continue;
-      // The first story leads: it is the short one, and one film to start with is easier than a choice of three.
-      if (key === 'stories' && i === 0) card.className += ' md:col-span-2 md:px-24';
+      if (key === 'stories') card.className += ' shrink-0 w-4/5 sm:w-auto snap-start';
+      if (!mountVideo(slot, key === 'stories' ? { ...entry, wideFirst: true } : entry, entry.title)) continue;
       section.querySelector('[data-cards]').append(card);
       section.hidden = false;
     }

@@ -2,7 +2,8 @@
 // Keeps nav, footer, and support section identical across index / guideline / changelog.
 
 const SITE_NAME = 'branchdiff';
-const LOGO_PATH = './assets/logo.svg';
+// The pages are light whatever the system theme; logo.svg turns white in a dark one and is for the browser tab.
+const LOGO_PATH = './assets/logo-light.svg';
 const GITHUB_REPO = 'https://github.com/Encryptioner/branchdiff-releases';
 const SPONSOR_URL = 'https://www.supportkori.com/mirmursalinankur';
 const PUBLIC_REPO = 'encryptioner/branchdiff-releases';
