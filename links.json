@@ -85,14 +85,14 @@
         "title": "The night shift",
         "about": "3 min: a bakery page, made overnight.",
         "desktop": "https://www.youtube.com/watch?v=FSZ434IvMjU",
-        "mobile": "",
+        "mobile": "https://www.youtube.com/watch?v=ps71XyozFZo",
         "poster": "./assets/stories/night-shift.jpg"
       },
       {
         "title": "The Keeper",
         "about": "3 min: leave a note, wake to it done.",
         "desktop": "https://www.youtube.com/watch?v=5_2E38ReFBU",
-        "mobile": "",
+        "mobile": "https://www.youtube.com/watch?v=2IGNyms19IM",
         "poster": "./assets/stories/keeper.jpg"
       }
     ]
