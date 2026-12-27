@@ -33,8 +33,8 @@
   ],
   "videos": {
     "overview": {
-      "desktop": "https://www.youtube.com/watch?v=8GENSWWrx1Y",
-      "mobile": "https://www.youtube.com/watch?v=bcwr95pnbiI"
+      "desktop": "https://www.youtube.com/watch?v=gjDIA3d0kIE",
+      "mobile": ""
     },
     "guide-full": {
       "desktop": "https://www.youtube.com/watch?v=C29CoWcRV_Y",
@@ -72,6 +72,25 @@
       "desktop": "https://www.youtube.com/watch?v=IIbNg4v8df4",
       "mobile": ""
     },
-    "more": []
+    "more": [
+      {
+        "title": "You rest. Your AI team works.",
+        "about": "43 seconds: one night, one yes.",
+        "desktop": "https://www.youtube.com/watch?v=qkIMFiupXD0",
+        "mobile": "https://www.youtube.com/watch?v=rhIFucDbM0c"
+      },
+      {
+        "title": "The Night Shift",
+        "about": "AI workers make a bakery page overnight and wait for your yes.",
+        "desktop": "https://www.youtube.com/watch?v=FSZ434IvMjU",
+        "mobile": ""
+      },
+      {
+        "title": "The Keeper",
+        "about": "Leave a note at night, find it done by morning.",
+        "desktop": "https://www.youtube.com/watch?v=5_2E38ReFBU",
+        "mobile": ""
+      }
+    ]
   }
 }
