@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "branchdiff": {
+      "command": "branchdiff",
+      "args": [
+        "connector",
+        "serve"
+      ]
+    }
+  }
+}

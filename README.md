@@ -8,9 +8,21 @@
 - **Trust what you merge:** review comments on the exact lines, and your running app tested and recorded.
 - **Show that it works:** a narrated video of the change for your team or client, then the pull request.
 
-**[Get started](#start-in-a-minute)** · **[Watch it work](https://www.youtube.com/watch?v=8GENSWWrx1Y)** · **[Read the guide](https://encryptioner.github.io/branchdiff-releases/guideline.html)** · Free to start, [see pricing](https://encryptioner.github.io/branchdiff-releases/pricing.html)
+**Start where you are.** Each of these works on its own, with nothing before it:
 
-*Your code stays yours: it is never sent to branchdiff. AI features use your own AI tool and a free account that only counts runs. macOS · Linux · Windows · npm · pip · brew · apt · scoop.*
+| You want to | Type |
+| --- | --- |
+| See a change and comment on it | `branchdiff` |
+| Let your AI tool review it, then fix it | `branchdiff code review` |
+| Test the running app | `branchdiff qa` |
+| Show it in a video | `branchdiff showcase` |
+| Review every open pull request | `branchdiff auto` |
+| Hand over a task and get it back done | `branchdiff yard` |
+| Give one instruction to a whole team | `branchdiff team` |
+
+**[Get started](#start-in-a-minute)** · **[Watch it work](https://www.youtube.com/watch?v=ROqkR8IsvM4)** · **[Read the guide](https://encryptioner.github.io/branchdiff-releases/guideline.html)** · Free to start, [see pricing](https://encryptioner.github.io/branchdiff-releases/pricing.html)
+
+*Your code stays yours: it is never sent to branchdiff. AI features use your own AI tool and a free branchdiff account with 100 AI runs a month. macOS · Linux · Windows · npm · pip · brew · apt · scoop.*
 
 - [![website](https://img.shields.io/badge/website-branchdiff-blue.svg)](https://encryptioner.github.io/branchdiff-releases/)
 - [![license](https://img.shields.io/npm/l/@encryptioner%2Fbranchdiff.svg)](https://github.com/Encryptioner/branchdiff-releases/blob/master/LICENSE.md)
@@ -24,22 +36,29 @@
 
 ## Start in a minute
 
+**Just want to look?** `npx @encryptioner/branchdiff team demo` plays a small AI team at work in 2 minutes (macOS, Linux and WSL). No AI tool, no account and no repository; one click removes it.
+
 ```bash
 npm install -g @encryptioner/branchdiff@latest   # or pip, brew, a standalone binary: see Install
 cd your-repo
 branchdiff                  # your changes in the browser, with comments that last
 branchdiff code review      # your AI tool reviews them; `code resolve` fixes what it found
 branchdiff yard             # a ticket board: hand a task to your AI tool, stage by stage
+branchdiff team             # a lead and members that work on one instruction together
 ```
 
-No account is needed to read and comment on a diff. AI features run through the AI tool already on your computer (Claude Code, Codex, Gemini CLI, opencode, Antigravity, Cursor, Grok Build, GitHub Copilot CLI or pi) and a free account that only counts runs.
+A ticket with all its stages ends in a pull request, opened without asking. To be asked first: `branchdiff yard config --autonomy gated`.
+
+No account is needed to read and comment on a diff. AI features run through the AI tool already on your computer (Claude Code, Codex, Gemini CLI, opencode, Antigravity, Cursor, Grok Build, GitHub Copilot CLI or pi) and a free branchdiff account. The first 15 AI runs need no account: about one whole ticket. The free plan gives 100 AI runs a month, with at most 5 reviews, 5 resolves (rounds of fixes) and 3 test rounds in a day; [paid plans](https://encryptioner.github.io/branchdiff-releases/pricing.html) give more.
 
 ## What you get
 
 | | |
 |---|---|
 | **Hand over a task** | The [yard board](https://encryptioner.github.io/branchdiff-releases/guideline.html#yard-a-ticket-board-your-ai-tool-works-through): queue tickets, your AI tool specs, plans and builds each in its own checkout, and asks when unsure. Workers cannot push. |
-| **See any change** | Working tree, commits, branches, tags or a GitHub / Bitbucket PR, split, unified or full-file, with inline comments that survive new commits. |
+| **Give one instruction to a team** | [`branchdiff team`](https://encryptioner.github.io/branchdiff-releases/guideline.html#ai-team-several-boards-on-one-instruction): a lead plans, members do the work on boards of their own, you approve the plan and get one report with the files. Two members on the free plan. |
+| **Keep what your AI tools did** | The [work record](https://encryptioner.github.io/branchdiff-releases/guideline.html#your-work-record) holds every stage of your boards in one form, whichever AI tool did it: what was asked, what came back and what you decided. It stays on your computer and is yours to export. |
+| **See any change** | Working tree, commits, branches, tags or a GitHub / Bitbucket / GitLab PR, split, unified or full-file, with inline comments that survive new commits. |
 | **Review and fix with any AI** | `branchdiff code review` / `code resolve`, or `/branchdiff-review` and `/branchdiff-resolve` in any agent that reads skills. Comments sync to the pull request. |
 | **Test the running app** | [QA mode](https://encryptioner.github.io/branchdiff-releases/guideline.html#qa-mode): an AI agent writes and runs your manual test cases (web, command-line, HTTP API), records them and files what fails; you decide what is real. |
 | **Show it** | [`branchdiff showcase`](https://encryptioner.github.io/branchdiff-releases/guideline.html#showcase): screenshots, clips and a QA round become one captioned, optionally narrated video. A plain render needs no AI and no account. |
@@ -49,17 +68,19 @@ Prefer a menu to flags? `branchdiff view` is a full-screen terminal picker for a
 
 ---
 
-## One board, five kinds of work
+## One board, many kinds of work
 
 The ticket board is not only for code. Start it with a **role** and it gets that work's own stages, its own words and its own approval points: you decide at the outline, the report or the design, not only at the pull request.
 
 | You start | You hand over | You get back |
 |---|---|---|
 | `branchdiff yard` (developer) | a ticket | a reviewed, QA-tested branch and a pull request, with a demo video |
-| `branchdiff yard init --role pm` | an initiative | the work taken from discovery to launch and measurement |
+| `branchdiff yard init --role pm` | an initiative | the work taken from discovery to a launch plan; measuring is a card of its own afterwards |
 | `branchdiff yard init --role research` | a study | a report that cites every claim |
 | `branchdiff yard init --role designer` | a design task | mockups you can open safely in the card's files |
 | `branchdiff yard init --role writer` | an article, post or doc | brief, research, outline, draft and edit, then the posts that share it |
+| `branchdiff yard init --role qa` | a test task | test cases, a real test round and a report that says if it is ready |
+| `--role seo`, `marketing`, `sales` | a page, a campaign, an offer | texts ready for you to publish; nothing is sent by itself |
 
 Your own team works differently? Shape a board, save it as a role in **Setup**, and share the file with a colleague ([how](https://encryptioner.github.io/branchdiff-releases/guideline.html#yard-a-ticket-board-your-ai-tool-works-through)).
 
@@ -68,7 +89,7 @@ Your own team works differently? Shape a board, save it as a role in **Setup**, 
 **Jump to:**
 - [Start in a minute](#start-in-a-minute)
 - [What you get](#what-you-get)
-- [One board, five kinds of work](#one-board-five-kinds-of-work)
+- [One board, many kinds of work](#one-board-many-kinds-of-work)
 - [Install](#install)
 - [Common tasks](#common-tasks)
 - [AI Review](#ai-review)
@@ -96,7 +117,7 @@ Your own team works differently? Shape a board, save it as a role in **Setup**, 
   Video of the result: branchdiff showcase    Other people's PRs: branchdiff auto
 ```
 
-**Ten short workflow guides** with screenshots, one per part above: [start here](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guides-start-here/).
+**Short workflow guides** with screenshots, one per part above and one for the AI team: [start here](https://encryptioner.github.io/blogs/guide/branchdiff-workflow-guides-start-here/).
 
 ## Install
 
@@ -115,7 +136,7 @@ npm install -g @encryptioner/branchdiff@latest
 
 Tab-completion installs automatically — restart your terminal after install.
 
-Requires `git` on your PATH (any version, including older distro-default builds like Ubuntu 18.04/20.04's). Node.js 18+ is needed only for npm/pnpm/yarn installs (not required for standalone binaries). Runs on Linux, macOS, and Windows — `auto cron add`/`cron list`/`cron remove` are Unix-only (`cron`/`crond`-backed); everything else works identically on all three.
+Requires `git` on your PATH (any version, including older distro-default builds like Ubuntu 18.04/20.04's). Node.js 18+ is needed only for npm/pnpm/yarn installs (not required for standalone binaries). Runs on Linux, macOS, and Windows — `auto cron add`/`cron list`/`cron remove` are Unix-only (launchd on macOS, `cron` on Linux), the ticket board and AI teams need WSL on Windows, and QA and the connector for AI tools work partly there; the rest works the same on all three.
 
 > See the [**full installation guide**](https://encryptioner.github.io/branchdiff-releases/guideline.html) for platform-specific instructions (Homebrew, Scoop, pip, apt, standalone binaries).
 
@@ -128,12 +149,15 @@ Requires `git` on your PATH (any version, including older distro-default builds 
 | Hand a task to your AI tool (ticket board) | `branchdiff yard` |
 | Add a ticket / see what needs me | `branchdiff yard add --title "…"` · `branchdiff yard status` |
 | Make a narrated video of a change | `branchdiff showcase` |
+| Give one instruction to an AI team | `branchdiff team` |
+| Ask your AI tool what needs you on branchdiff | `branchdiff connector add` |
 | Browse everything from one interactive menu | `branchdiff view` |
 | See my uncommitted changes | `branchdiff` |
 | Compare with main | `branchdiff main` |
 | Compare two branches | `branchdiff main feat` |
 | View a GitHub PR | `branchdiff https://github.com/owner/repo/pull/123` |
 | View a Bitbucket PR | `branchdiff https://bitbucket.org/workspace/repo/pull-requests/123` |
+| View a GitLab PR | `branchdiff https://gitlab.com/group/project/-/merge_requests/123` |
 | Browse repo files | `branchdiff tree` |
 | Review a PR without switching branches | `branchdiff <pr-url> --worktree` |
 | Auto-review my open PRs | `branchdiff auto --tool claude` |
@@ -152,6 +176,7 @@ Requires `git` on your PATH (any version, including older distro-default builds 
 | AI agent reference (read cheaply: `--toc` lists sections, `--section <text>` prints one) | `branchdiff agent guide --toc` |
 | Dark mode / unified view | `branchdiff main --dark --unified` |
 | View all commands and flags | `branchdiff -h` |
+| See, change and share settings | `branchdiff settings` |
 | See effective config + its source | `branchdiff config` |
 
 ### QA and video
@@ -202,7 +227,7 @@ branchdiff HEAD~3             # review last 3 commits
 
 **Claude Code and opencode** — install skills once, then use slash commands:
 ```bash
-branchdiff skill add                 # creates .claude/skills/branchdiff-{review,resolve,context,qa,showcase,yard}/SKILL.md
+branchdiff skill add                 # creates .claude/skills/branchdiff-{review,resolve,context,qa,showcase,yard,team}/SKILL.md
 branchdiff skill add --target user   # ~/.claude/skills — every repo on this machine
 ```
 opencode reads `.claude/skills` too, so one install covers both. Re-run after upgrading branchdiff to update the skills in place.
@@ -229,6 +254,7 @@ curl -fsSL https://encryptioner.github.io/branchdiff-releases/install-skill.sh |
 | `/branchdiff-qa` | AI runs the change's manual test cases against the running app and files findings |
 | `/branchdiff-showcase` | Make a captioned product video from your screenshots and clips |
 | `/branchdiff-yard` | Queue tickets and drive the ticket board from the chat: what needs you, approve, answer, add a correction |
+| `/branchdiff-team` | Make and lead an AI team from the chat: what waits for you, a new instruction, its plan |
 | `/branchdiff-context` | Gathers this machine's AI memories (every Claude account, Codex, Gemini, …) into one portable file — feed it to `--prompt-file` or any AI on another device |
 
 **Any other AI** — copy-paste one of these prompts:
@@ -295,7 +321,7 @@ branchdiff review context | claude -p "review for security"
 branchdiff review context --refs "main feature" | claude -p "review these changes"
 branchdiff review run --exec "claude" --mode review
 branchdiff review run --exec "claude" --fresh      # ignore existing comments, review independently
-branchdiff review run --exec "claude" --worktree   # review in .worktrees/, your branch untouched
+branchdiff review run --exec "claude" --worktree   # review in .branchdiff/worktrees/, your branch untouched
 ```
 
 **Or let branchdiff watch your open PRs:**
@@ -309,13 +335,13 @@ cd ~/work && branchdiff auto --tool claude         # every repo directly under ~
 branchdiff auto --repo-paths ~/work/api,../web --tool claude
 ```
 
-`auto` finds open PRs on GitHub and Bitbucket, reviews only the ones with new non-merge commits, and streams each session's URL as it goes. Point it at a parent directory (or list repos with `--repo-paths`) and it covers them all: one scan, one combined candidate list, and an end-of-pass report of what was reviewed and where to find it.
+`auto` finds open PRs on GitHub, Bitbucket and GitLab, reviews only the ones with new non-merge commits, and streams each session's URL as it goes. Point it at a parent directory (or list repos with `--repo-paths`) and it covers them all: one scan, one combined candidate list, and an end-of-pass report of what was reviewed and where to find it.
 
 | Flag | Default | What it does |
 |---|---|---|
 | *(none)* | **asks** | lists every PR that needs review once, numbered — pick with `1,3`, a range like `1-5`, `a` for all, or `q` to quit |
 | `--review` | off | review without asking |
-| `--skip-author` | off | skip PRs you opened yourself (matched by the authenticated user — GitHub login / Bitbucket uuid), so auto never reviews your own PRs |
+| `--skip-author` | off | skip PRs you opened yourself (matched by the authenticated user — GitHub login, Bitbucket uuid or GitLab user id), so auto never reviews your own PRs |
 | `--max-files` / `--min-files` | any size | skip PRs changing more (or fewer) than `n` files — send the 900-file bump to a human, don't spend a pass on a typo fix |
 | `--max-lines` / `--min-lines` | any size | same, on diff lines (additions + deletions). Measured against the PR base; a PR whose size can't be determined is reviewed |
 | `--notify` | off | desktop toast on start / done / push / failure; carries a link to the PR when pushed (else the local session view), opening in your browser where the OS allows it |
@@ -360,7 +386,7 @@ With a single session open, no flag is needed.
 ##### Option A — Claude Code / opencode: install skills once
 
 ```bash
-branchdiff skill add                 # creates .claude/skills/branchdiff-{review,resolve,context,qa,showcase,yard}/SKILL.md
+branchdiff skill add                 # creates .claude/skills/branchdiff-{review,resolve,context,qa,showcase,yard,team}/SKILL.md
 branchdiff skill add --target user   # ~/.claude/skills — available in every repo
 branchdiff skill add --dir <path>    # an exact directory, if you keep skills elsewhere
 ```
@@ -659,7 +685,7 @@ Start: branchdiff agent diff
 - **Keep branchdiff running while the AI works.** The `branchdiff` CLI commands (not raw HTTP) talk to the local server for you by using `branchdiff agent ...` / `branchdiff review ...`
 - **Pass `--json`** when the agent needs structured output.
 - **Short thread IDs work.** First 8 chars of a UUID is enough: `branchdiff agent resolve abc123de`.
-- **Your code never leaves your machine.** AI runs only report usage counts to your free branchdiff account; no API key.
+- **Your code is never sent to branchdiff.** Your own AI tool reads what you ask it to; your branchdiff account only gets counts of AI runs. No API key is needed.
 - **Multiple sessions open?** Run `branchdiff agent diff | head -3` to confirm which branches the AI is reviewing.
 
 </details>
@@ -699,10 +725,10 @@ When branchdiff detects an open PR, a GitHub button appears in the toolbar showi
 
 1. Write comments in branchdiff (manually or via AI review)
 2. Click the PR number button in the toolbar (e.g. `#42`)
-3. Click **Push to PR** — each single-comment thread is posted as an inline review comment on the GitHub PR
+3. Click **Push to PR** — each thread is posted as an inline review comment, with its replies, on the GitHub PR
 4. You'll see a toast showing how many were pushed, skipped (duplicates), or failed
 
-> Only single-comment threads can be pushed. Threads with replies are skipped — GitHub's review comment API doesn't map cleanly to multi-reply threads.
+> Replies are pushed with their thread. A reply that is already on the pull request, or came from it, is not posted again.
 
 #### Pull GitHub comments into branchdiff
 
@@ -735,17 +761,45 @@ export BITBUCKET_USERNAME="your-email@example.com"
 export BITBUCKET_API_TOKEN="your-token"
 ```
 
-```bash
-# Config file (more convenient — no restart needed on next run)
-mkdir -p ~/.branchdiff
-echo '{"bitbucket":{"username":"your-email@example.com","apiToken":"your-token"}}' > ~/.branchdiff/credentials.json
-chmod 600 ~/.branchdiff/credentials.json
+Or put them into the file `~/.branchdiff/credentials.json`. It also holds the token for GitLab, so when the file is there already, add your part and leave the other as it is:
+
+```json
+{
+  "bitbucket": { "username": "your-email@example.com", "apiToken": "your-token" },
+  "gitlab": { "token": "your-token", "host": "gitlab.example.com" }
+}
 ```
+
+`host` is only for a self-managed GitLab. On macOS and Linux, run `chmod 600 ~/.branchdiff/credentials.json` afterwards.
 
 5. Your repo's git remote must point to `bitbucket.org`
 6. A PR must be open for your current branch
 
 NOTE: Push and pull work identically to GitHub — click the PR number button in the toolbar (e.g. `#42`).
+
+</details>
+
+<details>
+<summary><b>GitLab — Token, Self-managed host, Push and pull comments</b></summary>
+
+branchdiff says "pull request" everywhere; GitLab's own word, merge request, appears only in GitLab addresses.
+
+#### Prerequisites
+1. Create a personal access token in your GitLab profile with the `api` scope. A fine-grained token is not tested yet. GitLab may refuse it the events a platform activity report reads; approval dates are then estimated and comments given are missing
+2. Set `GITLAB_TOKEN` (or add the `"gitlab"` part to `~/.branchdiff/credentials.json`; the Bitbucket section above shows the file)
+3. gitlab.com works with no more setting, and a self-managed GitLab from version 15.7 on. For your own one, set `GITLAB_HOST="gitlab.example.com"` (or `"host"` next to the token). Your token is sent only to that host
+4. A remote of your repo must point to GitLab, and a pull request must be open for your branch. In a fork's clone with an `upstream` remote, open the request by its address
+
+```bash
+export GITLAB_TOKEN="your-token"
+export GITLAB_HOST="gitlab.example.com"   # self-managed only; restart branchdiff after setting
+```
+
+#### Open, push and pull
+
+Open a pull request by its GitLab address (`branchdiff https://gitlab.com/group/project/-/merge_requests/123`), or use the toolbar's PR number button. Push, pull, **Sync All** and the sync badges work as on GitHub and Bitbucket.
+
+Full setup, the host rules, and what differs on GitLab (merge methods, plan limits, draft notes) are in the user guide, section GitLab.
 
 </details>
 
@@ -770,7 +824,7 @@ NOTE: Push and pull work identically to GitHub — click the PR number button in
 | Check version | `branchdiff version` |
 | Show repo info & state | `branchdiff info` |
 | See where things stand (sessions, ticket board) | `branchdiff status [--json]` |
-| List every command by task | `branchdiff commands [group] [--json]` |
+| List every command by task | `branchdiff commands [group or command] [--json] [--full]` |
 | Stop your AI tool (Claude Code, Gemini CLI, opencode, Codex) asking before every branchdiff command | `branchdiff allow` |
 | View user guide (no repo needed) | `branchdiff guide` |
 | View release changelog (no repo needed) | `branchdiff changelog` |
@@ -861,7 +915,7 @@ Working tree, staged changes, or a specific commit get their own session per HEA
 
 ##### Git mode (default)
 
-Standard `git diff branch1..branch2` — compares commit ancestry.
+Standard `git diff branch1...branch2`: what changed on the second branch since the two went apart.
 
 ```bash
 branchdiff main feat            # git mode is the default
@@ -902,7 +956,9 @@ Toolbar button. Shows what the two modes disagree on:
 | `--new` | Archive current session and start fresh |
 | `-p, --previous [n]` | Compare branch against Nth previous commit (default: 1). Use `-p 0` for unstaged-only view |
 
-**Config file** — stop retyping long flag sets. `~/.branchdiff/config.json` (global) and/or `.branchdiff.json` (a repo root or launch directory) fill in any flag you didn't pass; a flag you actually type always wins, and a repo's own file wins over the launch directory's, which wins over global. A top-level `defaults` key mirrors the root command's flags, `auto` mirrors every `auto` flag — `auto.exec`/`auto.tool` are the one exception, resolved only from global config or a CLI flag, never a `.branchdiff.json` (which can arrive via `git clone`). Run `branchdiff config` to see the fully-merged effective config and where each value came from, or `branchdiff config sample` (`--global` for the global file) to write a starter file with just a few common keys — full details in the [user guide](https://encryptioner.github.io/branchdiff-releases/guideline.html).
+**Settings** — `.branchdiff/settings.json` is what everybody shares, `.branchdiff/settings.local.json` is yours in this repository, `~/.branchdiff/settings.json` is yours everywhere; `branchdiff settings` shows, changes and shares them.
+
+**Config file** — stop retyping long flag sets. `~/.branchdiff/settings.json` (global) and/or `.branchdiff/settings.json` (a repo root or launch directory) fill in any flag you didn't pass; a flag you actually type always wins, and a repo's own file wins over the launch directory's, which wins over global. A top-level `defaults` key mirrors the root command's flags, `auto` mirrors every `auto` flag — `auto.exec`/`auto.tool` are the one exception, resolved only from global config or a CLI flag, never a `.branchdiff/settings.json` (which can arrive via `git clone`). Run `branchdiff config` to see the fully-merged effective config and where each value came from, or `branchdiff config sample` (`--global` for the global file) to write a starter file with just a few common keys — full details in the [user guide](https://encryptioner.github.io/branchdiff-releases/guideline.html).
 
 ---
 
@@ -914,7 +970,7 @@ Multiple repos open at once — each gets its own port starting at 5391.
 branchdiff list         # show all running instances
 branchdiff open         # reopen browser for this repo (prompts to choose if multiple running sessions)
 branchdiff kill         # stop all instances
-branchdiff prune        # delete all stored data (~/.branchdiff)
+branchdiff prune        # delete the reviews and QA data of all repos (--all: everything)
 branchdiff clear        # reset current repo's review data
 branchdiff doctor       # diagnose install / environment issues
 branchdiff doctor --notify   # also fire a test desktop notification
@@ -937,7 +993,7 @@ Manage pull requests, sync comments, and control sessions from the terminal. All
 
 ```bash
 branchdiff pr info                              # show PR status
-branchdiff pr create --title "Fix" --source feat --dest main
+branchdiff pr create --title "Fix"               # for the two branches you compare (--source, --dest name others)
 branchdiff pr merge --strategy squash           # merge, squash, or rebase
 branchdiff pr approve --comment "LGTM"          # approve the PR
 branchdiff pr request-changes --comment "Fix X"
@@ -960,15 +1016,22 @@ Rerunning `branchdiff` in a repo that already has a running instance **reuses** 
 
 Your code, diffs and comments stay local. No outbound calls except:
 - `localhost` (UI ↔ CLI server)
-- GitHub API via your local `gh` CLI (only for PR viewing and comment sync — only when you click a sync button)
-- branchdiff's account service, only for the AI features (`auto`, `review run`, `--review`, skill-driven reviews): a free account counts runs. What is sent is small counts, durations and token/cost totals plus your account id; never code, diffs, prompts, file paths or repo names. The first 10 AI runs need no account (only a one-way machine hash and a count are sent). See exactly what was sent with `branchdiff account usage --raw`; `branchdiff account history` lists your plan's start, renewals and end. Sign in with `branchdiff login`; the privacy policy is in the `branchdiff-releases` repository.
+- Your code host, when the change has a pull request: GitHub through your local `gh` CLI, Bitbucket and GitLab with your token. The page pulls the comments once when it opens; pushing happens only when you ask
+- The npm registry, to see whether a newer version exists
+- What you ask for: posting a text from the Outbox to an account you connected, downloading a voice, installing a toolkit or an update
+- branchdiff's account service, only for the AI features (`auto`, `review run`, `--review`, skill-driven reviews): a free branchdiff account counts AI runs. What is sent is small counts, durations and token/cost totals plus your account id; never code, diffs, prompts, file paths or repo names. The first 15 AI runs need no account (only a one-way machine hash and a count are sent). See exactly what was sent with `branchdiff account usage --raw`; `branchdiff account history` lists your plan's start, renewals and end. Sign in with `branchdiff login`; the privacy policy is in the `branchdiff-releases` repository.
 - **Pricing:** start free; paid plans (more runs, the ticket board with several workers, longer showcase videos), team seats and a one-time lifetime option are on the [pricing page](https://encryptioner.github.io/branchdiff-releases/pricing.html) (or run `branchdiff account plans`). Plans also set how big a ticket board can get: boards, projects, repositories and open tickets.
 
 Stored in `~/.branchdiff/`:
 - `registry.json` — running instance metadata
-- `<repo-hash>/` — per-repo SQLite with comment threads
+- `repos/<project>-<code>/` — the reviews and comments of one repository (SQLite)
+- `account/` — your sign-in, plan and usage
+- `state/` — logs, schedules and lists of what runs
+- `teams/` — your AI teams
+- `safety-copies/` — what `branchdiff migrate` copied before it moved files; delete it when all is well
 
-Wipe everything: `branchdiff prune`
+Delete the reviews and QA data of every repository: `branchdiff prune`. Your AI teams, your own kinds of board, settings, tokens and sign-in stay.
+Wipe everything, those too: `branchdiff prune --all`. The question names what goes first.
 
 ---
 
@@ -995,7 +1058,7 @@ npm rebuild -g better-sqlite3
 
 ```bash
 npm uninstall -g @encryptioner/branchdiff
-branchdiff prune          # or: rm -rf ~/.branchdiff
+branchdiff prune --all    # or: rm -rf ~/.branchdiff
 ```
 
 </details>
@@ -1024,7 +1087,7 @@ Standard `git diff` compares commit ancestry — it can show a "change" when bot
 main:  A → B → C → D   (file.js = "hello world")
 feat:  A → X → Y       (file.js = "hello world")
 
-git diff main..feat  →  shows diff  (different commit paths)
+git diff main...feat →  shows diff  (different commit paths)
 branchdiff main feat →  no diff     (same content)
 ```
 
@@ -1053,20 +1116,24 @@ Switch between modes in the browser toolbar, or use `--mode file` / `--mode git`
 - **Stale viewed detection** — viewed files auto-flagged when content changes (FNV-1a hash)
 - **UI state persistence** — collapse state, viewed markers, and preferences persist across ports and machines
 - **Working tree toggle** — switch between staged and unstaged changes from the toolbar
-- GitHub & Bitbucket PR integration — push/pull review comments, create PRs from the UI
+- GitHub, Bitbucket & GitLab PR integration — push/pull review comments, create PRs from the UI
 - **CLI commands for PR, sync & session** — manage PRs, sync comments, and control sessions from the terminal (`branchdiff pr`, `branchdiff sync`, `branchdiff session`)
 - **Automatic PR review** (`branchdiff auto`) — watches open PRs, reviews the ones with new commits, asks first, notifies on your desktop, publishes only with `--push`; `--skill` drives an actual review skill instead of the JSON pipe, no install needed
 - **Multi-repo review** — `auto --repo-paths ~/work` (or just running it from a parent directory) scans every repo at once, lists their PRs together, and reports what each pass reviewed and where the sessions are
 - **QA mode** (`branchdiff qa`) — AI plans and runs a change's manual test cases with video evidence, you confirm or dismiss findings on the `/qa` page (or record your own pass in a browser or shell at zero token cost), and confirmed findings export into review where the existing fix loop resolves them; web apps plus CLI and API cases today, mobile/desktop/Electron upcoming
 - **Ticket board** (`branchdiff yard`) — queue tickets; your AI tool works through each one stage by stage in its own git checkout while you approve and correct from the browser or any AI chat; workers cannot push
-- **Worktree reviews** (`--worktree`) — review a PR in `.worktrees/` without switching your branch; each AI review is pinned to its own session; `branchdiff list` and the UI show the worktree path when one is active
+- **AI teams** (`branchdiff team`) — a lead plans one instruction and members do the work on boards of their own; you approve the plan and what goes out. Ten ready-made teams, or one of your own
+- **Outbox** — posts, replies and mails your team wrote wait for your yes, then go out with one press, at a time you set, or by copy and paste
+- **branchdiff in your AI tool** (`branchdiff connector add`) — ask "What needs me on branchdiff?" in Claude Code, the Claude desktop app, Codex, opencode, Antigravity or Gemini CLI
+- **Work record** (`branchdiff record`) — what your AI tools did on your boards, kept on your computer and yours to export
+- **Worktree reviews** (`--worktree`) — review a PR in `.branchdiff/worktrees/` without switching your branch; each AI review is pinned to its own session; `branchdiff list` and the UI show the worktree path when one is active
 - **Commit history browser** — `branchdiff history` (log up to any ref or range), `branchdiff show <ref>` (repo at a commit), per-file history that follows renames
 - **Local-only resolve** — resolving a thread never touches the PR unless you pass `--sync`
 - **Session isolation** — `--session`/`--port` on every review command; with several sessions live branchdiff lists them instead of guessing, so concurrent reviews never cross wires
 - **Skills where you want them** — `branchdiff skill add --target` installs into this repo, your home directory, or opencode's own directories; re-running updates them in place
 - **Remote branches without the ceremony** — comparing a branch that only exists on the remote fetches and tracks it for you
 - Multiple repos open simultaneously on different ports
-- Local by design — your code, diffs and prompts never leave your machine; AI features use a free account that only counts runs
+- Local by design — your code, diffs and prompts are never sent to branchdiff; your own AI tool reads what you ask it to; after the first 15 AI runs, AI features need a free branchdiff account, which gets counts and never code
 
 </details>
 

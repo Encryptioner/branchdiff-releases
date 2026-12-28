@@ -5,7 +5,7 @@ description: >-
   ticket board. Use when the user says "queue these tickets", "put this on the
   board", "ticket board", "yard", "work on these in the background", "run these
   overnight", "what needs me", "what does the board need from me",
-  "approve / answer the ticket", or "share the board setup with my team".
+  "approve / answer the ticket", or "share the board setup".
 user-invocable: true
 ---
 

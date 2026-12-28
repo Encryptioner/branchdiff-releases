@@ -2,7 +2,8 @@
 // Keeps nav, footer, and support section identical across index / guideline / changelog.
 
 const SITE_NAME = 'branchdiff';
-const LOGO_PATH = './assets/logo.svg';
+// The pages are light whatever the system theme; logo.svg turns white in a dark one and is for the browser tab.
+const LOGO_PATH = './assets/logo-light.svg';
 const GITHUB_REPO = 'https://github.com/Encryptioner/branchdiff-releases';
 const SPONSOR_URL = 'https://www.supportkori.com/mirmursalinankur';
 const PUBLIC_REPO = 'encryptioner/branchdiff-releases';
@@ -160,7 +161,9 @@ const RELEASE_CHANNELS = [
     json: false, pick: (t) => (t.match(/version\s+"([^"]+)"/) || [])[1],
   },
   {
-    id: 'scoop', label: 'Scoop',
+    // paused: left out of releases for now, so lagging behind is expected and
+    // not shown as a warning. Remove the flag when Windows builds resume.
+    id: 'scoop', label: 'Scoop', paused: true,
     url: './bucket/branchdiff.json',
     json: true, pick: (d) => d.version,
   },
@@ -199,7 +202,7 @@ function renderReleaseStatus(versions) {
 
   // Canonical for badges: the HIGHEST version any channel actually shipped.
   const canonical = answered.reduce((max, v) => (compareVersions(v, max) > 0 ? v : max));
-  const allCurrent = versions.every((v) => v === canonical);
+  const allCurrent = versions.every((v, i) => RELEASE_CHANNELS[i].paused || v === canonical);
 
   const headerBadge = document.getElementById('version-badge');
   if (headerBadge) headerBadge.textContent = 'v' + canonical;
@@ -219,9 +222,9 @@ function renderReleaseStatus(versions) {
   RELEASE_CHANNELS.forEach((channel, i) => {
     const v = versions[i];
     const chip = document.createElement('span');
-    chip.className = v === canonical
-      ? 'text-emerald-700'
-      : v ? 'text-amber-700' : 'text-slate-400';
+    chip.className = !v ? 'text-slate-400'
+      : v === canonical || channel.paused ? 'text-emerald-700' : 'text-amber-700';
+    if (channel.paused) chip.title = 'Not part of recent releases';
     chip.textContent = channel.label + ' ' + (v || '?');
     status.appendChild(chip);
     if (i < RELEASE_CHANNELS.length - 1) {

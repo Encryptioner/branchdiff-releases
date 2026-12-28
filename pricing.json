@@ -1,15 +1,15 @@
 {
   "v": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-26",
   "notice": "Launch prices. Founder lifetime: first 100 buyers.",
   "hero": {
     "title": "Simple plans. Start free.",
-    "subtitle": "You already pay your AI tool for tokens. branchdiff only counts its own runs, so plans stay small.",
+    "subtitle": "You already pay your AI tool for tokens. branchdiff only counts its own AI runs, so plans stay small.",
     "audience": "For solo builders shipping AI-first products, developers on a team, and companies with many seats."
   },
   "free": {
     "title": "Start free",
-    "text": "10 runs with no account. Then free forever with an account: 5 reviews, 3 resolves and 2 QA runs a day (100 a month). Showcase videos: 1 a day, 10 a month at 720p with a closing card. Yard ticket board: 1 worker, 1 board, 1 project, 2 repositories and 10 open tickets. Yard stages follow short basic built-in steps; your own skills work on every plan."
+    "text": "15 AI runs with no account, about one whole ticket. Then free forever with an account: 5 reviews, 5 resolves and 3 QA rounds a day (100 AI runs a month, about 7 full tickets). Showcase videos: 1 a day, 10 a month at 720p with a closing card. Yard ticket board: 1 worker, 3 boards, 1 project, 2 repositories and 10 open tickets. AI teams: 1 team with a lead and 2 members. Yard stages follow short basic built-in steps; your own skills work on every plan."
   },
   "tabs": [
     {
@@ -68,9 +68,10 @@
         }
       },
       "features": [
-        "30 runs a day, 600 a month",
+        "60 AI runs a day, 600 a month: about 46 full tickets",
         "Showcase videos: 10 a day, 150 a month, 1080p, no end card, your own brand, portrait",
-        "Yard ticket board: 1 worker at a time, 2 boards, 3 projects and 5 repositories per board, 30 open tickets per board",
+        "Yard ticket board: 2 workers at once, 12 boards, 3 projects and 5 repositories per board, 30 open tickets per board",
+        "AI teams: 2 teams, each a lead and up to 5 members",
         "Yard stages follow thoughtful built-in steps: a critic reviews each spec and plan before work starts, and product, design, research and writing boards get expert-level steps",
         "Up to 3 computers",
         "Covers 3.x while it runs"
@@ -95,8 +96,9 @@
         }
       },
       "features": [
-        "150 runs a day, 3,000 a month",
-        "Yard ticket board: 4 workers at once; 5 boards, 10 projects and 20 repositories per board, 100 open tickets per board",
+        "150 AI runs a day, 3,000 a month: about 230 full tickets",
+        "Yard ticket board: 4 workers at once; 40 boards, 10 projects and 20 repositories per board, 100 open tickets per board",
+        "AI teams: 3 teams, each a lead and up to 10 members, which may start plans by themselves",
         "Yard stages follow thoughtful built-in steps: a critic reviews each spec and plan before work starts, and product, design, research and writing boards get expert-level steps",
         "Showcase videos: 30 a day, 500 a month, 1080p, no end card, your own brand, portrait",
         "Up to 5 computers",
@@ -118,7 +120,7 @@
       },
       "features": [
         "Pro limits, forever on 3.x",
-        "Showcase videos and yard size like Pro (1 worker at a time)",
+        "Showcase videos and yard and AI team size like Pro (2 workers at once)",
         "Covers 3.x and at least 24 months: if 4.0 comes sooner, you get 4.x too",
         "Up to 3 computers"
       ],
@@ -131,7 +133,7 @@
       "quarter",
       "year"
     ],
-    "includes": "Each seat is Pro for one person: the same runs, yard ticket board and showcase videos, up to 3 computers each.",
+    "includes": "Each seat is Pro for one person: the same AI runs, yard ticket board, AI teams and showcase videos, up to 3 computers each.",
     "tiers": [
       {
         "seats": "3–9",
@@ -211,7 +213,7 @@
     },
     {
       "title": "Your code stays local",
-      "text": "Plans change run limits, board size, built-in yard procedures and video options. Your code, diffs, comments and QA files are never sent to branchdiff."
+      "text": "Plans change AI run limits, board size, built-in yard procedures and video options. Your code, diffs, comments and QA files are never sent to branchdiff."
     }
   ],
   "compare": {
@@ -225,10 +227,10 @@
       {
         "label": "Runs a day",
         "values": [
-          "5 review, 3 resolve, 2 QA",
-          "30",
+          "5 review, 5 resolve, 3 QA",
+          "60",
           "150",
-          "30 per seat"
+          "60 per seat"
         ]
       },
       {
@@ -238,6 +240,15 @@
           "600",
           "3,000",
           "600 per seat"
+        ]
+      },
+      {
+        "label": "Full tickets a month, about",
+        "values": [
+          "7",
+          "46",
+          "230",
+          "46 per seat"
         ]
       },
       {
@@ -253,18 +264,18 @@
         "label": "Yard: workers at once",
         "values": [
           "1",
-          "1",
+          "2",
           "4",
-          "1 per seat"
+          "2 per seat"
         ]
       },
       {
         "label": "Yard: boards",
         "values": [
-          "1",
-          "2",
-          "5",
-          "2 per seat"
+          "3",
+          "12",
+          "40",
+          "12 per seat"
         ]
       },
       {
@@ -297,10 +308,46 @@
       {
         "label": "Yard: kinds of board",
         "values": [
-          "Developer, writer, product manager, researcher, designer and your own",
-          "Developer, writer, product manager, researcher, designer and your own",
-          "Developer, writer, product manager, researcher, designer and your own",
-          "Developer, writer, product manager, researcher, designer and your own, per seat"
+          "Developer, tester, writer, product manager, researcher, designer, SEO, marketing, sales, data, model trainer, team lead and your own",
+          "Developer, tester, writer, product manager, researcher, designer, SEO, marketing, sales, data, model trainer, team lead and your own",
+          "Developer, tester, writer, product manager, researcher, designer, SEO, marketing, sales, data, model trainer, team lead and your own",
+          "Developer, tester, writer, product manager, researcher, designer, SEO, marketing, sales, data, model trainer, team lead and your own, per seat"
+        ]
+      },
+      {
+        "label": "AI teams",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "2 per seat"
+        ]
+      },
+      {
+        "label": "AI team: members beside the lead",
+        "values": [
+          "2",
+          "5",
+          "10",
+          "5 per seat"
+        ]
+      },
+      {
+        "label": "AI team: approved texts go out at a set time",
+        "values": [
+          "—",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      },
+      {
+        "label": "AI team: routines, work at set times",
+        "values": [
+          "—",
+          "—",
+          "Yes",
+          "—"
         ]
       },
       {
@@ -310,6 +357,15 @@
           "Thoughtful (reviewed spec and plan), expert-level for non-code boards",
           "Thoughtful (reviewed spec and plan), expert-level for non-code boards",
           "Thoughtful (reviewed spec and plan), expert-level for non-code boards"
+        ]
+      },
+      {
+        "label": "Built-in skills",
+        "values": [
+          "All of them, basic",
+          "All of them, thoughtful",
+          "All of them, thoughtful",
+          "All of them, thoughtful"
         ]
       },
       {
@@ -376,7 +432,7 @@
         ]
       }
     ],
-    "footnote": "Runs are shared across review, resolve and QA; showcase videos are counted on their own. Replays and browsing are free."
+    "footnote": "A full ticket is one that a board plans, builds, reviews, tests and sends as a pull request: about 13 AI runs, up to 28 when work is sent back. Smaller kinds of work take fewer. Runs are shared across review, resolve and QA; showcase videos are counted on their own. Replays and browsing are free."
   },
   "howToBuy": [
     "Pick a plan and press Request",
@@ -412,7 +468,7 @@
   "faq": [
     {
       "q": "Do I pay for AI tokens here?",
-      "a": "No. Your own AI tool bills its tokens; a plan covers branchdiff runs."
+      "a": "No. Your own AI tool bills its tokens; a plan covers branchdiff's AI runs."
     },
     {
       "q": "Will it renew automatically?",
