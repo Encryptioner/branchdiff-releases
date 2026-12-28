@@ -414,7 +414,7 @@ The board has one lane per stage group, like the stages you set up: Backlog, Spe
 
 `branchdiff yard start A-1 A-2 A-3` hands several tickets to workers at once: parked and claimed ones are queued, paused ones resume. For one that waits for your approval it asks you first. In a script, from an AI tool, on a board of an AI team, or when findings are still open, it leaves that one and names the command to run, such as `branchdiff yard approve A-3`. A ticket that cannot start (running, unknown) is named and the command exits 2 while the rest start. `--in-order` makes each wait for the one before it (order only, nothing is merged). On the board, **Select** ticks cards, then **Start** or **Start one after another**. When some wait for your approval, the button says how many it approves and asks first. **Retry** runs the failed ones among them again.
 
-`branchdiff yard revise A-1 "what to change" [--stage build]` sends a stage back (the stage it stopped at by default; a rejected review goes to build; a finished ticket reopens at the stage that makes its result: a build, a draft, a test round, and every check after it is told what you asked for). It is refused while the ticket runs or is queued. The board's **Request changes** has a stage picker. `branchdiff yard pr A-1` opens the pull request of a done ticket (**Open PR** on its card). `branchdiff yard live A-1 [-n 40]` shows what its worker is doing; `status` takes no ticket.
+`branchdiff yard revise A-1 "what to change" [--stage build]` sends a stage back (the stage it stopped at by default; a rejected review goes to build; a finished ticket reopens at the stage that makes its result: a build, a draft, a test round, and every check after it is told what you asked for). It is refused while the ticket runs or is queued. The board's **Request changes** has a stage picker. `branchdiff yard pr A-1` opens the pull request of a done ticket (**Open PR** on its card). Once it has, the card offers **View pull request** instead, which opens it in your browser; **Open PR** comes back when the ticket changes again. `branchdiff yard live A-1 [-n 40]` shows what its worker is doing; `status` takes no ticket.
 
 ### Plan view and waves
 
@@ -1076,6 +1076,7 @@ Each word means one thing, on every page and in every command.
 | **Account profile** | A name for one AI account on this computer, with its tool and folder (`yard worker` in a terminal) | |
 | **Your own setup** | The AI tool and login you use outside branchdiff. It needs no profile | |
 | **Main account**, **backup account** | The AI account work starts on, and one that takes over | |
+| **Usual account** of a ticket | The one it runs on where a stage has no account of its own: the ticket's, else the project's, else the board's | The account of a stage, which is the main account for that stage |
 | **Usage limit** | What an AI tool allows your AI account; the tool sets it | Limit on AI runs |
 | **Limit on AI runs** | What your branchdiff plan, or you for a team, allow in a day or month | Usage limit |
 | **Your team's own limit** | The most AI runs, or dollars, you allow an AI team or one member in a day. You can raise it or choose none | The limit of your branchdiff plan; a usage limit |

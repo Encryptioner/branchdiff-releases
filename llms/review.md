@@ -963,13 +963,29 @@ Effort is one scale for every tool (`low`, `medium`, `high`, `max`), passed only
 
 **On the yard board.** Each [yard](#yard-a-ticket-board-your-ai-tool-works-through) stage runs on a tier (on a developer board spec, plan and grill on high, every other stage on medium), read on the AI tool that stage really runs on (a backup account on another tool gets that tool's model for the same tier). Change it for the whole board in **Setup → Models**: each stage takes a tier or a model by name, and an effort, and the page shows what will really run. Or with `branchdiff yard stages model <stage> --tier high` (or `--model <name>`, `--effort`, `--fast`; add `--project <KEY>` for one project); one ticket in its window's **Run settings → Model per stage**, or `branchdiff yard edit <id> --stage-tier build=high`. An account profile's own model beats the built-in tier but not a setting you made. What each tier means for one board only: `branchdiff models set … --board`, or the tier table in the same Setup section.
 
-**Another AI tool for one stage** (Claude Code builds, Codex reviews): give the stage an [account profile](#yard-a-ticket-board-your-ai-tool-works-through) of its own. It beats the ticket's account for that stage only; that account's usage limit and backups work as for any other.
+**Another AI tool for one stage** (Claude Code builds, Codex reviews): give the stage an [account profile](#yard-a-ticket-board-your-ai-tool-works-through) of its own. It beats the ticket's account for that stage only.
 
 ```bash
 branchdiff yard worker set codex --tool codex                    # a profile; sign Codex in once: codex login
 branchdiff yard stages model review --worker codex               # --worker default takes it away
 ```
 
-On the board: **Setup → Models → Account** (greyed out until a second account exists: add one under **AI accounts**). The review stage reads and fixes, so both are Codex's work there. The account of a stage is each person's own: a profile name means an account on one computer, so a shared setup file never carries one, and yours stays when the file changes. Moving a ticket to another account does not change a stage that has its own: branchdiff says so, leaves that stage running and gives the command that takes its account away.
+On the board: **Setup → Models → Account** (greyed out until a second account exists: add one under **AI accounts**). The review stage reads and fixes, so both are Codex's work there. The account of a stage is each person's own: a profile name means an account on one computer, so a shared setup file never carries one, and yours stays when the file changes. Moving a ticket to another account moves the stage it is at too, for that ticket alone.
+
+Work never stops only because that account cannot do it:
+
+```
+the stage's account ─▶ your backup accounts ─▶ the ticket's usual account ─▶ then it waits
+```
+
+| The stage's account | What happens |
+|---|---|
+| Is at its usage limit or rate limit, or its AI service does not answer | The stage goes on at once with the next account, and is back on its own once that one is free |
+| Is signed out | The same. It is looked at again after an hour, or at once with **Use the main account now** |
+| Lost its folder, or its AI tool is not installed | The next account runs it. The ticket and **Setup** say why |
+| Is not on this board any more | The ticket's usual account runs it, and **Setup** says so. Removing one that a stage uses is refused, with the command that takes it away |
+| Is changed in Setup while a ticket waits for it | The ticket goes on within seconds |
+
+The history shows which account ran each stage, so you see when the one that built also reviewed. Would you rather wait than that? `branchdiff yard worker default <name> --backups none` for the board, or `yard edit APP-1 --backups none` for one ticket. A waiting ticket goes on with `yard edit APP-1 --worker default`, or the button in its **Run settings**; `yard edit APP-1 --stage-tier review=default` gives the stage its own account back.
 
 A stage's helpers (sub-agents) are told to use the stage's tier held to medium: a high stage's helpers run on medium, a medium stage's on medium, a low stage's on low. A weaker helper can miss what a stage needs, so going lower is your choice: `--subagent same|high|medium|low|<model>|none` (a tier above the stage's is held to the stage's). The run log's `model:` line says what each stage ran on and why.

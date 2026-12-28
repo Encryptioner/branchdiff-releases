@@ -6,7 +6,7 @@ All notable changes to `branchdiff` are documented here.
 
 ---
 
-## [Unreleased]
+## [3.2.0] - 2026-12-28
 
 ### In short
 
@@ -107,6 +107,13 @@ All notable changes to `branchdiff` are documented here.
 
 ### Fixed
 
+- **A ticket names every AI account that ran it**, on the board and when opened - with one stage on another account, it could name only that one, beside the cost of the others.
+- **QA scripts can use git during a ticket** - each git command in a script failed with `missing config key GIT_CONFIG_KEY_0`.
+- **QA no longer blocks a case over a helper file it does not need.**
+- **View pull request on a ticket** - opens in your browser what the ticket sent its work to.
+- **No Open PR button on a ticket whose pull request is open** - the button stayed after the ticket had sent its work. It comes back when the ticket changes again.
+- **A timed-out AI run ends its tool on Linux too** - the tool could go on running, and spending, after branchdiff had given up on it.
+- **Stop on the ticket board ends the AI tool on Linux too** - a tool that did not react to the first stop signal could go on running after its ticket was stopped.
 - **Merging a GitHub pull request from branchdiff works** - it stopped every time with `unknown flag: --yes`.
 - **You merge only what you looked at** - when new commits came in since then, the merge is refused on every code host, and you are told to look again. A mistyped merge strategy merges nothing; on GitHub and Bitbucket it merged with a default one. On Bitbucket, `--strategy merge` makes a merge commit even when the repository's default is another way.
 - **Comments arrive, each once, or you are told why** - several discussions on one line are all pulled, each reply goes to the right one, and what others wrote is never posted again under your name. A reply to a general comment reaches GitHub, and files beyond the first page of a large pull request take comments too. A comment somebody deleted on the pull request stays deleted. When the code host refused something, or a comment you edited differs from the one there, the push says so.
@@ -176,7 +183,7 @@ All notable changes to `branchdiff` are documented here.
 - **Deeper built-in steps for product, design, research and writing boards** - the thoughtful steps that paid plans run on Product manager, Designer, Researcher and Writer boards are written like an expert's checklist: a product requirements template with exact rules, flows and testable acceptance criteria, severity-graded design critique, sourced findings with stated confidence, and multi-pass editing. Free keeps the short basic steps.
 - **Voice help for every system and language** - `branchdiff doctor` lists the Kokoro and Piper voices beside eSpeak NG with how to install each, and the showcase guide explains Linux installs and narrating in another language, such as Bangla, step by step.
 - **High, medium and low model tiers** - think in three tiers instead of model names: `branchdiff models` shows each AI tool's high, medium and low (model, effort, fast mode) and `branchdiff models set` changes one cell. Every command that takes `--model` also takes `--tier`, `--effort`, `--fast` and `--subagent-tier`. On the yard board each stage runs on a tier (spec, plan and grill on high, the rest on medium), set for the board, a project or one ticket in **Setup → Models** or with `yard stages model`. A tier you leave alone follows branchdiff's newer defaults.
-- **Another AI tool for one stage** - one builds and another reviews: give a stage an account profile of its own in **Setup → Models → Account**, or `branchdiff yard stages model review --worker codex`. The account of a stage is each person's own: a shared board setup never carries it.
+- **Another AI tool for one stage** - one builds and another reviews: give a stage an account profile of its own in **Setup → Models → Account**, or `branchdiff yard stages model review --worker codex`. The account of a stage is each person's own: a shared board setup never carries it. When that account is at its limit, signed out or gone, work goes on by itself on your backups and then on the ticket's usual account; set backups to `none` to wait instead.
 - **See a ticket's commits** - the yard ticket's **Files → Code** has a **Commits** view beside the files: what the ticket saved, newest first, across every repository it touches. Open one to see its files. No review needed.
 - **Compact a running worker now.** The ticket's Chat section has a **Compact now** button (`yard compact <id>`): the worker writes its checkpoint and a fresh run carries on from it, without waiting for its context to fill. Works with every AI tool; one that takes no live input is restarted from its saved files.
 - **Remote address beside every local one.** With remote access on, every command that prints a local page address also prints the address for your phone or another computer (`↗ … from your other devices`). Each page's ⋯ menu has **Copy remote link**, and the `--json` of `code review`, `code resolve`, `list` and `status` carries `remoteUrl`.
