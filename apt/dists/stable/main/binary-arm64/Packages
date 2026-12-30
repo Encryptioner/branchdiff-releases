@@ -1,16 +1,16 @@
 Package: branchdiff
 Priority: optional
 Section: devel
-Installed-Size: 120008
+Installed-Size: 120400
 Maintainer: Mir Mursalin Ankur <mir.ankur.ruet13@gmail.com>
 Architecture: arm64
-Version: 3.2.0
-Filename: pool/main/b/branchdiff/branchdiff_3.2.0_arm64.deb
-Size: 42126932
-MD5sum: e3ef4b68fca65d34026b04fba4299034
-SHA1: 14afc5a12158c3aacd1dce41bd913a1d29958aa0
-SHA256: dd3c1d37360d89f0f7be0143818785f7f3d24149ddcf23c9549c9b99bb717659
-SHA512: 7f65de086e34e8cb43dac06f6a6ff93e0c12d5a3fb6babf5a5252548c2f0c547565ffe02f1c74d73792036de09ac3c9e2ea55071c4e948faafc6050584ea35a1
+Version: 3.2.1
+Filename: pool/main/b/branchdiff/branchdiff_3.2.1_arm64.deb
+Size: 42299778
+MD5sum: f9a25cf28658f24c13329521f2e0c282
+SHA1: d51bd9b441a473ba532315241b7bd83223d278a5
+SHA256: 2f490e0a9e67fd18e6fd67940c9ee0f9220e922a39bf201a22881d275de62a52
+SHA512: a02d86d3ab34948ffc7198453db8a1f578db5a5b2c4a8442c1c4465f9adf44d4d03e1a0517dce02f4fd4d72ca28971808fd9aebcfd7fb2671a2070a7cbfaa390
 Description: Visual git & file diff in your browser, with AI-supported code review,
  AI QA runs, GitHub, Bitbucket & GitLab sync, and persistent sessions. Your code
  stays on your machine; AI features use a free account that only counts runs.
