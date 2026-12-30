@@ -213,7 +213,7 @@ sudo apt update && sudo apt install branchdiff
 | Yard ticket board | Yes | Yes | No | Yes | on Windows it runs inside WSL |
 | branchdiff inside your AI tool (connector) | Yes | Partly | Partly | Partly | needs an AI tool that takes connectors; tried on macOS, not yet on Linux, Windows or WSL, and on Windows the tools that have a command of their own are added by you |
 | Scheduled reviews (auto cron) | Yes | Yes | No | Partly | macOS uses launchd and Linux cron; Windows has no scheduler support, and WSL needs cron running |
-| Starting an AI team when you sign in | Yes | Yes | No | Partly | macOS uses a LaunchAgent and Linux systemd; Linux without systemd and WSL get written steps, and on Windows a team runs inside WSL |
+| Starting boards and AI teams when you sign in | Yes | Yes | No | Partly | macOS uses a LaunchAgent and Linux systemd; Linux without systemd and WSL get one line to paste, and on Windows boards and teams run inside WSL |
 | Desktop notifications | Yes | Partly | Yes | No | Linux needs a running notification daemon; WSL and bare SSH have none |
 | QA of web apps | Yes | Yes | Partly | Yes | built and tested on macOS and Linux; not yet tried on Windows, where command-line cases are not recorded |
 | QA videos | Yes | Yes | Partly | Yes | not yet tried on Windows; Linux needs Noto fonts for languages not written in Latin letters |
@@ -392,6 +392,7 @@ The first command after an update offers this by itself. In a script or a schedu
 | Inspect a single commit                  | Click any commit in the sidebar while viewing a branch diff         |
 | Show repo info & installation            | `branchdiff info`                                                   |
 | See where things stand here              | `branchdiff status [--json]`                                        |
+| Help for one command                     | `branchdiff help <command>`, like `branchdiff help team plan`        |
 | List every command by task               | `branchdiff commands [group or command] [--json] [--full]`          |
 | Clear UI state                           | `branchdiff state reset` (`--scope <key>` wipes one scope only)      |
 | Show PR status                           | `branchdiff pr info [--json]`                                       |
@@ -409,9 +410,14 @@ The first command after an update offers this by itself. In a script or a schedu
 | Test a change against its manual cases   | `branchdiff qa run <ticket> --tool claude`                          |
 | Review QA findings in the browser        | `branchdiff qa`                                                     |
 | QA mode reference for AI agents          | `branchdiff qa guide`                                               |
+| AI team reference for AI agents          | `branchdiff team guide`                                             |
 | Ticket board worked by your AI tool      | `branchdiff yard`                                                   |
+| See everything that runs                 | `branchdiff running`                                                |
+| Pause everything, and go on              | `branchdiff pause all`, `branchdiff resume all`                     |
+| Stop everything                          | `branchdiff stop all`                                               |
 | See what the board needs from me         | `branchdiff yard status`                                            |
 | Give one instruction to an AI team       | `branchdiff team`                                                   |
+| Start boards and teams when I sign in    | `branchdiff at-login on`                                            |
 | Watch a demo team, with nothing set up   | `branchdiff team demo`                                              |
 | Read and approve what a team wrote       | `branchdiff team outbox`                                            |
 | Use branchdiff from my AI tool           | `branchdiff connector add`                                          |

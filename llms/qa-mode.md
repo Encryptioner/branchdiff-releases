@@ -1128,6 +1128,43 @@ Before a public or sales video, check the voice's licence with `branchdiff voice
 
 **Skill.** `/branchdiff-showcase` runs the whole flow from an agent chat: it asks what the video is for, where to save and whether to narrate, then renders. Then it looks at the finished video on one picture, checks the screens and the words, and fixes what is wrong; that uses no further AI run on your account.
 
+## Start your boards and teams when you sign in
+
+After a restart no board and no AI team runs until something starts it. Put them on one list, and your computer starts them each time you sign in to it.
+
+**On the page:** open **Settings** in the menu of any branchdiff page. **Starts when you sign in to this computer** is at the top: every board and AI team of this computer with a switch, what runs now, and why something will not start. From your phone you can read the list; it is changed only on the computer.
+
+**In a terminal:**
+
+```bash
+branchdiff at-login on             # in a board's folder: this board starts from the next sign-in on
+branchdiff at-login on acme        # an AI team, with all its boards
+branchdiff at-login                # the list, and what is wrong with what will not start
+branchdiff at-login off acme       # off the list; what runs now goes on
+```
+
+- **It is off until you turn it on**, on each computer, and nothing starts at the moment you do. To try it at once: `branchdiff at-login run`.
+- **What you paused stays paused.** Everything else goes on where it was, so tickets that wait start and use your AI account. Not wanted? `branchdiff at-login on --paused` opens that board or team paused: nothing new starts until you press **Resume**.
+- **A board of a team** starts with its team, never alone.
+- **They start one after another,** in the order you added them. One that cannot start stops no other. Your branchdiff plan sets how many boards run at once; the list says what there is no room for.
+
+```
+ at-login on ──▶ the list ──▶ one entry your computer reads ──▶ you sign in ──▶ teams and boards run
+```
+
+| Your computer | What happens |
+|---|---|
+| macOS | macOS may tell you that a new background item was added. You see it under System Settings, General, Login Items. It may ask whether "node" may open your Documents folder: say yes when a board is in there |
+| Linux with systemd | It counts from your next sign-in. Signing out ends the boards, as Linux ends everything you started; to keep them: `loginctl enable-linger` |
+| Windows with WSL | Windows has to start WSL. The command prints one line to paste into a Windows terminal, once, and the one that takes it away. Boards you add later need no new line |
+| Other systems | The command prints the line to add, once, to what runs when you sign in |
+
+**You are told once how it went.** After you sign in, one notice says what is running and how many things need you, and names first what did not start. It has names of boards and teams only, because it can show on a locked screen. No notice came? `branchdiff at-login` shows when your computer last started them and why something did not start; `branchdiff doctor` names in one line which ones do not start, and a team says it under **Needs you**.
+
+**It says "will not start"?** The list names the reason beside each row. Did an update move node or branchdiff? Then type `branchdiff at-login on <a name on the list that will start>` once; that sets it up again for all of them.
+
+Signing in to your computer is not signing in to branchdiff: your [branchdiff account](#words-branchdiff-uses) is `branchdiff login`. Scheduled reviews (`branchdiff auto cron`) start by themselves already and are not on this list.
+
 ## Use branchdiff from your phone
 
 Every branchdiff page works at phone, tablet and desktop widths: the diff and review pages (the file list becomes a **Files** drawer, unified view is the default on a phone), QA and its player, Stats, the yard board, the guide, the changelog and the instance lists. On a touch screen every control is at least 44 px, anything that appears on hover is always visible, a long press shows a tip or the right-click menu, and the page never scrolls sideways except inside code and diffs. On a touch screen, tapping a line number picks the line and an action bar at the bottom offers **Comment**, **Extend** (then tap the last line of the range), **Clear** and **Undo**; a phone's diff toolbar keeps its view options in one overflow menu; the file list drawers close with `Esc`, ✕ or a swipe to the left, and the sidebar and tour panel resize with a finger. Split view scrolls sideways inside its own box. Videos in a diff play in place. A desktop with a mouse looks exactly as before, and so does the VS Code extension.
@@ -1164,6 +1201,8 @@ branchdiff remote off       # stop sharing; every device is signed out
 | Not operator (Linux) | Tailscale lets only its operator share from this computer | Once: `sudo tailscale set --operator=$USER` |
 | Port in use | Something else is already shared on that port | `tailscale serve status`, turn it off, run again |
 | Other | Tailscale did not start sharing, with its first output line | Fix what it says, run again |
+
+After a restart, Tailscale is often up later than your boards. Each page tries again for three minutes, so your phone finds it at the same address as before.
 
 Only devices on your own tailnet can reach branchdiff, and each one signs in once with the link: after that the phone stays signed in for 30 days.
 

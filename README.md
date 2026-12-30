@@ -819,7 +819,10 @@ Full setup, the host rules, and what differs on GitLab (merge methods, plan limi
 | Compare branch vs 3rd commit back | `branchdiff -p 3` |
 | Only unstaged changes | `branchdiff -p 0` |
 | Re-open a running instance | `branchdiff open` |
-| Stop all instances | `branchdiff kill` |
+| See what runs on this computer | `branchdiff running` |
+| Pause all of it, then go on | `branchdiff pause all` / `resume all` |
+| Stop all of it, AI work too (asks first) | `branchdiff stop all` |
+| Stop all instances (open pages only) | `branchdiff killall` |
 | Self-update | `branchdiff update` |
 | Check version | `branchdiff version` |
 | Show repo info & state | `branchdiff info` |
@@ -969,7 +972,10 @@ Multiple repos open at once — each gets its own port starting at 5391.
 ```bash
 branchdiff list         # show all running instances
 branchdiff open         # reopen browser for this repo (prompts to choose if multiple running sessions)
-branchdiff kill         # stop all instances
+branchdiff killall      # stop all instances (open pages only; AI work goes on)
+branchdiff running      # everything that runs: teams, boards, long jobs, pages
+branchdiff pause all    # start nothing new; what runs now finishes (go on: resume all)
+branchdiff stop all     # end all of it now, open pages too; asks first
 branchdiff prune        # delete the reviews and QA data of all repos (--all: everything)
 branchdiff clear        # reset current repo's review data
 branchdiff doctor       # diagnose install / environment issues

@@ -160,7 +160,10 @@ ai/*/tests/results/
 | Talk to a ticket's worker | `yard chat <id> "..."` (no text prints the thread, `--follow` keeps printing it); the **Chat** section of the ticket does the same (each message has a **Copy** button) |
 | Make a running worker start fresh | `yard compact <id>`; the **Compact now** button in the ticket's **Chat** section, beside how full its context is (Claude Code) |
 | Add a ticket without starting it | `yard add --backlog`; the backlog tick in the new ticket form |
-| Stop, pause, resume | `yard stop <id>`, `yard pause [id]`, `yard resume [id]` |
+| Pause a ticket, or go on with it | `yard pause <id>`, `yard resume <id>`; the pause sign on its card, or **Pause** and **Resume** at the top of the ticket |
+| Stop a ticket's stage now | `yard stop <id>`; **Stop** at the top of the ticket |
+| Pause the whole board, or go on | `yard pause`, `yard resume`; **Pause board** in the board's header, then **Resume board** |
+| Pause it and end what runs too | `yard pause --now`; **Stop it now** on the paused board |
 | Do a stage yourself | `yard claim <id>` (prints where to work), then `yard done <id> "..."` |
 | Say that the whole ticket is done already | `yard finish <id> "what was done, and where it is"`; the **Already done** button |
 | See what happened to a ticket, and why it is back | `yard history <id>`; the **What happened** section of the ticket |
@@ -174,7 +177,7 @@ ai/*/tests/results/
 
 `yard status` lists every open ticket and the 10 newest finished ones, so it stays short however long a board lives. With `--json`, `finished.total` says how many finished ones there are, and `--all` lists them all (`all: true` in the MCP tool `yard_status`). A script that counts finished tickets needs one of the two.
 
-Every button on the board is one of these commands (all prefixed `branchdiff`), so you can drive it from any AI chat: `branchdiff skill add` installs [`/branchdiff-yard`](#claude-code-opencode-skills) for that. With the skill installed, the assistant ends each reply about the board with a short block (board link, remote link when on, tickets, what needs you, when it last checked), the same block `branchdiff yard status` prints under "For a chat reply" and `yard status --json` gives as `footer`.
+Every button on the board is one of these commands (all prefixed `branchdiff`), so you can drive it from any AI chat: `branchdiff skill add` installs [`/branchdiff-yard`](#claude-code-opencode-skills) for that. With the skill installed, the assistant ends each reply about the board with a short block (board link, remote link when on, its AI team, a pause, tickets, what needs you, when it last checked), the same block `branchdiff yard status` prints under "For a chat reply" and `yard status --json` gives as `footer`. Does something else go on at the same time? Under **Also** stands one line for each other running board or AI team that works or needs you, with its link: at most three, the ones that need you first. It says only the name, how many things wait and the address, never what a ticket is about. With remote access on, a link is shown twice, for this computer and for your other devices, each on its own line.
 
 **Watching a worker.** The **Live** section of a running ticket shows what its worker is doing now: the step, its subagents (running, done or failed, with their latest action), background tasks, its todo list and a timeline of who did what, with blocked tools and attempted pushes marked. It follows the newest line while you are at the bottom and keeps your place when you scroll up (**Latest** jumps back). After the run, anything that was still running shows as stopped. In a chat: `branchdiff yard live <id> --json` has the same.
 
@@ -242,7 +245,7 @@ branchdiff yard stages add translate --about "German and French texts" --skill b
 
 #### Yard settings
 
-Every timer and loop limit of the board is a setting. Change them in **Setup → Timing and limits** (for the whole board or one project; what is changed rarely is under **Advanced**, and **Only what you changed** hides the rest) or with `branchdiff yard config --set KEY=VALUE`; `yard config` alone lists each with its value, default, range and where the value comes from, `--unset KEY` puts one back, and `--project <key>` sets or shows a project's own value (it wins over the yard's). Lists are comma separated (`--set limit_backoff_min=10,20,40`). A value outside its range is refused with the allowed range; a value written into `config.json` by hand that is not valid is ignored (the default counts) and the board and `yard status` say which. The assistants have the same through the `yard_settings` tool. A running stage keeps the limit it started with. **Search the whole Setup**, above the tabs' content, finds a setting or a part of any tab by its name or a word for it; a timer or limit can be changed right there. Older boards move to these names by themselves once no worker is running.
+Every timer and loop limit of the board is a setting. Change them in **Setup → Timing and limits** (for the whole board or one project; waits and checks that are changed rarely are folded under **Timers**, and **Only what you changed** hides the rest) or with `branchdiff yard config --set KEY=VALUE`; `yard config` alone lists each with its value, default, range and where the value comes from, `--unset KEY` puts one back, and `--project <key>` sets or shows a project's own value (it wins over the yard's). Lists are comma separated (`--set limit_backoff_min=10,20,40`). A value outside its range is refused with the allowed range; a value written into `config.json` by hand that is not valid is ignored (the default counts) and the board and `yard status` say which. The assistants have the same through the `yard_settings` tool. A running stage keeps the limit it started with. **Search the whole Setup** finds a setting or a part of any group by its name or a word for it. Each group has an address of its own, like `/yard?setup=models`; a timer or limit can be changed right there. Older boards move to these names by themselves once no worker is running.
 
 | Setting | Unit | Default | Range | Where | What it does |
 | --- | --- | --- | --- | --- | --- |
@@ -263,7 +266,7 @@ Every timer and loop limit of the board is a setting. Change them in **Setup →
 | `qa_rounds` | count | 2 | 0–10 | yard, project | QA, fix, then QA rounds |
 | `qa_retry` | count | 1 | 0–5 | yard, project | Times a QA stage explores its blocked cases again when a generated script broke (0 = never) |
 | `freshen` | enum | stage | stage \| manual | yard, project, ticket | Merge the base before every stage (stage) or only on refresh (manual) |
-| `auto_retry` | count | 1 | 0–5 | yard, project | Re-runs of a stage whose worker died without a result (a reply the AI service dropped mid-stream gets one extra re-run of its own; Claude Code that ended well but forgot its result line is first asked for it in the same session, which uses none) |
+| `auto_retry` | count | 1 | 0–5 | yard, project | Automatic re-runs of a failed stage, whatever made it fail (a reply the AI service dropped mid-stream gets one extra re-run of its own; Claude Code that ended well but forgot its result line is first asked for it in the same session, which uses none) |
 | `retry_delay_sec` | s | 0 | 0–3600 | yard, project | Wait before that re-run |
 | `daily_cap_usd` | usd | 0 | 0 or 1–10000 | yard | New starts hold for the rest of the day once the day's workers cost this much (0 = no cap) |
 | `load_per_core` | ratio | 1 | 0.25–8 | yard | New starts hold while the 1-minute load is above cores times this |
@@ -391,6 +394,10 @@ A new ticket's repositories come from `--repos`, else the project's usual ones (
 
 A **project** groups tickets: its own ticket prefix, repositories, base branch, branch pattern (`{id}/{base}/v1/{slug}` by default: `{base}` is the base branch's first segment, so `dev/after-tag-3/v2` gives `dev`; `{base_full}` is the whole branch; `{repo}` is the repository), colour, standing instructions, approvals and, if you want, its own stages (`yard stages ... --project KEY`). The board shows its chip and filters by it.
 
+`{id}` is the ticket's [tracker number](#can-i-use-my-jira-number) when it has one, else its ticket number.
+
+`{slug}` is the title in short, in its own letters: "ফি রপ্তানি যোগ করুন" gives `ফি-রপ্তানি-যোগ-করুন`. It has at most 40 characters and ends at a whole word. You change the title before any work has begun? The branch gets the new name too, and the answer says it. A name you gave yourself, or a branch that is there, stays.
+
 On the board, **Projects…** beside the chips adds, changes and removes projects: name, prefix, repositories, base, branch pattern, colour, instructions file, approvals, **Runs on** and **Backups**, **At once** (how many of its tickets may run together; empty = no cap) and **Allow push**. A project with tickets cannot be removed (the message names them). From the terminal: `branchdiff yard project`.
 
 **Allow push** (off by default; `--allow-push` / `--no-allow-push`) pushes a ticket's branch to `origin` after each stage that finishes, in each of its repositories, never with force. branchdiff does the push, not the AI tool: workers still cannot push. A push that fails is a note on the card and the ticket carries on. A note that asks a worker to push gets the board's reply under it, naming this setting or the `pr` stage; nothing is changed for you.
@@ -408,7 +415,26 @@ branchdiff yard edit SHOW-1 --worker default
 
 ### Board lanes
 
-The board has one lane per stage group, like the stages you set up: Backlog, Spec, Plan, Build, Test, Review, QA, Done by default (grill and test-plan sit in Plan; verify in Build; test-cases, audit and fix in Test; qa, showcase and deploy in QA; `pr` counts as Done). A Skipped lane shows only while a skipped ticket exists. A ticket sits in the lane of its current stage and the card adds `in grill` when the stage's name differs from the lane's. Every card carries its status in a pill: Not started, Queued, Waiting, Held, Running, Needs your approval, Question for you, Blocked, Failed, Stopped, In chat, Done, Skipped. The card's left edge repeats the state in colour (the pill text stays, so colour is never the only signal): amber for an approval or a held ticket, rose for a question, red for blocked or failed, blue for running, hatched for stopped, grey for skipped; the **How it works** dialog has the same "Card colours" legend. The meta line shows the tokens the ticket's runs used (`12.4k tokens`; hover for in, out and cached). **Shift-click** a card to add it to the selection for **Start** or **Start one after another** without turning on **Select**; a plain click still opens it. An empty board shows three numbered steps (connect a repo, add a ticket, start) with a button each. The **Needs you N** chip in the header narrows the board to approvals, questions, failures and held tickets (it stays in the page address). On a phone the lanes are tabs with counts. Set each stage's lane and rename lanes in the menu's **Stages and skills** (`branchdiff yard stages`).
+The board has one lane per stage group, like the stages you set up: Backlog, Spec, Plan, Build, Test, Review, QA, Done by default (grill and test-plan sit in Plan; verify in Build; test-cases, audit and fix in Test; qa, showcase and deploy in QA; `pr` counts as Done). A Skipped lane shows only while a skipped ticket exists. A ticket sits in the lane of its current stage and the card adds `in grill` when the stage's name differs from the lane's. Every card carries its status in a pill: Not started, Queued, Waiting, Held, Running, Needs your approval, Question for you, Blocked, Failed, Pausing, Paused, In chat, Done, Skipped. The card's left edge repeats the state in colour (the pill text stays, so colour is never the only signal): amber for an approval or a held ticket, rose for a question, red for blocked or failed, blue for running, hatched for paused, grey for skipped; the **How it works** dialog has the same "Card colours" legend. The meta line shows the tokens the ticket's runs used (`12.4k tokens`; hover for in, out and cached). **Shift-click** a card to add it to the selection for **Start** or **Start one after another** without turning on **Select**; a plain click still opens it. An empty board shows three numbered steps (connect a repo, add a ticket, start) with a button each. The **Needs you N** chip in the header narrows the board to approvals, questions, failures and held tickets (it stays in the page address). On a phone the lanes are tabs with counts. Set each stage's lane and rename lanes in the menu's **Stages and skills** (`branchdiff yard stages`).
+
+### Pause a ticket
+
+Press the pause sign on a card, or **Pause** in the ticket. Nothing new starts on it. If a stage is running, it finishes first, so its AI run is not wasted: the ticket says **Pausing** and names the stage, then **Paused**. Press **Resume** at any time. While it is still pausing, the ticket just goes on.
+
+```
+Running ── Pause ──▶ Pausing (its stage finishes) ──▶ Paused ── Resume ──▶ Queued
+   └────── Stop ─────────────────────────────────────▶ Paused (the stage starts again after Resume)
+```
+
+If the whole board is paused too, **Resume** says so, and the ticket waits until you press **Resume board**.
+
+### Pause the whole board
+
+Press **Pause board**. Nothing new starts, and a line at the top says since when, why, and which stages still finish: "Still finishing: APP-3 (Plan)". When they are done it says "Nothing runs". Queued cards say **Waits: the board is paused**.
+
+- **Resume board** goes on where it stood.
+- **Stop it now** ends the stages that still run, for example to free your computer. They start over after you resume, so the AI runs they used are used again. A ticket you paused by itself stays paused.
+- A [long job](#words-branchdiff-uses) goes on either way; stop it in its ticket.
 
 ### Start several, revise, open a PR
 
@@ -467,7 +493,7 @@ branchdiff yard init --init-git --dry-run   # what would be saved: file count, t
 branchdiff yard init --init-git             # do it: a .gitignore, then one first version
 ```
 
-The same is in **Setup → Keep versions of this folder**: **See what would be saved**, then **Set up versions**. Files whose names look secret (`.env`, keys, anything with password, token, secret or API key in the name) and files over 50 MB are never saved: they are listed and added to `.gitignore`. An existing `.gitignore` is kept and only missing lines are added. Git needs your name and email for a save; when they are not set, branchdiff shows the two `git config` commands to run and stops. It never sets them for you.
+The same is in **Setup → Repositories → Keep versions of this folder**: **See what would be saved**, then **Set up versions**. Files whose names look secret (`.env`, keys, anything with password, token, secret or API key in the name) and files over 50 MB are never saved: they are listed and added to `.gitignore`. An existing `.gitignore` is kept and only missing lines are added. Git needs your name and email for a save; when they are not set, branchdiff shows the two `git config` commands to run and stops. It never sets them for you.
 
 **Saved versions of a ticket.** A ticket's window has **Saved versions**: each commit its workers made, newest first, with **Restore**. Restoring brings that version's files back as a new version on top, so every later one is kept and you can go forward again. It is refused while the ticket runs, and when its checkout has changes that are not saved yet. From a terminal: `branchdiff yard versions <id> [--json]` and `branchdiff yard restore <id> <version>`.
 
@@ -529,8 +555,8 @@ branchdiff record show APP-3           # everything about them; or one stage by 
 
 - **Passwords and keys that can be recognised are blanked out** before anything is written. Your own files are never changed.
 - **Leave something out:** tick **Do not keep its stages in my work record** on a ticket or project, or `branchdiff yard edit <id> --no-record` and `yard project set <KEY> --no-record`.
-- **Leave the whole board out:** untick **Keep a work record of this board** in **Setup → Timing and limits → Your work record**, or `branchdiff yard config --set keep_record=off`. Nothing kept before is deleted, and a stage that runs at that moment is still kept. A ticket or project you left out stays out when the board keeps its record. This is your own setting: a shared setup cannot change it.
-- **Full sessions**, every message and command, are kept only when you turn that on: **Setup → Timing and limits → Your work record**, or `branchdiff yard config --set keep_sessions=on`. For now with Claude Code; stages of other tools, reviews and tests keep their answer, files and code.
+- **Leave the whole board out:** untick **Keep a work record of this board** in **Setup → Work record and sizes → Your work record**, or `branchdiff yard config --set keep_record=off`. Nothing kept before is deleted, and a stage that runs at that moment is still kept. A ticket or project you left out stays out when the board keeps its record. This is your own setting: a shared setup cannot change it.
+- **Full sessions**, every message and command, are kept only when you turn that on: **Setup → Work record and sizes → Your work record**, or `branchdiff yard config --set keep_sessions=on`. For now with Claude Code; stages of other tools, reviews and tests keep their answer, files and code.
 - **It never gets in the way.** If it cannot be written (a full disk), the work goes on and the board says so.
 - **It is yours, on every plan:** take a copy, or delete from it, on the computer it is on. From your phone you can only look.
 
@@ -542,7 +568,7 @@ branchdiff record export                 # into a new folder in ~/branchdiff-exp
 branchdiff record export --no-sessions   # without the full sessions
 ```
 
-Or **Copy everything** in **Setup → Timing and limits → Your work record**. You get plain text that reads without branchdiff, with a README that explains each field. Reviews and test rounds of the same repositories go along while they are still on this computer; those of a project you left out stay out. Passwords and keys that can be recognised are blanked out once more and your home folder is written as `~`. Nothing is sent anywhere. Sessions hold commands and file names: look through them before you give a copy to someone.
+Or **Copy everything** in **Setup → Work record and sizes → Your work record**. You get plain text that reads without branchdiff, with a README that explains each field. Reviews and test rounds of the same repositories go along while they are still on this computer; those of a project you left out stay out. Passwords and keys that can be recognised are blanked out once more and your home folder is written as `~`. Nothing is sent anywhere. Sessions hold commands and file names: look through them before you give a copy to someone.
 
 #### Use it to teach a model of your own
 
@@ -591,6 +617,41 @@ branchdiff team due developer/ACMDEV-3 2027-02-15  # one task of it, its own day
 branchdiff yard list --tag "sprint 20" --json      # only cards with this tag
 ```
 
+#### Can I use my Jira number?
+
+Yes. Give the ticket its **tracker number**, from Jira, Linear, GitHub issues or any other tracker. It names the branch and the pull request, so your tracker links them by itself. The ticket keeps its own number, because one card is often worked on by several tickets.
+
+```
+ card APP-123 in Jira
+        │  tracker number: names the branch and the pull request
+        ▼
+ ticket DEVEL-1 ── branch APP-123/main/v1/fee-export ── pull request "APP-123: Fee export"
+ ticket TESTE-1 ── branch APP-123/main/v1/fee-export-teste-1
+        ▲
+        └─ ticket number: what commands and messages use
+```
+
+```bash
+branchdiff yard add --title "Fee export" --tracker APP-123
+branchdiff yard edit DEVEL-1 --tracker APP-124      # none takes it off
+```
+
+On the board: **Tracker number** in **New ticket**, or in the ticket under **Set up → Run settings**. The card shows it, and the filter finds it.
+
+**With an AI team** there are three ways. The first is the one for most work:
+
+1. **One number for the whole instruction.** `branchdiff team do "Fee export" --tracker APP-123`, or **Tracker number** under **Give an instruction**. Every task gets it.
+2. **A number for one task.** Press **Change** at that task of the plan, or `branchdiff team plan edit ACMLEA-2 --item b --tracker APP-124`. The lead also copies numbers that your instruction names for single tasks.
+3. **A ticket you name yourself.** `branchdiff yard add --id APP-123` gives the ticket this number as its own. No other ticket of that board can have it then.
+
+The plan shows the number and the branch of every task with code before you approve it. A branch with a ticket number in it can still change when another task is added first, and the plan says so.
+
+- **What it may be:** up to 41 letters, digits, dots, dashes and underscores, starting with a letter or digit. A `#` in front is left out.
+- **Your title begins with it already?** "APP-123: Fee export" is not named twice.
+- **Changed later:** until work begins the branch gets the new name. Afterwards the branch stays, and the answer says so.
+- **Two tickets never share a branch by accident.** Is the name taken here, on the remote as last fetched, or by another ticket of any board on this computer? Then the ticket's own number is added at the end. A branch that somebody made between adding and starting the ticket is left alone: the ticket stops and says both ways on.
+- **branchdiff does not talk to your tracker.** It reads no card and changes none.
+
 #### Whose turn is it?
 
 One row above the lanes, and on a team's **Work** page, sorts everything by who has to act. Tap one to see only those; a sentence says what it means.
@@ -600,7 +661,7 @@ One row above the lanes, and on a team's **Work** page, sorts everything by who 
 | **Needs you** | You: a question, an approval, something that failed, or something only you can settle |
 | **Running** | The AI tool, now |
 | **Waiting** | Nobody: it starts by itself when another one is done, a worker is free or a limit is over. The card says what it waits for |
-| **Not started or stopped** | You, when you want: in the backlog, stopped, or taken over by you. It stays as it is until you start it or hand it back |
+| **Not started or paused** | You, when you want: in the backlog, paused, or taken over by you. It stays as it is until you start it or hand it back |
 | **Late or due soon** | About the day only, whoever has to act |
 
 The choice is in the page's address (`?show=waiting`), so a reload or a copied link opens the same view.
@@ -609,7 +670,7 @@ The choice is in the page's address (`?show=waiting`), so a reload or a copied l
 
 Say how big a task is in one word: **small**, **medium** or **large**. The AI tool then makes no more than that asks for, and you see how long such tasks took you before. Off until you switch it on.
 
-1. Switch it on: **Setup → Timing and limits → Sizes, looking back**. For an AI team: **Setup → How they work → Task sizes**.
+1. Switch it on: **Setup → Work record and sizes → Sizes, looking back**. For an AI team: **Setup → How they work → Task sizes**.
 2. Give a card its size when you add it, or in its window under **Set up → Run settings**. **Size it (1 AI run)** lets your AI tool say it. In a team the lead gives every task of a plan a size and says why.
 3. Not right? Pick another size and add what to mind, like "only the first page". Your word counts and reaches whoever does the task; what the AI tool said stays beside it.
 4. Later, look back in Setup: what was said about each finished task, and what it took.
@@ -628,7 +689,7 @@ The last Developer stage pushes the ticket's branch and opens a pull request, ti
 
 | Setting | Example | What it does |
 | --- | --- | --- |
-| `pr_title` | `"[{id}] {title}"` | The title; `{id}`, `{title}`, `{base}` (start branch) and `{target}` can be used |
+| `pr_title` | `"[{id}] {title}"` | The title; `{id}` (tracker number, else ticket number), `{title}`, `{base}` (start branch) and `{target}` can be used |
 | `pr_target` | `stage` | Open the request into this branch instead of the one the ticket started from |
 | `pr_draft` | `true` | Open it as a draft (GitHub, GitLab) |
 | `pr_reviewers` | `alice,org/team` | Ask these people or teams to review (GitHub; GitLab takes usernames, and its free plan keeps one reviewer per request; Bitbucket adds its own default reviewers) |
@@ -690,7 +751,7 @@ A Developer board has a `showcase` stage after QA (in the `full` kind of work, o
 
 It needs no repository and no terminal. Its name can be in any script, like Bangla or Arabic. Open it again to change it; you are told first which boards use it.
 
-**From a board you have:** shape a board the way your team works (add a stage, change lanes, set each stage's skills), then save it: **Setup → Save as a kind of board**, or `branchdiff yard role save newsletter --label "Newsletter" --about "Weekly issue"`. Start a new board with it: `branchdiff yard init --role newsletter`. It lives in `~/.branchdiff/roles/newsletter.json`; send that file to someone and they add it with `branchdiff yard role add newsletter.json`. A role file holds stages, lanes, kinds of work, words and skill names only: never a path on your computer, a command or an account, and every file is checked before it is used (a name branchdiff ships, an unknown setting or a path is refused with the reason). Its built-in stages are those of the role it was made from. `branchdiff yard role list` shows every role, `role show <id>` one in full, `role remove <id>` deletes one of yours. One that a board works with cannot be removed; the message names the boards.
+**From a board you have:** shape a board the way your team works (add a stage, change lanes, set each stage's skills), then save it: **Setup → Shared setup → Save this board as a kind of board**, or `branchdiff yard role save newsletter --label "Newsletter" --about "Weekly issue"`. Start a new board with it: `branchdiff yard init --role newsletter`. It lives in `~/.branchdiff/roles/newsletter.json`; send that file to someone and they add it with `branchdiff yard role add newsletter.json`. A role file holds stages, lanes, kinds of work, words and skill names only: never a path on your computer, a command or an account, and every file is checked before it is used (a name branchdiff ships, an unknown setting or a path is refused with the reason). Its built-in stages are those of the role it was made from. `branchdiff yard role list` shows every role, `role show <id>` one in full, `role remove <id>` deletes one of yours. One that a board works with cannot be removed; the message names the boards.
 
 ### Backup accounts
 
@@ -708,7 +769,7 @@ It needs no repository and no terminal. Its name can be in any script, like Bang
 | `copilot` | `COPILOT_HOME` | `~/.copilot` | `COPILOT_HOME=~/.copilot-ac1 copilot`, then `/login` |
 | `pi` | `PI_CODING_AGENT_DIR` | `~/.pi/agent` | `PI_CODING_AGENT_DIR=~/.pi-ac1 pi`, then `/login` |
 
-Sign the folder in once in a terminal, then give a profile that folder: in **Setup → AI accounts → Add a profile** (tool, name and folder; the sign-in command for your pick shows under the form) or `branchdiff yard worker set <name> --tool <tool> --account <folder>`. `branchdiff yard worker` prints each tool's variable, example folder and sign-in command; `--json` and the MCP `yard_workers` tool carry them as `accountTools`, with the folders found as `foundAccounts`. An AI agent adds an account with one call: read `foundAccounts`, then `yard_workers` `set {name, tool, account}` (or the same `yard worker set` command). Changing a profile's tool without a new folder drops its folder: a login folder belongs to the tool that signed it in, so give the new tool a folder of its own. A folder belongs to one tool, so `--account` needs `--tool` (a profile with no tool runs on the board's tool and your own login). Claude Code, Codex, Gemini and opencode have been checked to keep a second login apart; the variables for cursor, copilot and pi come from those tools' own documentation, so after adding one, check that its second account really is different. For any other tool (antigravity, grok), name the variable that tool reads for its login folder, in a terminal only: `branchdiff yard worker set <name> --tool grok --account <folder> --account-var <VARIABLE>` (a name that changes how programs start, such as `PATH` or `LD_PRELOAD`, is refused). Without it, a folder for that tool is refused and it runs on your own login. **Setup → AI accounts → Found on this computer** lists the login folders it already finds (`~/.claude-*`, `~/.codex-*` and the like) with one click to fill the form, and `branchdiff yard worker` prints them as ready-to-run commands. The folder is set only on the computer itself, never from a shared link: its settings run unattended, and its location is never sent to a phone or a chat.
+Sign the folder in once in a terminal, then give a profile that folder: in **Setup → AI accounts → Add an account** (tool, name and folder; the sign-in command for your pick shows under the form) or `branchdiff yard worker set <name> --tool <tool> --account <folder>`. `branchdiff yard worker` prints each tool's variable, example folder and sign-in command; `--json` and the MCP `yard_workers` tool carry them as `accountTools`, with the folders found as `foundAccounts`. An AI agent adds an account with one call: read `foundAccounts`, then `yard_workers` `set {name, tool, account}` (or the same `yard worker set` command). Changing a profile's tool without a new folder drops its folder: a login folder belongs to the tool that signed it in, so give the new tool a folder of its own. A folder belongs to one tool, so `--account` needs `--tool` (a profile with no tool runs on the board's tool and your own login). Claude Code, Codex, Gemini and opencode have been checked to keep a second login apart; the variables for cursor, copilot and pi come from those tools' own documentation, so after adding one, check that its second account really is different. For any other tool (antigravity, grok), name the variable that tool reads for its login folder, in a terminal only: `branchdiff yard worker set <name> --tool grok --account <folder> --account-var <VARIABLE>` (a name that changes how programs start, such as `PATH` or `LD_PRELOAD`, is refused). Without it, a folder for that tool is refused and it runs on your own login. **Setup → AI accounts → Found on this computer** lists the login folders it already finds (`~/.claude-*`, `~/.codex-*` and the like) with one click to fill the form, and `branchdiff yard worker` prints them as ready-to-run commands. The folder is set only on the computer itself, never from a shared link: its settings run unattended, and its location is never sent to a phone or a chat.
 
 A usage limit belongs to an account, not to the whole board. Give a profile **backups** and a ticket that hits its limit carries on at once on the first backup that is free, with its work kept (it counts as a new run for your branchdiff allowance). Once the reset time passes, one ticket tries the primary again and the rest return to it at their next stage. Tickets on other accounts are never held by it; a ticket whose accounts are all at their limit waits for the earliest return.
 
@@ -764,7 +825,7 @@ An AI tool can read a job and stop it, but never start one.
 
 The board shows a desktop notification when a ticket needs your approval or an answer, is blocked, failed, held or waiting, is done, or moves to a backup account. A phone or laptop that has the board open can show the same events itself: see [Alerts on your phone or laptop](#alerts-on-your-phone-or-laptop). `yard config --set notify_on=gate,human,done` narrows the list; on a team's board the team's own choice counts until you do ([What tells you](#what-tells-you-and-quiet-hours)); the events are `gate`, `human`, `blocked`, `failed`, `waiting`, `held`, `done`, `backup` and `stage` (every finished stage, off unless you name it).
 
-To be told somewhere else too, give it a command of your own from the terminal (the board page and AI tools over MCP cannot write one; Setup → Notify command shows it and has **Send a test**):
+To be told somewhere else too, give it a command of your own from the terminal (the board page and AI tools over MCP cannot write one; **Setup → Timing and limits → Notify command** shows it and has **Send a test**):
 
 ```bash
 branchdiff yard config --set notify_cmd='notify-send "yard {id}" "{status}: {title}"'                                      # Linux
@@ -818,6 +879,14 @@ branchdiff yard import board.tar.gz
 ```
 
 On the board, the menu's **Export and import** does the same with checkboxes and a preview.
+
+| | Comes along | Stays, and is said where it matters |
+|---|---|---|
+| Tickets | All you wrote and chose, their stages, models, notes, history with tokens and cost, what you called done, what is left out of your work record, and code that still needs its checks | Your approvals, a cost limit you raised, what was running at that moment |
+| The board | Its kind (one of your own too), numbers, branch pattern, approvals, cost limits, stages, projects, accounts by name, templates, and the .md and .txt instruction files inside its folder | The command that sets up a checkout, the notify command, other files, timers and limits that are about that computer |
+| Start at sign-in | Whether it started when you signed in there | Nothing is turned on: the import gives you the command, `branchdiff at-login on` |
+
+A new board takes all of it. A board that has tickets already keeps its own choices and only gets stricter, for example when the other one asked for your approval more often; the answer names what differs.
 
 Imported tickets arrive paused: read them, then resume. Instruction and skill files outside the board folder, and account folders inside it, are not taken from an export; the report names each one. Settings of an AI tool in a ticket's folder (`.claude`, `opencode.json`) are not taken either.
 
@@ -875,6 +944,8 @@ A repository you have not cloned is added with no folder, and its tickets wait. 
 **The same stages for everyone.** A plain `shared init` writes only what your board set. Anything else follows each person's own value, or the built-in default of the branchdiff version they run, so two people on different versions can get different built-in stages. `yard shared init --pin-workflow` also writes the stage list, lane names, scales and stage skills your board runs now. A stage a newer branchdiff adds then appears only once someone adds it to the file.
 
 **Checking the file.** `yard shared status` lists every value that was not taken and why (a misspelled key, a branch pattern that would be refused, a path outside the repository). It exits 1 when there is one, so CI can run it. The file is plain JSON: notes go in keys that start with `_` (`"_comment": "..."`), never in `//` lines. From a chat, ask your AI tool to "share this board's setup": the yard skill and the MCP tool `yard_shared` can write the file, check it and show you what following it changes.
+
+**In an AI team** a board can follow only the settings of its repositories; `yard shared` then says "only its repository settings". It takes the start branch, branch pattern, copied files and linked folders of repositories it already has, and nothing else. Choose a board of the file to follow that one whole: `yard shared sync --board <name>`.
 
 **Stopping.** **Stop following** (`yard shared leave`) keeps your settings as they are.
 
@@ -991,6 +1062,7 @@ Nothing starts before you approve, unless you chose **Light** or **On its own** 
 
 ```bash
 branchdiff team do "Add a dark mode to the settings page" --tag spring --due 2027-03-01
+branchdiff team do "Fee export" --tracker APP-123             # the card in your tracker: names the branches and pull requests
 branchdiff team plan show                                     # the plan that waits, and the command that approves it
 branchdiff team plan edit ACMLEA-2 --item b --stages plan,build
 branchdiff team plan approve ACMLEA-2 --seen 3f1c9a7b2d4e6081 # the plan you read
@@ -1105,6 +1177,11 @@ Each word means one thing, on every page and in every command.
 | **Example**, **exam** | A request with its right answer, to teach a model; and the ones set aside to judge it, which it never sees | Test case, which tests an app |
 | **Needs you** | What cannot go on until you act: an approval, a question, something that failed or that only you can settle | **Waiting**, **Late or due soon**, **Good to know** |
 | **Waiting** | Starts by itself: when another task is done, a worker is free or a limit is over | **Held**, which needs you |
+| **Tracker number** | The number a ticket has in the tracker your team uses, like APP-123 in Jira. It names the branch and the pull request; several tickets can share one | **Ticket number**, like DEVEL-1: branchdiff gives it, commands and messages use it, and no two tickets of a board share it |
+| **Starts when you sign in to this computer** | On the list of boards and AI teams that your computer starts each time you sign in to it (`branchdiff at-login`) | Signing in to your **branchdiff account** (`branchdiff login`); a schedule of reviews (`auto cron`); the ready-made team `startup` |
+| **Paused** | Nothing new starts until you press Resume: on one ticket, a board or a team | **Stop**, which ends the running stage now; **Waiting**, which goes on by itself |
+| **Running now** | Everything branchdiff does on this computer at this moment: teams, boards, long jobs, reviews, QA and open pages (`branchdiff running`) | **Instances**, which are only the open pages |
+| **Pausing** | Paused, while the stage that was running still finishes | **Paused**, where nothing runs any more |
 | **Late or due soon** | Its day has passed or is at most 2 days away, whoever has to act | **Needs you** |
 | **Good to know** | What a team tells you with nothing for you to do | **Needs you** |
 | **Outbox** | Texts your team wrote to be posted or sent, waiting for you | **Needs you**, which lists everything that waits for you |
@@ -1165,6 +1242,8 @@ After that a `git pull` is enough: the team takes what changed each time it star
 - **Smaller plan than the team?** Nothing is made; it names the members, and you choose: `team init "Shop" --from <file> --members developer`.
 - **Changed your team and want everyone to have it?** `branchdiff team shared save`, then commit.
 - **Stop following:** `branchdiff team shared leave`. Everything stays as it is. A single board you took off the file (`yard shared leave`) stays off it too.
+- **Everybody starts from the same code:** each member that works on code takes the start branch, branch pattern, copied files and linked folders the file gives a repository, whatever branch you have checked out. It does not need a `board` in the file for that. Install commands stay your own. A team you made earlier takes them once, with `branchdiff team shared sync`; tasks that have begun keep the branch they started from.
+- **Members that differ are named:** when two members work on one repository with another start branch, or other copied files or linked folders, `team show`, `branchdiff doctor` (in the folder of a board) and **Setup** → **Files and sharing** say who has what and give the command that makes it even. Wanted it like that? Leave it.
 - **Ticket numbers do not clash:** a new board keeps its own ticket prefix when another board here uses the shared one already.
 
 ### Move your team to another computer
@@ -1181,8 +1260,8 @@ branchdiff team import team-acme-2027-01-10.tar.gz --repo ~/code/shop
 1. **Push the branches of unfinished work first.** Code is not in the file; without its branch a task starts again. `--out <file>` names the export; a file that is there already is never written over.
 2. Import it. `--repo` names a folder of your code (repeat it for more); branchdiff finds out which project it is. A team of that name that is there already is never touched: bring this one in with `--name "Acme 2"`.
 3. The team is there, **paused**, with the times of its [digest](#get-a-digest). **Needs you** on the team page lists what is left to settle, like a missing folder.
-4. **Set again what belongs to you or to one computer,** if you use it; the import names it: AI accounts that take over (`branchdiff team set backups`), posting places and connected services, toolkits, what members may read, and the extra folder for finished files.
-5. `branchdiff team start`, look at it, then **Resume**.
+4. **Set again what belongs to you or to one computer,** if you use it; the import names it: AI accounts that take over (`branchdiff team set backups`), posting places and connected services, toolkits, what members may read, and the extra folder for finished files. Did it start by itself when you signed in there? Then the import gives you the command to have that here too.
+5. `branchdiff team start`, look at it, then **Resume team**.
 
 | You want to | Use |
 |---|---|
@@ -1212,9 +1291,9 @@ Backup 1  >  Backup 2  >  ...  >  the work waits until an account is back
 |---|---|
 | See who works on which account now | Team page: **Setup → Accounts and tools → AI accounts**. One board: its **Setup → AI accounts**. Terminal: `branchdiff team status`, `branchdiff yard worker` |
 | Give one member another AI tool | Team page: **Setup → Members → AI tool of each member**, or `branchdiff team member set writer --tool codex` |
-| Add a second login of the same tool | On that member's board: **Setup → AI accounts → Add a profile** ([how](#backup-accounts)) |
+| Add a second login of the same tool | On that member's board: **Setup → AI accounts → Add an account** ([how](#backup-accounts)) |
 | Name what takes over for everybody | `branchdiff team set backups codex` |
-| Name what takes over for one member only | On that board: **Setup → AI accounts → Order for the whole board** |
+| Name what takes over for one member only | On that board: **Setup → AI accounts → Who works, and who takes over** |
 | See your plan and AI runs | `branchdiff account` |
 
 ### When an AI account is at its usage limit
@@ -1671,7 +1750,7 @@ Try one piece with your own yes first: `branchdiff team do "Make the next piece 
 3. **Outbox → Posting places:** the switch for a set time, and **Post without asking** for the Publisher.
 4. **Setup → Your say and limits:** AI runs a day and texts a day. They are what stops a mistake that repeats.
 
-Your computer has to be on, with the team started (`branchdiff team start --at-login`). Other shapes work the same way: [design your own team](#create-your-first-team), or [make a kind of board](#make-your-own-role) with stages like voice, pictures and cut.
+Your computer has to be on, with the team started (`branchdiff at-login on` starts it after each restart). Other shapes work the same way: [design your own team](#create-your-first-team), or [make a kind of board](#make-your-own-role) with stages like voice, pictures and cut.
 
 ### Let your own AI tool post it
 
@@ -1814,12 +1893,14 @@ The lead can send work back too, when it checks results. Then a finished task st
 branchdiff team start                 # every member's board
 branchdiff team start --member writer --paused   # only to look: it opens paused, and no AI run starts
 branchdiff team pause --until 18:30   # stages in progress finish, nothing new starts until then
+branchdiff team pause --now           # ends the running stages too; they start over after the resume
 branchdiff team resume
 branchdiff team stop                  # ends every board and worker now
 ```
 
 - **Start** needs room for the whole team in your plan's number of boards. When it does not fit, nothing starts and you are told which boards to stop. A board that fails to start does not stop the others.
-- **Pause** without `--until` lasts until you resume. With it, the lead's board ends the pause, or the next `team start` if that board was not running.
+- **Pause team** on the team page, or `team pause`: a line at the top names the stages that still finish. **Stop it now** there ends them. A member whose board is paused by itself says **Paused** beside what else it is, on the team page, in **Switch**, in Stats and in the list of members on each board.
+- A pause without `--until` lasts until you resume. With it, the lead's board ends the pause, or the next `team start` if that board was not running.
 - A worker of a board cannot resume the team or give a pause an end time. A team that came from another computer is resumed only by you.
 - **Look without starting:** on the team page every task and every member leads to its board, also when that board is off. It then opens paused when it has open work, so looking uses no AI run; press **Resume board** there when it should go on. **Start its work** on a member's card starts it at once.
 - **Stop** cuts off stages in progress. They go back in the queue and run again at the next start, which costs their AI runs again; pause first when you can wait.
@@ -1963,27 +2044,15 @@ It is also in the ⋮ menu of a member's board, **Team page**. The same page wor
 | **Proposed for your team**, in Knowledge: a yes or no for each | `branchdiff team proposal list`, `approve`, `reject` |
 | **Usage**: today, 7 days, 30 days and in all | `branchdiff team status` |
 | **Setup**: each member's AI tool, and every setting with where its value comes from | `branchdiff team show`, `set`, `unset`, `member set <key> --tool` |
-| **Pause** and **Resume** | `branchdiff team pause`, `resume` |
+| **Pause team**, **Resume team** and **Stop it now** | `branchdiff team pause`, `resume`, `pause --now` |
 
 Each entry under **Needs you** says what happened, why, and one thing to do next. What stops work comes first. What has nothing to do for you stands apart, folded, under **Good to know**: tasks that are late or due soon, a limit that comes close, work that was cut off and goes on by itself. An entry you put aside comes back when something about it changes.
 
 ### Start the team when you sign in
 
-```bash
-branchdiff team start --at-login        # from the next sign-in on, this team starts by itself
-branchdiff team start --at-login off    # no longer; nothing is left behind
-```
+Tick **Start this team by itself** in **Setup → Times and notices**, or type `branchdiff at-login on <team>`. From the next time you sign in to this computer, all boards of the team start by themselves. It is off until you turn it on, on each computer, and can be changed only on that computer. What was paused stays paused, and no AI run starts that would not have started anyway.
 
-Or tick **Start this team by itself** in **Setup → Times and notices**. It is off until you turn it on, on each computer, and can be changed only on that computer. What was paused stays paused, and no AI run starts that would not have started anyway.
-
-| Your computer | What happens |
-|---|---|
-| macOS | macOS may tell you that a new background item was added. You see it under System Settings, General, Login Items |
-| Linux with systemd | It counts from your next sign-in. Signing out ends the team's boards, as Linux ends everything you started; to keep them: `loginctl enable-linger` |
-| Windows with WSL | Windows has to start WSL. The command prints one line to run in a Windows terminal, and the one that takes it away |
-| Other systems | The command prints the line to add to what runs when you sign in |
-
-Did an update move node or branchdiff? Then the team page and `team status` say that it will not start and how to set it up again. Work that a restart cut off goes on by itself, and the page tells you once which tasks those were.
+Work that a restart cut off goes on by itself, and the page tells you once which tasks those were. How it looks on each system, and what to do when something does not start: [Start your boards and teams when you sign in](#start-your-boards-and-teams-when-you-sign-in).
 
 ### What tells you, and quiet hours
 
@@ -2055,6 +2124,26 @@ After `branchdiff skill add` (once), say it in Claude Code, opencode or any agen
 | "What did the team make?" | The report and where the files are |
 
 Approving a plan, letting code leave the computer, raising a limit, letting the team decide more and starting a long job are yours. The skill tells your AI tool to show you those, and you do them on the page or in your own terminal. A worker of a board, a routine and a connected AI app are refused. An AI tool with a terminal can type the command, so keep its question before each command on.
+
+With the skill `/branchdiff-team` your AI tool ends each reply about the team with its page and what waits, each with its own link:
+
+```
+Team       Acme  http://127.0.0.1:5391/team?team=acme
+Working    Developer ACMDEV-3 build
+Needs you  The plan for ACMLEA-4 "Dark mode" is ready → http://127.0.0.1:5391/team?team=acme&plan=ACMLEA-4
+Also       Board shop: 2 need you → http://127.0.0.1:5394/yard
+Checked    30 Dec, 2026, 4:53 pm
+```
+
+Is the page off? The block then has the command that opens it. `branchdiff team status` prints the same block.
+
+With [remote access](#use-branchdiff-from-your-phone) on and Tailscale connected, every link in the block stands on a line of its own, once for this computer and once for your other devices:
+
+```
+Also       Board shop: 2 need you
+             this computer  http://127.0.0.1:5394/yard
+             remote         https://your-computer.your-net.ts.net:5394/yard
+```
 
 A chat app without a terminal gets the same once you [add branchdiff to it](#use-branchdiff-from-your-ai-tool).
 

@@ -6,6 +6,59 @@ All notable changes to `branchdiff` are documented here.
 
 ---
 
+## [3.2.1] - 2026-12-30
+
+### Added
+
+- **See, pause and stop everything together** - `branchdiff running` lists all that branchdiff runs on your computer: teams, boards and their stages, long jobs, reviews, QA and open pages. `branchdiff pause all` starts nothing new, `resume all` goes on with just that, and `stop all` ends it, after telling you what is cut off. Put a team's or board's name in place of `all` for only that one. Stats has the same under **Running now**, on your phone too.
+- **Your AI chat always shows the way to your team** - with the skill `/branchdiff-team` each reply about a team ends with the link to its page, who works, and what waits for you with a link of its own. It is what `branchdiff team status` prints under "For a chat reply".
+- **Several boards and teams at once** - the block under a chat reply names each other running board or AI team that works or needs you, with its link. With remote access on, each link stands twice, for this computer and for your phone, on lines of their own.
+- **More in `team status --json`** - `page`, the newest `answers` to `team ask`, `footer`, and `url` on each thing that needs you.
+- **Your boards and AI teams are there again after a restart** - `branchdiff at-login on` in a board's folder, or `at-login on <team>`, and they start each time you sign in to your computer (macOS; Linux with systemd; one line to paste for WSL). One notice tells you what is running, what needs you and what did not start. `branchdiff at-login` shows the list and the reasons; `--paused` opens one paused. The same list is at the top of the Settings page, and each board and team has the switch in its Setup. An export says that it started at sign-in; the other computer asks you.
+- **`branchdiff help` works** - `branchdiff help team plan` prints what `branchdiff team plan --help` does, and a mistyped command names the nearest one. You have a branch called `help`? Compare it with `branchdiff refs/heads/help`.
+- **`branchdiff team guide`** - the reference for AI agents that work with a team, like `yard guide` and `qa guide`.
+- **Your Jira number on branch and pull request** - `yard add --title "Fee export" --tracker APP-123`, or **Tracker number** on the page, gives branch `APP-123/...` and pull request "APP-123: Fee export". It works for any tracker, and several tickets can share one number.
+- **One Jira number for an instruction to your AI team** - `team do "Fee export" --tracker APP-123`; one task can have its own number. The plan shows the number and the branch of every task before you approve it.
+- **Members with different repository settings are named** - `team show`, `doctor` and Setup say who starts from another branch or lacks a file, with the command that makes it even.
+
+### Changed
+
+- **`list` and `killall` say what goes on beside them** - they know only open pages, so they name AI work that still runs and how to end it.
+- **One way to start a team at sign-in** - `branchdiff at-login on <team>` takes the place of `team start --at-login`. Did you use that with 3.2.0? Delete its old entry and turn the team on again: macOS `~/Library/LaunchAgents/com.branchdiff.team.<team>.plist`; Linux `~/.config/systemd/user/branchdiff-team-<team>.service` and the link to it in `default.target.wants`; WSL, in a Windows terminal, `schtasks /delete /tn "branchdiff <team>"`.
+- **Back to the team leads where you came from** - open a member's board from the Members tab, a plan or any other place on the team page, and the team's name at the top left takes you back there.
+- **The board's Setup is easier to find your way in** - seven groups in a list, each with its own address, instead of four long tabs. Accounts and the models of stages are rows you open to change; fields have their names above them; long explanations wait behind **What is this?** The Settings page, the project form, the stages window and a ticket's **Run settings** follow the same look, and the Settings page has a search.
+- **A branch name that is taken no longer stops `yard add`** - the ticket gets its number at the end of the name, and the answer says how to go on with the branch that is there.
+- **A ticket never takes over a branch by accident** - one that something else made after the ticket was added stops its first stage and says both ways on.
+- **Pause and resume a ticket with one press** - the pause sign on its card, or **Pause**, **Resume** and **Stop** at the top of the ticket. **Rerun stage** moved to the ticket's menu while the ticket is queued or running.
+- **"Pausing" says that a stage still finishes** - "Pausing: the build stage finishes first", then "Paused". A ticket you paused is no longer called "Stopped".
+- **A paused board tells you what still runs** - since when it is paused, why, and which stages finish first. **Stop it now** (`branchdiff yard pause --now`) ends them; they start over after you resume. **Pause board** is in sight, not behind **More**.
+- **Queued tickets of a paused board say so** - "Waits: the board is paused", on the card and in `yard list`.
+- **A pause is seen everywhere** - a member that works or needs you also says **Paused**; so do **Switch**, Stats and the list of members on a board. `branchdiff team pause --now` ends what runs on all boards of a team.
+- **`yard status --json` has `pause` while a board is paused** - `since`, `by`, `why`, `stillRunning` and `jobs`.
+- **Resume tells you when the whole board is paused too** - with a **Resume board** button beside it.
+
+### Fixed
+
+- **`.branchdiff/.gitignore` goes to git with your shared settings** - it hid itself, so others got `settings.json` without it. Commit both; the message that says how names both. It shows in `git status` only where somebody shares a value, so it never stops a teammate's pull. A file you changed yourself stays as it is.
+- **Moving a board keeps what you chose** - `yard export` and `import` lost, without a word, how often the board stops for your approval, its cost limits, its kind, its branch pattern and numbers, the usual kind of work and account, which events tell you, and the instruction files in its folder. A ticket lost its own models, its video and update choice, tokens in its history, and that you had called it done.
+- **"Not in my work record" stays so after a move** - for a ticket and for a project.
+- **An import says what it left out** - like the command that sets up a checkout. A board with tickets keeps its own choices and only gets stricter.
+- **Tasks you took out of a team's plan stay out** after the team moved to another computer.
+- **`branchdiff import` keeps who resolved a comment**, and which comments came from the pull request.
+- **Your phone finds your boards again after a restart** - also when Tailscale comes up later than they do.
+- **Branches keep a title in Bangla, Hindi, Arabic, Chinese and every other script** - such a title gave a branch that ended in `work`.
+- **A long title no longer ends in half a word** in its branch.
+- **A changed title changes the branch too** - until work on the ticket has begun.
+- **A ticket you resume while its stage still runs is shown as running** - it read "Queued" until the stage ended.
+- **A plan with problems is no longer called ready** - the team says how many it has and offers to send it back or change it.
+- **Nothing says "work goes on by itself" when it does not** - with only backlog tasks you are told how to start them, and on a paused team that an answer alone moves nothing.
+- **A ticket in the backlog names what it waits for**, also on the board of another member.
+- **`yard history` shows who started a ticket and from where.**
+- **Every member of a shared team starts from the same branch** - with the same copied files and linked folders, as the shared file says, whatever branch was checked out when the team was made. A team you have takes this once you run `branchdiff team shared sync`.
+- **`team init` names the task letters the boards really got.**
+- **`--stages` in another order** - `yard add` and `yard edit` say in which order the stages run.
+- **A finished ticket no longer reads "not started done"** in the board summary an AI tool puts under its reply.
+
 ## [3.2.0] - 2026-12-28
 
 ### In short

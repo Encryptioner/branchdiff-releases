@@ -93,6 +93,7 @@ branchdiff completion bash > ~/.local/share/bash-completion/completions/branchdi
 | `branchdiff sync <tab>`             | `push`, `pull`, `push-thread`                                                                                                                                                                                                                                 |
 | `branchdiff pr <tab>`               | `info`, `create`, `merge`, `approve`, `request-changes`, `close`, `reopen`, `draft`, `ready`, `edit`, `comment`                                                                                                                                               |
 | `branchdiff session <tab>`          | `current`, `archive`, `history`, `delete`                                                                                                                                                                                                                     |
+| `branchdiff pause` / `resume` / `stop <tab>` | `all`, `auto` |
 | `branchdiff list` / `killall <tab>` | `current`                                                                                                                                                                                                                                                     |
 | `branchdiff kill <tab>`             | `--repo`, `--pid`, `--port`, `--worktree-remove`                                                                                                                                                                                                              |
 | `branchdiff completion <tab>`       | `install`, `zsh`, `bash`                                                                                                                                                                                                                                      |
@@ -106,6 +107,57 @@ Branch names come from `git branch -a` at completion time, so remote branches ap
 Multiple repos open at once — each gets its own port starting at 5391. You can also run multiple sessions **within the same repo** when comparing different ref pairs.
 
 **Every tab says what it shows.** Browser tab titles put the most specific part first and the repo last — `main ↔ feature · 12 files +40 -3 · myrepo — branchdiff`, `A03 · QA round 3 · ABC-123 · myrepo — branchdiff`, `Stats · all repos — branchdiff` — and change as you move between files, rounds or sections. The repo part is the folder name; a linked git worktree shows as `repo:<worktree>`, two running repos with the same folder name show their parent folder too (`work/api`), and machine-wide pages (Guideline, Changelog, Stats for all repos) show `global`. The VS Code extension names its editor tabs the same way.
+
+### See, pause and stop everything
+
+Three things to know, from any folder:
+
+```bash
+branchdiff running      # what runs on this computer
+branchdiff pause all    # start nothing new; what runs now finishes. Go on: branchdiff resume all
+branchdiff stop all     # end it now, open pages too; asks first
+```
+
+`branchdiff running` looks like this:
+
+```
+  At work now: 2 stages, 1 long job
+
+  Teams
+    acme  working, 1 needs you
+      Writer: T-1 draft, 12 min
+      http://127.0.0.1:5401/team?team=acme
+
+  Boards
+    shop  paused
+      http://127.0.0.1:5394/yard
+
+  Long jobs
+    M-3 (models)  Train the small model, 2 h of at most 6 h
+
+  Watching pull requests
+    my-api  waits for new commits
+
+  Starts by itself later
+    acme, when you sign in to this computer  off: branchdiff at-login off acme
+```
+
+It also lists reviews and QA runs, those you typed in a terminal too, and other open pages. With [remote access](#use-branchdiff-from-your-phone) on, each address stands twice, for this computer and for your phone.
+
+**Only one of them:** put its name in place of `all`, as the list shows it: `branchdiff pause acme`, `branchdiff stop shop`. A board's folder works too. `auto` stands for watching pull requests: `branchdiff pause auto`.
+
+| | Pause | Stop | `killall` |
+|---|---|---|---|
+| A stage that runs now | finishes | is cut off, and starts over at the next start | finishes |
+| New stages, reviews and timed work | wait for `resume` | need a new start | wait until the board's page is open again |
+| Pages | stay open | close | close |
+| A long job | goes on | goes on, unless you say yes to its own question (`--long-jobs`) | goes on |
+| Watching pull requests | waits | ends | goes on |
+| What starts at sign-in or by a schedule | stays set | stays set; the answer says how to switch it off | stays set |
+
+Your tickets, plans and reviews are kept in every case.
+
+**In the browser:** Stats → **Running now** has the same list with **Pause**, **Resume** and **Stop** for each, and for all. From your phone you can pause and resume; stopping would close the page you are on, so it works only on the computer.
 
 ### Interactive terminal picker — `branchdiff view`
 
@@ -282,7 +334,7 @@ No branchdiff extension exists for Zed yet — instead, a ready-made copyable `t
 branchdiff list              # show all running instances (with URLs); annotates each with the last AI review time and sorts most-recently-reviewed first
 branchdiff list current      # only the instances for the repo you're in
 branchdiff open              # reopen browser for this repo (prompts to choose if multiple running sessions)
-branchdiff killall           # stop all instances
+branchdiff killall           # stop all instances: every open page. AI work goes on (branchdiff stop all ends that too)
 branchdiff killall current   # stop only the instances for the repo you're in
 branchdiff kill --port 5391  # stop a specific instance by port
 branchdiff kill --pid 12345  # stop a specific instance by PID
@@ -297,6 +349,7 @@ branchdiff version      # print current version
 branchdiff version --check  # check npm for latest version
 branchdiff info         # show repo fingerprint, installation info, and state table size
 branchdiff status       # running sessions for this repo and what the ticket board needs from you
+branchdiff help team plan   # the help of one command, the same as: branchdiff team plan --help
 branchdiff commands     # every command, grouped by task (review, qa, yard, browse, sessions, setup)
 branchdiff commands qa --json   # one group as JSON, for a script or an AI tool: names and one line each
 branchdiff commands yard add --json   # one command with its flags
@@ -332,7 +385,7 @@ branchdiff main -d           # short form
 branchdiff list               # shows URLs for all running instances
 
 # Stop when done
-branchdiff killall            # stop all instances from any directory
+branchdiff killall            # stop all instances from any directory (running stages go on: branchdiff running)
 ```
 
 Logs are written to `~/.branchdiff/state/logs/`.
@@ -579,7 +632,7 @@ The dashboard shows:
 - **AI team, Board and QA** — while an AI team, a [yard board](#yard-a-ticket-board-your-ai-tool-works-through) or a QA page is running, **AI team →**, **Board →** and **QA →** at the start of the pill row open it.
 - **Jump to** — a row of pills across the top links straight to each section below (Overview, Charts, Trends, Repos, PRs, Sessions, QA, Videos, Your boards and AI teams, Boards of other tools, Account, Instances, QA runs, Auto sessions, Cron schedules, Settings in force — whichever actually have something to show). Each is a real link carrying that section's id as a URL hash (`#stats-section-overview`, etc.), so copying it from the address bar (or right-clicking a pill) gives a direct, bookmarkable link to that part of the dashboard; opening one expands a collapsed section automatically. This row, and the filters/toggles/export buttons above it, stay pinned to the top of the dashboard as you scroll, so switching between sections or adjusting the time window never needs a trip back up. While a board or a QA page is running on the computer, **Board** and **QA** pills appear beside the filters and open those pages in one click.
 - **QA runs** — appears on its own, only while a `qa run|resolve --detach` of this repo is running (or finished within the last day), and opens itself when one is running. Each row shows the status (_Running_, _All passed_, _Needs your review_, _Nothing ran_, _Stopped_), the root, the command, a stopwatch, and the latest output lines; **Open QA page** jumps to that root's rounds, **Follow** copies `branchdiff qa logs --follow`, and **Stop** (with a confirm) ends the run and its agents — the same as `branchdiff qa stop`. It polls every few seconds while something runs and is hidden on the machine-wide Stats page (outside a repository) and under pasted data. Mirrors `branchdiff qa runs`.
-- **Quick commands** — four collapsible sections mirroring CLI commands you'd otherwise run in a terminal: **Instances** (`branchdiff list`), **Auto sessions** (`branchdiff auto list`), **Cron schedules** (`branchdiff auto cron list` **and** `branchdiff prune-worktrees cron list` — both namespaces in one list, each row tagged by kind, and each row naming the repositories and options it was created with, so two schedules that look alike only in their flags stay apart), and **Settings in force** (`branchdiff config` — which value of each setting counts and the file it comes from; it shows, the [Settings page](#config-file) changes). Each fetches live data on expand, grouped by repo, with a **Refresh** button, and lets you act on any entry directly — **Kill** an instance, **Attach**/**Stop** an auto session, which also names the pull request it reviews right now, **Remove** a cron schedule (works on either kind), **New schedule** to have the open pull requests of a repository reviewed by themselves: choose the repository, the days and the hours (macOS and Linux, on the computer itself; more choices with `branchdiff auto cron add`) — every action button's tooltip naming the exact CLI command it performs.
+- **Quick commands** — five collapsible sections mirroring CLI commands you'd otherwise run in a terminal: **Running now** (`branchdiff running` — everything on this computer [in one list](#see-pause-and-stop-everything), with Pause, Resume and Stop), **Instances** (`branchdiff list`), **Auto sessions** (`branchdiff auto list`), **Cron schedules** (`branchdiff auto cron list` **and** `branchdiff prune-worktrees cron list` — both namespaces in one list, each row tagged by kind, and each row naming the repositories and options it was created with, so two schedules that look alike only in their flags stay apart), and **Settings in force** (`branchdiff config` — which value of each setting counts and the file it comes from; it shows, the [Settings page](#config-file) changes). Each fetches live data on expand, grouped by repo, with a **Refresh** button, and lets you act on any entry directly — **Kill** an instance, **Attach**/**Stop** an auto session, which also names the pull request it reviews right now, **Remove** a cron schedule (works on either kind), **New schedule** to have the open pull requests of a repository reviewed by themselves: choose the repository, the days and the hours (macOS and Linux, on the computer itself; more choices with `branchdiff auto cron add`) — every action button's tooltip naming the exact CLI command it performs.
 - **Bulk actions** — once a section has at least one entry, a page-level **Kill all** / **Stop all** / **Remove all** button appears, matching the per-row commands (`branchdiff killall`, `auto stopall`); the Cron schedules section's **Remove all** clears both namespaces (`auto cron removeall` and `prune-worktrees cron removeall` together, since the one section already shows both). Same click-to-arm, click-again-to-confirm pattern as every per-row action.
 
 **My activity vs Whole PR.** A toggle at the top of the dashboard switches the author-scoped numbers — comments, threads, replies, verdict breakdown, severity counts, and the trends comments series — between **My activity** (the default) and **Whole PR**:
@@ -989,7 +1042,7 @@ branchdiff clear --force          # deletes immediately
 
 **In a script, cron job, or CI, `--force` is required** — without a terminal there is no way to answer the prompt, so these commands refuse and exit 1 rather than deleting on an assumption (or hanging forever waiting for an answer that can't arrive). The refusal names what it would have deleted and which flag to pass.
 
-Commands that only _stop_ things — `branchdiff kill`, `killall`, `auto stop`, `auto stopall` — don't ask. Nothing is lost: review data lives in SQLite and outlives the process, so a stopped session reopens with everything intact.
+Commands that only _stop_ things — `branchdiff kill`, `killall`, `auto stop`, `auto stopall` — don't ask, except `branchdiff stop all`, which cuts off AI work. Nothing is lost: review data lives in SQLite and outlives the process, so a stopped session reopens with everything intact.
 
 ## What to commit and what to git-ignore
 
@@ -999,7 +1052,7 @@ Some commands write files into your repository. branchdiff hides the throwaway o
 
 | Path | Written by | Hidden through |
 | --- | --- | --- |
-| `.branchdiff/`, all but `settings.json` | [Your settings](#config-file), [review checkouts](#reviewing-without-touching-your-working-tree), [the yard board](#yard-a-ticket-board-your-ai-tool-works-through) | the folder's own `.gitignore`, which branchdiff writes |
+| `.branchdiff/`, all but `settings.json` and, where you shared a value, its `.gitignore` | [Your settings](#config-file), [review checkouts](#reviewing-without-touching-your-working-tree), [the yard board](#yard-a-ticket-board-your-ai-tool-works-through) | the folder's own `.gitignore`, which branchdiff writes |
 | QA videos, traces, screenshots, transcripts, logs, `demos/`, `video/`, `bundle/`, `.run/`, a creds file | [QA](#qa-mode) | `.gitignore` |
 | QA rounds before the latest planned one | [QA](#qa-mode) | `<QA root>/.gitignore` |
 | `showcase/out/` | [Showcase](#showcase) | `.gitignore` |
@@ -1007,6 +1060,7 @@ Some commands write files into your repository. branchdiff hides the throwaway o
 **Worth committing**, so your team gets them too:
 
 - `.branchdiff/settings.json` — shared flag defaults ([Config File](#config-file))
+- `.branchdiff/.gitignore` beside it, so every clone keeps the rest out of git
 - Test cases, and in the QA root `guideline.md`, `learnings.md` and the latest round (its scripts replay at no AI cost)
 - Skills installed into the project by `branchdiff skill add`
 
